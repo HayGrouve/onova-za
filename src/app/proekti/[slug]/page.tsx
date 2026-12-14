@@ -1,15 +1,19 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import type { ReactNode } from 'react'
 
 import { Inline } from '@/components/inline'
 import { JsonLd } from '@/components/json-ld'
-import { Label, Wall } from '@/components/label/label'
-import { Masthead } from '@/components/label/masthead'
 import { Actions } from '@/components/project/actions'
+import { Breadcrumb } from '@/components/project/breadcrumb'
+import { Closing } from '@/components/project/closing'
+import { projectActions } from '@/components/project/facts'
+import { Hero } from '@/components/project/hero'
+import styles from '@/components/project/project.module.css'
 import { ShotFigure } from '@/components/project/shot'
+import { StickyCta } from '@/components/project/sticky-cta'
+import { ProjectCard } from '@/components/project-card/project-card'
 import { accent } from '@/lib/accent'
+import { domain } from '@/lib/domain'
 import { paths } from '@/lib/paths'
 import { getProject, projects, relatedTo } from '@/lib/projects'
 import { pageMeta, projectGraph, projectTitle } from '@/lib/seo'
@@ -34,30 +38,9 @@ export async function generateMetadata({
   })
 }
 
-function Section({
-  id,
-  title,
-  children,
-}: {
-  id: string
-  title: string
-  children: ReactNode
-}) {
-  return (
-    <section aria-labelledby={id} className="scroll-mt-6">
-      <h2
-        id={id}
-        className="font-display text-[clamp(1.875rem,3vw,2.375rem)] leading-none font-extrabold tracking-[-0.005em]"
-      >
-        {title}
-      </h2>
-      <div className="mt-4 space-y-4 text-[1.0625rem] leading-relaxed">
-        {children}
-      </div>
-    </section>
-  )
-}
-
+// One project: the decision on the first screen, then what it is for, more
+// screens when there are any, three more projects, and the action again as
+// the last word.
 export default async function ProjectPage({
   params,
 }: PageProps<'/proekti/[slug]'>) {
@@ -65,80 +48,62 @@ export default async function ProjectPage({
   const p = getProject(slug)
   if (!p) notFound()
 
-  const own = p.owner === 'own'
   const related = relatedTo(p)
+  const host = p.links.live && domain(p.links.live)
 
   return (
     <main id="main" className="shell" {...accent(p.hue)}>
       <JsonLd data={projectGraph(p)} />
 
-      <nav aria-label="Трохи" className="text-muted-foreground py-4 text-sm">
-        <ol className="flex flex-wrap gap-x-2">
-          <li>
-            <Link href={paths.home()} className="link-quiet">
-              Начало
-            </Link>
-            <span aria-hidden="true"> /</span>
-          </li>
-          <li>
-            <Link href={paths.projects()} className="link-quiet">
-              Проекти
-            </Link>
-            <span aria-hidden="true"> /</span>
-          </li>
-          <li aria-current="page" className="text-foreground">
-            {p.name}
-          </li>
-        </ol>
-      </nav>
+      <Breadcrumb project={p} />
+      <Hero project={p} />
 
-      <Masthead project={p} />
-
-      <div className="mt-[clamp(2rem,5vw,3.5rem)] grid gap-12 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-16">
-        <aside aria-label="Връзки" className="lg:col-start-2 lg:row-start-1">
-          <div className="lg:sticky-below-header space-y-6">
-            <Actions project={p} />
-          </div>
-        </aside>
-
-        <article className="max-w-[42rem] space-y-[clamp(2.5rem,5vw,3.5rem)] lg:col-start-1 lg:row-start-1">
-          <Section id="za-kakvo" title={own ? 'За какво ти е' : 'За какво е'}>
-            <p>
-              <Inline text={p.body.about} />
-            </p>
-          </Section>
-
+      <section aria-labelledby="za-kakvo" className={styles.story}>
+        <h2 id="za-kakvo" className={styles.heading}>
+          {p.owner === 'own' ? 'За какво ти е' : 'За какво е'}
+        </h2>
+        <div className={styles.storyBody}>
+          <p className={styles.about}>
+            <Inline text={p.body.about} />
+          </p>
           {p.screens.length > 0 && (
             <div
-              className={
-                p.screens.length > 1 ? 'grid gap-6 sm:grid-cols-2' : undefined
-              }
+              className={styles.screens}
+              data-phones={p.screens.filter((s) => s.frame === 'phone').length}
             >
               {p.screens.map((shot) => (
-                <ShotFigure key={shot.alt} shot={shot} />
+                <ShotFigure key={shot.alt} shot={shot} host={host} />
               ))}
             </div>
           )}
-        </article>
-      </div>
+        </div>
+      </section>
 
       {related.length > 0 && (
-        <section
-          aria-labelledby="oshte"
-          className="mt-[clamp(3.5rem,8vw,6rem)]"
-        >
-          <h2
-            id="oshte"
-            className="font-display mb-4 text-[clamp(1.875rem,3vw,2.375rem)] leading-none font-extrabold"
-          >
+        <section aria-labelledby="oshte" className={styles.related}>
+          <h2 id="oshte" className={styles.heading}>
             Още онова за...
           </h2>
-          <Wall>
+          {/* Never a card for this page's own project: relatedTo leaves it
+              out, and its cover's transition name must stay unique. */}
+          <ul className={styles.cards}>
             {related.map((r) => (
-              <Label key={r.slug} project={r} />
+              <ProjectCard key={r.slug} project={r} headingLevel="h3" />
             ))}
-          </Wall>
+          </ul>
         </section>
+      )}
+
+      <Closing project={p} />
+
+      {projectActions(p).length > 0 && (
+        <StickyCta>
+          <p className={styles.stickyTitle}>
+            <span className={styles.stickyPhrase}>онова за</span>{' '}
+            <span className={styles.stickyNoun}>{p.za}</span>
+          </p>
+          <Actions project={p} single />
+        </StickyCta>
       )}
     </main>
   )

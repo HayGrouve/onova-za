@@ -1,53 +1,59 @@
-import { ArrowUpRight, DownloadSimple } from '@phosphor-icons/react/dist/ssr'
-
 import { buttonVariants } from '@/components/ui/button'
+import { domain } from '@/lib/domain'
 import type { Project } from '@/lib/project-schema'
-import { cn } from '@/lib/utils'
 
-const OPEN: Record<Project['type'], string> = {
-  app: 'Отвори приложението',
-  site: 'Отвори сайта',
-  system: 'Отвори системата',
-  desktop: 'Отвори',
-}
+import { noLinkReason, projectActions } from './facts'
+import styles from './project.module.css'
 
-const base = 'w-full justify-between'
-
-// Only links that exist. When there is nothing to open, say why instead of
-// showing dead buttons.
-export function Actions({ project: p }: { project: Project }) {
-  const { live, download } = p.links
-  if (!live && !download) {
-    return <p className="text-muted-foreground">{noLinkReason(p)}</p>
+// The project's own actions: "Отвори" where it lives, or "Свали". Only links
+// that exist; when there is nothing to open, it says why instead of showing
+// a dead button. They leave the hub in the same tab: the arrow, the address
+// beside them and the screen reader text all say where to.
+export function Actions({
+  project: p,
+  size,
+  slot,
+  note = false,
+  single = false,
+}: {
+  project: Project
+  size?: 'default' | 'lg'
+  // Which copy this is, for the sticky bar to watch (see sticky-cta.tsx).
+  slot?: 'hero' | 'closing'
+  // Name the site a download comes from, when no address is shown nearby.
+  note?: boolean
+  // Only the first action, where there is room for one button.
+  single?: boolean
+}) {
+  const actions = projectActions(p).slice(0, single ? 1 : undefined)
+  if (actions.length === 0) {
+    return <p className={styles.noLink}>{noLinkReason(p)}</p>
   }
+  const { download } = p.links
   return (
-    <div className="flex flex-col gap-2">
-      {live && (
-        <a href={live} className={cn(buttonVariants(), base)}>
-          {OPEN[p.type]}
-          <ArrowUpRight weight="bold" aria-hidden="true" />
-        </a>
-      )}
-      {download && (
+    <div className={styles.actions} data-cta={slot}>
+      {actions.map(({ href, label, where, Icon }, i) => (
         <a
-          href={download}
-          className={cn(
-            buttonVariants({ variant: live ? 'secondary' : 'primary' }),
-            base,
-          )}
+          key={href}
+          href={href}
+          className={buttonVariants({
+            variant: i === 0 ? 'primary' : 'secondary',
+            size,
+          })}
         >
-          Свали
-          <DownloadSimple weight="bold" aria-hidden="true" />
+          {label}
+          <span className="sr-only">
+            {' '}
+            онова за {p.za} {where}
+          </span>
+          <Icon weight="bold" aria-hidden="true" />
         </a>
+      ))}
+      {note && download && !p.links.live && (
+        <span className={styles.from}>
+          от <span className="font-mono">{domain(download)}</span>
+        </span>
       )}
     </div>
   )
-}
-
-function noLinkReason(p: Project) {
-  if (p.status === 'archived')
-    return 'Вече не е онлайн. Тук е, за да се вижда как изглеждаше.'
-  if (p.type === 'system')
-    return 'Затворена система: вход имат само хората, които я ползват.'
-  return 'Още няма публична версия.'
 }
