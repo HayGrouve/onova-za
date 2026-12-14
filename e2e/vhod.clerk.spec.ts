@@ -11,6 +11,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 const secretKey = process.env.CLERK_SECRET_KEY
 const CODE = '424242'
+// How Вход names the project it returns you to.
+const NAMED = /за да продължиш към/
 
 test.skip(!secretKey, 'CLERK_SECRET_KEY is not set')
 
@@ -84,9 +86,8 @@ test('a new email creates an Акаунт and lands on /akaunt', async ({ page }
   expect(await usersWith(email)).toHaveLength(0)
 
   await open(page, '/vhod')
-  await expect(
-    page.locator('main').getByText('онова за', { exact: true }),
-  ).toBeVisible()
+  // Nowhere to return to, so Вход names no project.
+  await expect(page.getByText(NAMED)).toHaveCount(0)
   await sendCode(page, email)
   await expect(page.getByText(email)).toBeVisible()
   await expect(page.getByText(/Писмото е на английски/)).toBeVisible()
@@ -151,9 +152,8 @@ test('a redirect_url to a foreign origin falls back to /akaunt', async ({
     page,
     `/vhod?redirect_url=${encodeURIComponent('https://evil.example/x')}`,
   )
-  await expect(
-    page.locator('main').getByText('онова за', { exact: true }),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Кой си?')
+  await expect(page.getByText(NAMED)).toHaveCount(0)
   await sendCode(page, email)
   await enterCode(page, CODE)
 

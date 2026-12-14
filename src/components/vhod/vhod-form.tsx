@@ -2,7 +2,6 @@
 
 import { HandleSSOCallback, useAuth, useSignIn, useSignUp } from '@clerk/nextjs'
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors'
-import { GoogleLogo } from '@phosphor-icons/react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -16,8 +15,11 @@ import {
   type ReactNode,
 } from 'react'
 
+import { AkauntProjects } from '@/components/akaunt/akaunt-projects'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { accent } from '@/lib/accent'
+import { akauntOrigin, usesAkaunt } from '@/lib/akaunt-origin'
 import { paths } from '@/lib/paths'
 import {
   queryFromHash,
@@ -26,15 +28,24 @@ import {
   type VhodProject,
 } from '@/lib/vhod'
 
-// Вход (#47): one column, email first, Google second. Our own form on
-// Clerk's hooks, so every word is ours. A new email creates the Акаунт in
-// the same step (signUpIfMissing, then a transfer to sign-up).
+import { GoogleMark } from './google-mark'
+
+// Вход (#47): email first, Google second, and beside the form the projects
+// one Акаунт opens. Our own form on Clerk's hooks, so every word is ours. A
+// new email creates the Акаунт in the same step (signUpIfMissing, then a
+// transfer to sign-up).
 
 // Marks the return from Google on Вход itself, so Вход needs no second page.
 const SSO_PARAM = 'google'
 
+// A project as Вход shows it: what the redirect needs, plus its hue.
+type ShownProject = VhodProject & { hue: number }
+
+// What is in flight, so the button you pressed says so.
+type Doing = 'code' | 'verify' | 'resend' | 'google'
+
 // `projects` are the ones marked with the Акаунт, from the server.
-export function VhodForm({ projects }: { projects: readonly VhodProject[] }) {
+export function VhodForm({ projects }: { projects: readonly ShownProject[] }) {
   // The query exists only in the browser; the prerendered HTML is the form
   // with nowhere to return, which is what most visits see anyway.
   return (
@@ -44,7 +55,7 @@ export function VhodForm({ projects }: { projects: readonly VhodProject[] }) {
   )
 }
 
-function LiveVhod({ projects }: { projects: readonly VhodProject[] }) {
+function LiveVhod({ projects }: { projects: readonly ShownProject[] }) {
   const params = useSearchParams()
   // The apps' redirectToSignIn lands here as `/vhod#/?redirect_url=…`: move
   // it to the query, which useSearchParams follows.
@@ -69,7 +80,7 @@ function Vhod({
   raw,
   sso,
 }: {
-  projects: readonly VhodProject[]
+  projects: readonly ShownProject[]
   raw: string | null
   sso: boolean
 }) {
@@ -89,8 +100,22 @@ function Vhod({
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [doing, setDoing] = useState<Doing | null>(null)
   const leaving = useRef(false)
-  const busy = signInStatus === 'fetching' || signUpStatus === 'fetching'
+  const busy =
+    doing !== null || signInStatus === 'fetching' || signUpStatus === 'fetching'
+
+  // The project Вход returns you to, with its hue, when it is one.
+  const destination = projects.find((p) => p.slug === target.project?.slug)
+
+  const during = async (what: Doing, work: () => Promise<unknown>) => {
+    setDoing(what)
+    try {
+      await work()
+    } finally {
+      setDoing(null)
+    }
+  }
 
   const go = (href: string) => {
     leaving.current = true
@@ -132,8 +157,12 @@ function Vhod({
     return true
   }
 
-  const sendCode = async (e: FormEvent) => {
+  const sendCode = (e: FormEvent) => {
     e.preventDefault()
+    void during('code', createAndSend)
+  }
+
+  const createAndSend = async () => {
     setError(null)
     setNotice(null)
     if (notReady()) return
@@ -148,18 +177,23 @@ function Vhod({
     setStep('code')
   }
 
-  const resend = async () => {
-    setError(null)
-    setNotice(null)
-    if (notReady()) return
-    const { error } = await signIn.emailCode.sendCode()
-    if (error) return setError(message(error))
-    setCode('')
-    setNotice('Пратихме ти нов код.')
+  const resend = () =>
+    during('resend', async () => {
+      setError(null)
+      setNotice(null)
+      if (notReady()) return
+      const { error } = await signIn.emailCode.sendCode()
+      if (error) return setError(message(error))
+      setCode('')
+      setNotice('Пратих ти нов код.')
+    })
+
+  const verify = (e: FormEvent) => {
+    e.preventDefault()
+    void during('verify', checkCode)
   }
 
-  const verify = async (e: FormEvent) => {
-    e.preventDefault()
+  const checkCode = async () => {
     setError(null)
     setNotice(null)
     if (code.length !== 6) return setError('Кодът е 6 цифри. Виж писмото.')
@@ -189,7 +223,7 @@ function Vhod({
     if (signUp.missingFields.includes('protect_check')) {
       setStep('email')
       return setError(
-        'Не успяхме да потвърдим, че си човек. Прати си нов код и опитай пак.',
+        'Не успях да потвърдя, че си човек. Прати си нов код и опитай пак.',
       )
     }
     setError(GENERIC)
@@ -199,6 +233,8 @@ function Vhod({
     setError(null)
     setNotice(null)
     if (notReady()) return
+    // Stays set on success: the browser is on its way to Google.
+    setDoing('google')
     const { error } = await signIn.sso({
       strategy: 'oauth_google',
       // Back on Вход either way: signed in, it sends you on; with a new
@@ -206,13 +242,15 @@ function Vhod({
       redirectUrl: paths.vhod(raw ?? undefined),
       redirectCallbackUrl: vhodWith(raw, { [SSO_PARAM]: '1' }),
     })
-    if (error) setError(message(error))
+    if (!error) return
+    setDoing(null)
+    setError(message(error))
   }
 
   const googleFailed = () => {
     if (leaving.current) return
     setStep('email')
-    setError('Не успяхме да те вкараме с Google. Опитай пак или влез с имейл.')
+    setError('Не успях да те вкарам с Google. Опитай пак или влез с имейл.')
     router.replace(paths.vhod(raw ?? undefined))
   }
 
@@ -223,79 +261,128 @@ function Vhod({
     setStep('email')
   }
 
-  return (
-    <div className="mx-auto max-w-[36rem] pt-[clamp(2rem,8vw,6rem)]">
-      <p className="text-muted-foreground font-semibold">
-        {target.project ? `онова за ${target.project.za}` : 'онова за'}
-      </p>
-      <h1 className="font-display mt-2 text-[clamp(2.5rem,6vw,4rem)] leading-none font-extrabold">
-        Кой си?
-      </h1>
-      <p className="mt-4 text-lg text-pretty">
-        Напиши имейла си и ще ти пратим код. Ако е нов, правим ти Акаунт в
-        същата стъпка. Той работи във всички проекти на онова за.
-      </p>
+  const shown = projects.filter(usesAkaunt).map((p) => ({
+    slug: p.slug,
+    za: p.za,
+    hue: p.hue,
+    origin: akauntOrigin(p),
+  }))
 
-      <div className="mt-8">
-        {step === 'email' && (
-          <EmailStep
-            email={email}
-            setEmail={setEmail}
-            onSubmit={sendCode}
-            busy={busy}
-            error={error}
-          />
+  return (
+    <div className="grid gap-x-20 gap-y-14 pt-[clamp(2rem,5vw,3.5rem)] lg:grid-cols-2">
+      <div className="w-full max-w-[30rem]">
+        <h1 className="font-display text-[clamp(3rem,6vw,4.5rem)] leading-[0.95] font-extrabold tracking-[-0.01em]">
+          Кой си?
+        </h1>
+        {(destination || step === 'email') && (
+          <p className="mt-4 text-lg">
+            {destination && (
+              <>
+                Влез, за да продължиш към{' '}
+                <strong
+                  {...accent(destination.hue)}
+                  className="font-bold whitespace-nowrap underline decoration-(--fill) decoration-[3px] underline-offset-[5px]"
+                >
+                  онова за {destination.za}
+                </strong>
+                .{' '}
+              </>
+            )}
+            {step === 'email' && 'Напиши имейла си и ще ти пратя код.'}
+          </p>
         )}
-        {step === 'code' && (
-          <CodeStep
-            email={email.trim()}
-            code={code}
-            setCode={setCode}
-            onSubmit={verify}
-            onChangeEmail={changeEmail}
-            onResend={resend}
-            busy={busy}
-            error={error}
-            notice={notice}
-          />
-        )}
-        {step === 'google' && (
-          <GoogleReturn onFail={googleFailed}>
-            <HandleSSOCallback
-              navigateToApp={navigate}
-              navigateToSignIn={googleFailed}
-              navigateToSignUp={googleFailed}
+
+        <div className="mt-8">
+          {step === 'email' && (
+            <>
+              <EmailStep
+                email={email}
+                setEmail={setEmail}
+                onSubmit={sendCode}
+                busy={busy}
+                sending={doing === 'code'}
+                error={error}
+              />
+              <p
+                aria-hidden="true"
+                className="text-muted-foreground before:bg-border after:bg-border my-5 flex items-center gap-4 text-sm before:h-px before:flex-1 after:h-px after:flex-1"
+              >
+                или
+              </p>
+              <Button
+                type="button"
+                variant="secondary"
+                size="lg"
+                onClick={google}
+                disabled={busy}
+                className="w-full"
+              >
+                <GoogleMark className="size-5" />
+                {doing === 'google' ? 'Отварям Google…' : 'Продължи с Google'}
+              </Button>
+            </>
+          )}
+          {step === 'code' && (
+            <CodeStep
+              email={email.trim()}
+              code={code}
+              setCode={setCode}
+              onSubmit={verify}
+              onChangeEmail={changeEmail}
+              onResend={resend}
+              busy={busy}
+              doing={doing}
+              error={error}
+              notice={notice}
             />
-          </GoogleReturn>
-        )}
-        {step === 'done' && <Done target={target} />}
+          )}
+          {step === 'google' && (
+            <GoogleReturn onFail={googleFailed}>
+              <HandleSSOCallback
+                navigateToApp={navigate}
+                navigateToSignIn={googleFailed}
+                navigateToSignUp={googleFailed}
+              />
+            </GoogleReturn>
+          )}
+          {step === 'done' && <Done target={target} />}
+        </div>
+
+        <p className="text-muted-foreground mt-8 text-sm">
+          Като продължиш, приемаш{' '}
+          <Link href={paths.terms()} className="text-foreground link-prose">
+            Условията
+          </Link>
+          . Как пазя данните ти:{' '}
+          <Link href={paths.privacy()} className="text-foreground link-prose">
+            Поверителност
+          </Link>
+          .
+        </p>
       </div>
 
-      {step === 'email' && (
-        <p className="mt-6">
-          <button
-            type="button"
-            onClick={google}
-            disabled={busy}
-            className="link-quiet inline-flex items-center gap-2 py-2 font-semibold disabled:opacity-50"
+      {shown.length > 0 && (
+        <aside
+          aria-labelledby="vhod-akaunt"
+          className="rounded-card lg:rounded-panel self-start bg-[color-mix(in_oklab,var(--surface)_70%,var(--background))] p-5 shadow-[inset_0_0_0_1px_var(--hairline)] sm:p-7"
+        >
+          <h2
+            id="vhod-akaunt"
+            className="font-display text-[clamp(1.75rem,3vw,2.25rem)] leading-none font-extrabold"
           >
-            <GoogleLogo size={18} weight="bold" aria-hidden="true" />
-            Или влез с Google
-          </button>
-        </p>
+            С един Акаунт влизаш в
+          </h2>
+          <AkauntProjects
+            projects={shown}
+            current={destination?.slug}
+            className="mt-5"
+          />
+          <p className="text-muted-foreground mt-5 text-[0.9375rem] leading-normal">
+            Всеки проект пази своите данни отделно. С един Изход излизаш от
+            всички.
+          </p>
+        </aside>
       )}
-
-      <p className="text-muted-foreground mt-10 text-sm text-pretty">
-        Като продължиш, приемаш{' '}
-        <Link href={paths.terms()} className="text-foreground link-prose">
-          Условията
-        </Link>
-        . Как пазим данните ти:{' '}
-        <Link href={paths.privacy()} className="text-foreground link-prose">
-          Поверителност
-        </Link>
-        .
-      </p>
     </div>
   )
 }
@@ -305,16 +392,18 @@ function EmailStep({
   setEmail,
   onSubmit,
   busy,
+  sending,
   error,
 }: {
   email: string
   setEmail: (email: string) => void
   onSubmit: (e: FormEvent) => void
   busy: boolean
+  sending: boolean
   error: string | null
 }) {
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3" noValidate>
+    <form onSubmit={onSubmit} className="flex flex-col gap-2" noValidate>
       <label htmlFor="vhod-email" className="font-semibold">
         Имейл
       </label>
@@ -330,12 +419,21 @@ function EmailStep({
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? 'vhod-error' : undefined}
-        className="h-16 px-4 text-xl md:text-xl"
+        aria-describedby={error ? 'vhod-error vhod-hint' : 'vhod-hint'}
+        className={FIELD}
       />
       <ErrorLine error={error} />
-      <Button type="submit" disabled={busy} size="lg">
-        Изпрати ми код
+      <p id="vhod-hint" className="text-muted-foreground text-sm">
+        Ако имейлът е нов, правя ти Акаунт в същата стъпка.
+      </p>
+      <Button
+        type="submit"
+        disabled={busy}
+        aria-busy={sending || undefined}
+        size="lg"
+        className="mt-3 w-full"
+      >
+        {sending ? 'Пращам кода…' : 'Изпрати ми код'}
       </Button>
       {/* Clerk puts its bot check here when the instance asks for one. */}
       <div id="clerk-captcha" />
@@ -351,6 +449,7 @@ function CodeStep({
   onChangeEmail,
   onResend,
   busy,
+  doing,
   error,
   notice,
 }: {
@@ -361,6 +460,7 @@ function CodeStep({
   onChangeEmail: () => void
   onResend: () => void
   busy: boolean
+  doing: Doing | null
   error: string | null
   notice: string | null
 }) {
@@ -369,15 +469,28 @@ function CodeStep({
   useEffect(() => input.current?.focus(), [])
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3" noValidate>
-      <p className="text-lg text-pretty">
-        Пратихме 6 цифри на{' '}
-        <strong className="[overflow-wrap:anywhere]">{email}</strong>.
-      </p>
-      <p className="text-muted-foreground text-pretty">
-        Писмото е на английски, от онова за. Кодът важи 10 минути.
-      </p>
-      <label htmlFor="vhod-code" className="mt-2 font-semibold">
+    <form onSubmit={onSubmit} className="flex flex-col gap-2" noValidate>
+      {/* The email stays in sight, with a way to change it, so nobody types
+          it twice (WCAG 3.3.7). */}
+      <div className="rounded-control bg-surface mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 pr-2 pl-4">
+        <p className="min-w-0 py-1.5">
+          Пратих 6 цифри на{' '}
+          <strong className="[overflow-wrap:anywhere] hyphens-manual">
+            {email}
+          </strong>
+          .
+        </p>
+        <Button
+          type="button"
+          variant="quiet"
+          size="sm"
+          onClick={onChangeEmail}
+          className="-ml-3 sm:ml-0"
+        >
+          Друг имейл
+        </Button>
+      </div>
+      <label htmlFor="vhod-code" className="font-semibold">
         Код
       </label>
       <Input
@@ -392,43 +505,51 @@ function CodeStep({
         value={code}
         onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? 'vhod-error' : undefined}
-        className="h-14 text-center font-mono text-2xl tracking-[0.5em] md:text-2xl"
+        aria-describedby={error ? 'vhod-error vhod-hint' : 'vhod-hint'}
+        className={`${FIELD} text-center font-mono text-2xl tracking-[0.4em]`}
       />
       <ErrorLine error={error} />
-      <Button type="submit" disabled={busy} size="lg">
-        Влез
+      <p id="vhod-hint" className="text-muted-foreground text-sm">
+        Писмото е на английски, от онова за. Кодът важи 10 минути. Ако го няма,
+        виж и в Спам.
+      </p>
+      <Button
+        type="submit"
+        disabled={busy}
+        aria-busy={doing === 'verify' || undefined}
+        size="lg"
+        className="mt-3 w-full"
+      >
+        {doing === 'verify' ? 'Влизаш…' : 'Влез'}
       </Button>
-      <div className="flex justify-between gap-4 text-sm font-semibold">
-        <button
+      <div className="flex flex-wrap items-center gap-x-3">
+        <Button
           type="button"
-          className="link-quiet py-2"
-          onClick={onChangeEmail}
-        >
-          Друг имейл
-        </button>
-        <button
-          type="button"
-          className="link-quiet py-2 disabled:opacity-50"
+          variant="quiet"
+          size="sm"
           onClick={onResend}
           disabled={busy}
+          className="-ml-3"
         >
-          Прати нов код
-        </button>
+          {doing === 'resend' ? 'Пращам нов код…' : 'Прати нов код'}
+        </Button>
+        <p role="status" className="text-sm font-semibold empty:hidden">
+          {notice}
+        </p>
       </div>
-      <p role="status" className="text-sm empty:hidden">
-        {notice}
-      </p>
     </form>
   )
 }
+
+// As tall as the button under it, from a tablet up (see .btn-lg).
+const FIELD = 'md:min-h-13'
 
 function ErrorLine({ error }: { error: string | null }) {
   return (
     <p
       id="vhod-error"
       role="alert"
-      className="text-destructive font-semibold empty:hidden"
+      className="text-destructive text-[0.9375rem] font-semibold empty:hidden"
     >
       {error}
     </p>
@@ -455,7 +576,7 @@ function GoogleReturn({
   }, [])
   return (
     <>
-      <p role="status" className="text-lg font-semibold">
+      <p role="status" className={STATUS}>
         Влизаш с Google…
       </p>
       {children}
@@ -465,16 +586,19 @@ function GoogleReturn({
 
 function Done({ target }: { target: ReturnTo }) {
   const where = target.project
-    ? `Връщаме те в онова за ${target.project.za}…`
+    ? `Връщам те в онова за ${target.project.za}…`
     : target.fallback
-      ? 'Отваряме Акаунта ти…'
-      : 'Връщаме те обратно…'
+      ? 'Отварям Акаунта ти…'
+      : 'Връщам те обратно…'
   return (
-    <p role="status" className="text-lg font-semibold">
+    <p role="status" className={STATUS}>
       Готово. {where}
     </p>
   )
 }
+
+// What Вход says while it works, where the form was.
+const STATUS = 'rounded-control bg-surface px-4 py-3.5 text-lg font-semibold'
 
 const GENERIC = 'Нещо се обърка. Опитай пак след малко.'
 
