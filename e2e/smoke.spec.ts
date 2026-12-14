@@ -146,7 +146,7 @@ test('the skip link moves focus to the main content', async ({
   await expect(page).toHaveURL(/#main$/)
 })
 
-test('the home page footer links both legal pages', async ({ page }) => {
+test('the home page footer links every legal page', async ({ page }) => {
   await page.goto('/')
   const footer = page.locator('footer')
   await expect(
@@ -156,6 +156,52 @@ test('the home page footer links both legal pages', async ({ page }) => {
     'href',
     '/usloviya',
   )
+  await expect(
+    footer.getByRole('link', { name: 'Обработване на данни' }),
+  ).toHaveAttribute('href', '/obrabotvane-na-danni')
+})
+
+// The footer is the site map: every project the home page lists is there.
+test('the footer links every project', async ({ page }) => {
+  await page.goto('/')
+  const inMain = await page
+    .locator('main a[href^="/proekti/"]')
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  const inFooter = await page
+    .locator('footer a[href^="/proekti/"]')
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  expect(inFooter.length).toBeGreaterThanOrEqual(4)
+  expect([...new Set(inMain)].sort()).toEqual([...inFooter].sort())
+})
+
+// The narrowest phone we design for. The header stays on one line with
+// 44px targets, and nothing (the longest за-фраза included) runs off the
+// side.
+test('a 360px phone fits every page without sideways scroll', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  for (const path of [...pages, '/vhod']) {
+    await page.goto(path)
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    expect(overflow, path).toBeLessThanOrEqual(0)
+  }
+
+  const targets = await page
+    .locator('header a')
+    .evaluateAll((links) =>
+      links.map((a) => a.getBoundingClientRect().toJSON() as DOMRect),
+    )
+  expect(targets).toHaveLength(4)
+  for (const t of targets) {
+    expect(t.height).toBeGreaterThanOrEqual(44)
+    expect(t.width).toBeGreaterThanOrEqual(44)
+    // One line: every target sits on the same row, inside the viewport.
+    expect(t.top).toBe(targets[0].top)
+    expect(t.right).toBeLessThanOrEqual(360)
+  }
 })
 
 // The apps' redirectToSignIn writes Вход's query into the hash; Вход moves it
@@ -164,4 +210,7 @@ test('Вход reads redirect_url from a hash query', async ({ page }) => {
   const back = encodeURIComponent('https://smetkata.onovaza.com/bills/x?step=3')
   await page.goto(`/vhod#/?redirect_url=${back}`)
   await expect(page).toHaveURL(`/vhod?redirect_url=${back}`)
+  await expect(
+    page.locator('main').getByText('за да продължиш към онова за сметката'),
+  ).toBeVisible()
 })

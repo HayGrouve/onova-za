@@ -38,14 +38,14 @@ function Avatar({ user }: { user: UserResource }) {
         alt=""
         width={64}
         height={64}
-        className="size-16 shrink-0 object-cover"
+        className="size-16 shrink-0 rounded-full object-cover"
       />
     )
   }
   return (
     <span
       aria-hidden="true"
-      className="bg-foreground text-background font-display flex size-16 shrink-0 items-center justify-center text-xl font-extrabold"
+      className="bg-foreground text-background font-display flex size-16 shrink-0 items-center justify-center rounded-full text-2xl font-extrabold"
     >
       {initials(user)}
     </span>
@@ -74,16 +74,16 @@ export function ProfileTab({ user }: { user: UserResource }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-5">
+      <div className="flex items-center gap-4 sm:gap-5">
         <Avatar user={user} />
         <div className="min-w-0">
           <p
             data-testid="akaunt-name"
-            className="font-display text-2xl leading-tight font-extrabold break-words"
+            className="font-display text-[1.75rem] leading-none font-extrabold break-words"
           >
             {fullName || <span className="text-muted-foreground">Без име</span>}
           </p>
-          <p className="text-muted-foreground mt-1 break-all">
+          <p className="text-muted-foreground mt-1.5 break-all hyphens-manual">
             {user.primaryEmailAddress?.emailAddress}
           </p>
           {user.createdAt && (
@@ -102,7 +102,7 @@ export function ProfileTab({ user }: { user: UserResource }) {
             void save()
           }}
         >
-          <label htmlFor="akaunt-name-input" className="text-sm font-semibold">
+          <label htmlFor="akaunt-name-input" className="font-semibold">
             Име
           </label>
           <Input
@@ -113,13 +113,12 @@ export function ProfileTab({ user }: { user: UserResource }) {
             onChange={(e) => setName(e.target.value)}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? 'akaunt-name-error' : 'akaunt-name-hint'}
-            className="h-11 text-base"
           />
           {error ? (
             <p
               id="akaunt-name-error"
               role="alert"
-              className="text-destructive text-sm"
+              className="text-destructive text-[0.9375rem] font-semibold"
             >
               {error}
             </p>
@@ -129,21 +128,16 @@ export function ProfileTab({ user }: { user: UserResource }) {
             </p>
           )}
           <div className="mt-2 flex gap-2">
-            <Button
-              type="submit"
-              disabled={busy}
-              className="h-11 px-4 text-base font-semibold"
-            >
+            <Button type="submit" disabled={busy}>
               Запази
             </Button>
             <Button
               type="button"
-              variant="ghost"
+              variant="quiet"
               onClick={() => {
                 setEditing(false)
                 setError('')
               }}
-              className="h-11 px-4 text-base font-semibold"
             >
               Откажи
             </Button>
@@ -151,12 +145,12 @@ export function ProfileTab({ user }: { user: UserResource }) {
         </form>
       ) : (
         <Button
-          variant="outline"
+          variant="secondary"
           onClick={() => {
             setName(fullName ?? '')
             setEditing(true)
           }}
-          className="h-11 self-start px-4 text-base font-semibold"
+          className="self-start"
         >
           {fullName ? 'Промени името' : 'Добави име'}
         </Button>

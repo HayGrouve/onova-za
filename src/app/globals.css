@@ -2,53 +2,111 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
-/* Theme: follows the system unless <html data-theme> pins it. */
+/* The design system. docs/design-system.md is the guide; this file is the
+   source of truth for every token. */
+
+/* Theme: follows the system unless <html data-theme> pins it. Colours come
+   from light-dark(), so `dark:` is only for the rare pinned-theme override. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 :root {
   color-scheme: light dark;
 
-  /* Neutrals: cool grey, no warm paper. Contrast noted against --background. */
+  /* Surfaces: cool grey, no warm paper. Three levels.
+     page (--background), raised (--raised: cards, dialogs, inputs, secondary
+     buttons) and sunken (--surface: quiet bands, code, a browser bar).
+     Light sinks the sunken level below the page. Dark cannot go below
+     near-black, so both other levels lift instead. */
   --background: light-dark(#f5f7f9, #0d1013);
+  --raised: light-dark(#fbfcfd, #15191c);
   --surface: light-dark(#ebedef, #171a1d);
-  --foreground: light-dark(#101419, #eceff1); /* 17.2 / 16.5 */
-  --muted-foreground: light-dark(#54585f, #a0a5ac); /* 6.7 / 7.7 */
+
+  /* Text. Contrast noted against page / raised / sunken. */
+  --foreground: light-dark(#101419, #eceff1); /* 17.2 / 16.5 on the page */
+  --muted-foreground: light-dark(
+    #54585f,
+    #a0a5ac
+  ); /* light 6.7 / 7.0 / 6.1, dark 7.7 / 7.1 / 7.0 */
+  --destructive: light-dark(#b42318, #ff8a7a); /* 6.1 / 8.3 on the page */
+
+  /* Lines. --border and the hairlines are decoration (under 3:1).
+     --control-line is the edge of an input and must be seen (WCAG 1.4.11):
+     light 3.5 / 3.7 / 3.2, dark 3.8 / 3.5 / 3.5. */
   --border: light-dark(#d2d4d7, #2e3134);
   --line-strong: light-dark(#9ea2a8, #4a4e53);
+  --control-line: light-dark(#7f848b, #6b7077);
+  --hairline: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --hairline-strong: color-mix(in oklab, var(--foreground) 16%, transparent);
 
-  /* shadcn names, mapped onto the palette above. */
-  --card: var(--surface);
-  --card-foreground: var(--foreground);
-  --popover: var(--background);
-  --popover-foreground: var(--foreground);
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
-  --secondary: var(--surface);
-  --secondary-foreground: var(--foreground);
-  --muted: var(--surface);
-  --accent: var(--surface);
-  --accent-foreground: var(--foreground);
-  --destructive: light-dark(#b42318, #ff8a7a);
-  --input: var(--border);
-  --ring: var(--foreground);
-  --radius: 0.125rem;
+  /* Elevation. Light: a hairline and a soft layered shadow tinted with the
+     ink colour. Dark: no shadow at all (you cannot see one); the lighter
+     surface, the hairline and a faint top sheen do the lifting. */
+  --shadow-c: light-dark(rgb(16 20 25 / 0.055), transparent);
+  --shadow-c2: light-dark(rgb(16 20 25 / 0.09), transparent);
+  --sheen: light-dark(
+    transparent,
+    color-mix(in oklab, var(--foreground) 7%, transparent)
+  );
+  --shadow-raised:
+    0 0 0 1px var(--hairline), 0 1px 1px var(--shadow-c),
+    0 2px 4px -1px var(--shadow-c), 0 12px 28px -14px var(--shadow-c2),
+    inset 0 1px 0 var(--sheen);
+  --shadow-float:
+    0 0 0 1px var(--hairline-strong), 0 2px 6px -1px var(--shadow-c2),
+    0 24px 56px -20px light-dark(rgb(16 20 25 / 0.28), transparent),
+    inset 0 1px 0 var(--sheen);
+  --scrim: light-dark(rgb(16 20 25 / 0.42), rgb(2 3 4 / 0.66));
+
+  /* Radius. One soft family, five roles, and nested corners are concentric:
+     inner = outer minus the inset between them.
+     control: inputs, tabs, small boxes.   card: cards, dialogs, panels of text.
+     panel: the one big stage of a page.   pill: every button, chip, status.
+     frame: a screenshot or its window.    well: what sits --inset inside a card. */
+  --r-control: 0.75rem;
+  --r-card: 1.25rem;
+  --r-panel: 1.75rem;
+  --r-pill: 999px;
+  --r-frame: 0.75rem;
+  --inset: 0.375rem;
+  --r-well: calc(var(--r-card) - var(--inset));
+  --r-nested: calc(var(--r-control) - var(--inset));
 
   /* Project accent. Pages and cards set --h (OKLCH hue); lightness and chroma
-     are fixed per theme so contrast holds for every hue (enamel, not candy:
-     fills use low chroma, tints keep enough to read as colour):
-     --fill always carries ink text (>= 7:1), --tint is text on the page
-     background (>= 5.2:1 light, >= 8.3:1 dark).
+     are fixed per theme so contrast holds for every allowed hue
+     (tests/content.test.ts checks all of them).
      Custom properties resolve where they are declared, so every element that
      sets --h also carries [data-accent] to recompute them (see lib/accent). */
   --h: 250;
   --fill-ink: light-dark(#101419, #0d1013);
 
-  --header-h: 4rem;
+  /* Layers, lowest first. Nothing else gets a z-index above 1. */
+  --z-header: 40;
+  --z-dialog: 50;
+  --z-skip: 60;
+
+  --header-h: 3.5rem;
+
+  /* Motion: fast and rare. Nothing runs longer than 400ms. */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-press: 120ms;
+  --dur-hover: 160ms;
+  --dur-move: 340ms;
 }
 
 :root,
 [data-accent] {
+  /* Large areas: a calm wash. Text on --wash keeps the page's ink:
+     --foreground >= 13.7:1 and --muted-foreground >= 5.9:1 in both themes. */
+  --wash: light-dark(oklch(0.94 0.03 var(--h)), oklch(0.25 0.028 var(--h)));
+  --wash-edge: light-dark(
+    oklch(0.88 0.045 var(--h)),
+    oklch(0.32 0.04 var(--h))
+  );
+  /* The shadow a screenshot casts on its wash. */
+  --shade: light-dark(oklch(0.32 0.06 var(--h) / 0.22), oklch(0 0 0 / 0.55));
+  /* Small marks only (a dot, a selection, an underline), never a slab:
+     --fill carries --fill-ink (>= 7:1), --tint is text or a rule on the page
+     background (>= 5.2:1 light, >= 8.3:1 dark). */
   --fill: light-dark(oklch(0.78 0.12 var(--h)), oklch(0.72 0.105 var(--h)));
   --tint: light-dark(oklch(0.5 0.17 var(--h)), oklch(0.76 0.14 var(--h)));
 }
@@ -60,9 +118,28 @@
   color-scheme: dark;
 }
 
+/* shadcn names, mapped onto the palette above, so a component added with
+   `npx shadcn@latest add` lands in the system. */
+:root {
+  --card: var(--raised);
+  --card-foreground: var(--foreground);
+  --popover: var(--raised);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface);
+  --accent: var(--surface);
+  --accent-foreground: var(--foreground);
+  --input: var(--control-line);
+  --ring: var(--foreground);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-raised: var(--raised);
   --color-surface: var(--surface);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -79,11 +156,16 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-line-strong: var(--line-strong);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-wash: var(--wash);
+  --color-wash-edge: var(--wash-edge);
   --color-fill: var(--fill);
   --color-fill-ink: var(--fill-ink);
   --color-tint: var(--tint);
+  --color-scrim: var(--scrim);
 
   --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
   --font-display:
@@ -91,11 +173,26 @@
   --font-mono: var(--font-mono), ui-monospace, monospace;
   --font-heading: var(--font-display);
 
-  --radius-sm: var(--radius);
-  --radius-md: var(--radius);
-  --radius-lg: var(--radius);
-  --radius-xl: var(--radius);
-  --radius-4xl: var(--radius);
+  /* Role names first: rounded-control, rounded-card, rounded-panel,
+     rounded-pill, rounded-frame, rounded-well. Tailwind's size names fall
+     onto the same roles, so a stray rounded-lg cannot invent a new corner. */
+  --radius-control: var(--r-control);
+  --radius-card: var(--r-card);
+  --radius-panel: var(--r-panel);
+  --radius-pill: var(--r-pill);
+  --radius-frame: var(--r-frame);
+  --radius-well: var(--r-well);
+  --radius-xs: var(--r-nested);
+  --radius-sm: var(--r-nested);
+  --radius-md: var(--r-control);
+  --radius-lg: var(--r-control);
+  --radius-xl: var(--r-card);
+  --radius-2xl: var(--r-card);
+  --radius-3xl: var(--r-panel);
+  --radius-4xl: var(--r-pill);
+
+  --shadow-raised: var(--shadow-raised);
+  --shadow-float: var(--shadow-float);
 
   --ease-out: var(--ease-out);
 }
@@ -105,6 +202,8 @@
     @apply border-border outline-ring/50;
   }
   html {
+    /* The header is sticky, so anchors and focused elements stop below it
+       (WCAG 2.4.11, technique C43). */
     scroll-padding-top: calc(var(--header-h) + 1rem);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
@@ -121,15 +220,34 @@
     outline: 2px solid var(--foreground);
     outline-offset: 2px;
   }
-  /* Bulgarian wraps badly when headings are balanced word by word; prefer
-     pretty wrapping for prose and balance only short headings. */
+
+  /* Bulgarian text care. Headings balance and never hyphenate: a broken
+     display word reads as a bug. Running text wraps pretty and hyphenates
+     long words (Chromium ships the Bulgarian dictionary; needs lang="bg"). */
   h1,
   h2,
   h3 {
     text-wrap: balance;
+    hyphens: manual;
   }
   p {
     text-wrap: pretty;
+  }
+  p,
+  dd,
+  figcaption,
+  blockquote,
+  article li {
+    hyphens: auto;
+    hyphenate-limit-chars: 8 4 3;
+  }
+  /* Domains and code have no dictionary: let them break anywhere instead. */
+  code,
+  kbd,
+  samp,
+  .font-mono {
+    hyphens: manual;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -162,28 +280,225 @@
   }
 }
 
-/* Shared-element morph between a project label and its page. Clicks pass
-   through the overlay so a fast second click is never lost. */
+/* A sticky sidebar that stops below the sticky header. */
+@utility sticky-below-header {
+  position: sticky;
+  top: calc(var(--header-h) + 1.5rem);
+}
+
+@layer components {
+  /* ------------------------------------------------------------ buttons
+     One system. Every button is a pill and at least 44px tall:
+     .btn-primary (ink), .btn-secondary (raised, hairline), .btn-quiet (a
+     text link with a button's hit area), .btn-danger. Use <Button> or
+     buttonVariants() from components/ui/button, which map onto these. */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4375rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border: 0;
+    border-radius: var(--r-pill);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    hyphens: manual;
+    cursor: pointer;
+    user-select: none;
+  }
+  .btn:focus-visible {
+    outline-offset: 3px;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .btn svg {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    pointer-events: none;
+  }
+
+  .btn-primary {
+    background: var(--foreground);
+    color: var(--background);
+    box-shadow:
+      0 1px 2px var(--shadow-c2),
+      inset 0 1px 0 color-mix(in oklab, var(--background) 18%, transparent);
+  }
+  .btn-primary:hover {
+    background: color-mix(in oklab, var(--foreground) 86%, var(--background));
+  }
+
+  .btn-secondary {
+    background: var(--raised);
+    color: var(--foreground);
+    box-shadow:
+      inset 0 0 0 1px var(--hairline-strong),
+      0 1px 2px var(--shadow-c);
+  }
+  .btn-secondary:hover {
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      0 1px 2px var(--shadow-c);
+  }
+
+  .btn-danger {
+    background: var(--destructive);
+    color: var(--background);
+    box-shadow: 0 1px 2px var(--shadow-c2);
+  }
+  .btn-danger:hover {
+    background: color-mix(in oklab, var(--destructive) 88%, var(--foreground));
+  }
+
+  /* No fill until hover: the words are the button. */
+  .btn-quiet {
+    padding-inline: 0.75rem;
+    background: none;
+    color: var(--foreground);
+  }
+  .btn-quiet:hover {
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  }
+
+  /* Sizes. sm looks 36px tall and still takes a 44px touch. */
+  .btn-sm {
+    min-height: 2.25rem;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.875rem;
+  }
+  .btn-sm::after {
+    content: '';
+    position: absolute;
+    inset: -0.25rem 0;
+  }
+  .btn-lg {
+    min-height: 3rem;
+    font-size: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .btn-lg {
+      min-height: 3.25rem;
+      padding-inline: 1.625rem;
+      font-size: 1.0625rem;
+    }
+  }
+  .btn-icon {
+    width: 2.75rem;
+    padding: 0;
+  }
+  .btn-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  /* ------------------------------------------------------------- inputs */
+  .field {
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--control-line);
+    border-radius: var(--r-control);
+    background: var(--raised);
+    color: var(--foreground);
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  .field::placeholder {
+    color: var(--muted-foreground);
+  }
+  .field:hover {
+    border-color: var(--foreground);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--destructive);
+    box-shadow: inset 0 0 0 1px var(--destructive);
+  }
+  .field:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* -------------------------------------------------------------- chips
+     A word in a pill: a type, an owner, a status. Never a link's only
+     affordance, never on top of an image. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--r-pill);
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    hyphens: manual;
+  }
+  .chip-outline {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  }
+  /* On or beside a [data-accent] element: the project's own wash. */
+  .chip-wash {
+    background: var(--wash);
+    box-shadow: inset 0 0 0 1px var(--wash-edge);
+  }
+}
+
+/* --------------------------------------------------------------- motion
+   Everything that moves is declared here or in a module's own
+   (prefers-reduced-motion: no-preference) block, and the block at the end
+   stops whatever is left. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition:
+      background-color var(--dur-hover) var(--ease-out),
+      box-shadow var(--dur-hover) var(--ease-out),
+      transform var(--dur-press) var(--ease-out);
+  }
+  .field {
+    transition: border-color var(--dur-hover) var(--ease-out);
+  }
+
+  /* Shared-element morph: a card's cover well grows into the cover of its
+     project page (<ViewTransition name="cover-<slug>" share="morph">). */
+  ::view-transition-group(.morph) {
+    animation-duration: var(--dur-move);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
+
+  /* Page change: the old page fades out fast, the new one rises 8px and
+     fades in a beat later, so the two never compete. */
+  ::view-transition-old(.page-exit) {
+    animation: 120ms ease-in both page-fade reverse;
+  }
+  ::view-transition-new(.page-enter) {
+    animation: 260ms cubic-bezier(0.2, 0, 0, 1) 80ms both page-rise;
+  }
+}
+
+/* Clicks pass through the overlay so a fast second click is never lost. */
 ::view-transition {
   pointer-events: none;
 }
-::view-transition-group(.morph) {
-  animation-duration: 340ms;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 180ms;
-}
 
-/* Page change: the old page fades out fast, the new one rises 8px and fades
-   in a beat later, so the two never compete. */
-::view-transition-old(.page-exit) {
-  animation: 120ms ease-in both page-fade reverse;
-}
-::view-transition-new(.page-enter) {
-  animation: 260ms cubic-bezier(0.2, 0, 0, 1) 80ms both page-rise;
-}
 @keyframes page-fade {
   from {
     opacity: 0;

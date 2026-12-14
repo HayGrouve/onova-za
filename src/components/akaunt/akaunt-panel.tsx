@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from 'react'
 
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatLegalDate, legalNotices, type LegalChange } from '@/lib/legal'
 import { paths } from '@/lib/paths'
@@ -40,16 +41,27 @@ const isTab = (value: string): value is TabId =>
   TABS.some((t) => t.id === value)
 
 const h2 =
-  'font-display text-[clamp(1.5rem,2.5vw,2rem)] leading-none font-extrabold'
+  'font-display text-[clamp(1.75rem,2.5vw,2.25rem)] leading-none font-extrabold'
+
+// The page under the heading: the tabs and Изход in a rail, the open tab in
+// a raised card beside it. On a phone the rail's two parts go above and
+// below the card.
+const LAYOUT =
+  'mt-8 grid gap-4 md:grid-cols-[15rem_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-8'
+const CARD =
+  'bg-raised shadow-raised rounded-card min-h-[24rem] p-5 sm:p-7 md:row-span-2 md:p-8'
+
+// How long "Зареждам Акаунта ти." may show before it admits defeat.
+const LOAD_TIMEOUT_MS = 10_000
 
 type Props = {
   projects: PanelProject[]
   legalChanges: { privacy: LegalChange[]; terms: LegalChange[] }
 }
 
-// Everything below the heading. Clerk decides what shows: nothing while it
-// loads (and forever in a build without a publishable key), Вход for
-// someone signed out, the panel for someone signed in.
+// Everything below the heading. Clerk decides what shows: a loading line
+// while it loads (and a way out if it never does), Вход for someone signed
+// out, the panel for someone signed in.
 export function AkauntPanel({ projects, legalChanges }: Props) {
   const { isLoaded, isSignedIn, user } = useUser()
   const router = useRouter()
@@ -59,17 +71,50 @@ export function AkauntPanel({ projects, legalChanges }: Props) {
   // for a fresh code on the way.
   const [leaving, setLeaving] = useState<string | null>(null)
 
+  // Clerk's script can be blocked (an ad blocker, a dead network), and then
+  // it never loads. After a while, say so and offer a way on.
+  const [stuck, setStuck] = useState(false)
+
   useEffect(() => {
     if (!isLoaded || isSignedIn || leaving !== null) return
     router.replace(paths.vhod(`${paths.akaunt()}${window.location.hash}`))
   }, [isLoaded, isSignedIn, leaving, router])
 
+  useEffect(() => {
+    if (isLoaded) return
+    const timer = window.setTimeout(() => setStuck(true), LOAD_TIMEOUT_MS)
+    return () => window.clearTimeout(timer)
+  }, [isLoaded])
+
+  if (!isLoaded && stuck && leaving === null) {
+    return (
+      <Frame>
+        <div role="alert">
+          <p className="font-semibold">Не успях да заредя Акаунта.</p>
+          <p className="text-muted-foreground mt-2 max-w-[34rem]">
+            Провери връзката си. Ако ползваш блокер на реклами, разреши
+            onovaza.com и опитай пак.
+          </p>
+        </div>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Button onClick={() => window.location.reload()}>Опитай пак</Button>
+          <Link
+            href={paths.home()}
+            className={buttonVariants({ variant: 'secondary' })}
+          >
+            Към началото
+          </Link>
+        </div>
+      </Frame>
+    )
+  }
+
   if (!isLoaded || !isSignedIn) {
     return (
       <Frame>
-        <p role="status" className="text-muted-foreground p-6 md:p-8">
+        <p role="status" className="text-muted-foreground">
           {leaving ??
-            (isLoaded ? 'Пращаме те към Вход.' : 'Зареждаме Акаунта ти.')}
+            (isLoaded ? 'Пращам те към Вход.' : 'Зареждам Акаунта ти.')}
         </p>
       </Frame>
     )
@@ -85,9 +130,21 @@ export function AkauntPanel({ projects, legalChanges }: Props) {
   )
 }
 
+// The panel's shape before there is a person to show: the rail as quiet
+// blocks, the card with one line saying what is happening.
 function Frame({ children }: { children: ReactNode }) {
   return (
-    <div className="border-border mt-10 min-h-[22rem] border">{children}</div>
+    <div className={LAYOUT}>
+      <div
+        aria-hidden="true"
+        className="bg-surface rounded-control grid grid-cols-2 gap-1 p-1 md:grid-cols-1"
+      >
+        {TABS.map((t) => (
+          <span key={t.id} className="min-h-11" />
+        ))}
+      </div>
+      <div className={CARD}>{children}</div>
+    </div>
   )
 }
 
@@ -137,42 +194,20 @@ function SignedIn({
         value={tab}
         onValueChange={choose}
         orientation={wide ? 'vertical' : 'horizontal'}
-        className="border-border mt-10 grid gap-0 border md:grid-cols-[14rem_minmax(0,1fr)]"
+        className={LAYOUT}
       >
-        <div className="border-border bg-surface flex flex-col gap-1 border-b p-3 md:border-r md:border-b-0">
-          <TabsList
-            aria-label="Акаунт"
-            className="grid h-auto w-full grid-cols-2 items-stretch gap-1 bg-transparent p-0 group-data-horizontal/tabs:h-auto md:flex md:flex-col"
-          >
-            {TABS.map((t) => (
-              <TabsTrigger
-                key={t.id}
-                value={t.id}
-                className="text-foreground data-active:bg-background dark:data-active:bg-background h-auto flex-none justify-start rounded-none border-0 px-3 py-2 text-base font-semibold data-active:shadow-none dark:data-active:border-transparent"
-              >
-                {t.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          <span className="hidden flex-1 md:block" />
-          <button
-            type="button"
-            onClick={() => {
-              leave('Излизаш от Акаунта.')
-              void signOut({ redirectUrl: paths.home() })
-            }}
-            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 px-3 py-2 text-left text-base font-semibold"
-          >
-            <SignOut size={18} weight="bold" aria-hidden="true" />
-            Изход
-          </button>
-        </div>
+        <TabsList
+          aria-label="Акаунт"
+          className="grid h-auto w-full grid-cols-2 gap-1 md:flex md:flex-col md:items-stretch"
+        >
+          {TABS.map((t) => (
+            <TabsTrigger key={t.id} value={t.id} className="md:justify-start">
+              {t.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
         {TABS.map((t) => (
-          <TabsContent
-            key={t.id}
-            value={t.id}
-            className="min-h-[22rem] p-6 text-base md:p-8"
-          >
+          <TabsContent key={t.id} value={t.id} className={CARD}>
             <h2 className={`${h2} mb-6`}>{t.label}</h2>
             {t.id === 'profil' && <ProfileTab user={user} />}
             {t.id === 'vhod' && <VhodTab user={user} />}
@@ -188,10 +223,32 @@ function SignedIn({
             )}
           </TabsContent>
         ))}
+        {/* Изход, with what it does said on it: it is one Акаунт, so you
+            leave every project at once. */}
+        <section
+          aria-labelledby="akaunt-izhod"
+          className="rounded-card self-start p-4 shadow-[inset_0_0_0_1px_var(--hairline-strong)] md:col-start-1 md:row-start-2"
+        >
+          <h2 id="akaunt-izhod" className="font-bold">
+            Изход отвсякъде
+          </h2>
+          <p className="text-muted-foreground mt-1 text-[0.9375rem] leading-normal">
+            Акаунтът е един, така че излизаш от всички проекти на онова за
+            наведнъж.
+          </p>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              leave('Излизаш от Акаунта.')
+              void signOut({ redirectUrl: paths.home() })
+            }}
+            className="mt-3 w-full"
+          >
+            <SignOut weight="bold" aria-hidden="true" />
+            Изход
+          </Button>
+        </section>
       </Tabs>
-      <p className="text-muted-foreground mt-6 text-sm">
-        Изход те изкарва от всички проекти на онова за наведнъж.
-      </p>
     </ReverificationProvider>
   )
 }
@@ -211,9 +268,9 @@ function LegalNoticeLine({
   return (
     <aside
       aria-label={`Промяна в ${page.name}`}
-      className="border-foreground bg-surface mt-6 border-l-4 p-4"
+      className="bg-surface rounded-card mt-6 max-w-[48rem] p-4 shadow-[inset_0_0_0_1px_var(--hairline-strong)] sm:px-5"
     >
-      <p className="text-pretty">
+      <p>
         <strong>
           {page.name} се променя{notice.page === 'terms' ? 'т' : ''} от{' '}
           <time dateTime={notice.date}>{formatLegalDate(notice.date)}</time>.

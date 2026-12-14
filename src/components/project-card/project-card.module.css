@@ -1,0 +1,214 @@
+/* The project card: one card language for a project, wherever it is
+   listed. Tokens (radii, surfaces, washes) come from globals.css; the hue
+   comes from the [data-accent] the card itself carries. */
+
+.card {
+  /* Positioned, so screen reader text inside never widens the page. */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--inset);
+  border-radius: var(--r-card);
+  background: var(--raised);
+  box-shadow: var(--shadow-raised);
+}
+
+/* The well: the project's hue, holding the real screenshot. It sits one
+   inset inside the card, so its corner is the card's minus the inset. */
+.well {
+  position: relative;
+  height: clamp(12.5rem, 17vw, 15rem);
+  overflow: hidden;
+  border-radius: var(--r-well);
+  background: var(--wash);
+  container-type: inline-size;
+}
+
+.shot {
+  position: absolute;
+  overflow: hidden;
+  background: var(--background);
+  box-shadow:
+    0 0 0 1px light-dark(oklch(0.3 0.03 var(--h) / 0.14), oklch(1 0 0 / 0.08)),
+    0 14px 30px -16px var(--shade);
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A phone peeks up from the bottom edge, in a thin bezel. */
+.shot[data-frame='phone'] {
+  top: 1.25rem;
+  bottom: -0.5rem;
+  left: 50%;
+  width: min(52%, 10.5rem);
+  translate: -50% 0;
+  padding: 0.3125rem 0.3125rem 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: light-dark(#1b1f24, #050709);
+}
+.shot[data-frame='phone'] img {
+  border-radius: 1.1875rem 1.1875rem 0 0;
+}
+
+/* A browser shot sits in a thin window frame that runs off the right and
+   bottom edges. The well shows a little over half of the page's width: the
+   cut then lands in the middle of a layout (a photo, a list), where it
+   reads as a crop, and not on the first letters of a side column. */
+.shot[data-frame='browser'],
+.shot[data-frame='bare'] {
+  top: 1.25rem;
+  left: 1.25rem;
+  width: max(166%, 28.5rem);
+  border-radius: var(--r-frame) 0 0 0;
+}
+
+.shotBar {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  height: 1.125rem;
+  padding-inline: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.shotBar > span {
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shot {
+    transition: transform 360ms var(--ease-out);
+  }
+  .card:hover .shot {
+    transform: translateY(-0.375rem);
+  }
+}
+
+/* No screenshot: the well says what it does, set large, so the card has
+   the same shape as its neighbours and no empty panel. */
+.typeWell {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 100%;
+  padding: 1.125rem 1.375rem 1.375rem;
+}
+
+.typePitch {
+  max-width: 26ch;
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.5rem, 6.5cqi, 2.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+  /* Display type: a split word reads as a bug. */
+  hyphens: manual;
+}
+
+/* ---------------------------------------------------------------- body */
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.875rem;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  line-height: 1;
+}
+
+.phrase {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+/* The за-фраза: the biggest text on the card. It may wrap between words
+   but is never hyphenated. */
+.noun {
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-weight: 800;
+  font-size: 2.125rem;
+  line-height: 0.95;
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+
+/* Names and addresses: never hyphenated. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  font-size: 0.9375rem;
+  hyphens: manual;
+}
+
+.name {
+  font-weight: 600;
+}
+
+/* The status chip (see status.tsx): the word, and a dot that repeats it. */
+.status {
+  padding-left: 0.4375rem;
+}
+.status::before {
+  content: '';
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.status[data-status='live'] {
+  --dot: light-dark(oklch(0.62 0.16 150), oklch(0.76 0.16 150));
+}
+.status[data-status='building'] {
+  --dot: light-dark(oklch(0.7 0.15 75), oklch(0.8 0.14 80));
+}
+.status[data-status='experiment'] {
+  --dot: light-dark(oklch(0.6 0.14 230), oklch(0.75 0.12 230));
+}
+.status[data-status='archived'] {
+  --dot: var(--line-strong);
+}
+
+.host {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+/* Narrow card text: long Bulgarian words hyphenate instead of leaving a
+   ragged hole (set on every <p> in globals.css; repeated here because the
+   pitch is the case it is for). */
+.pitch {
+  max-width: 52ch;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  hyphens: auto;
+  hyphenate-limit-chars: 8 4 3;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.375rem;
+}

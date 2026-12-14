@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
-          className="bg-foreground text-background fixed top-2 left-2 z-50 -translate-y-24 px-4 py-3 focus:translate-y-0"
+          className="btn btn-primary fixed top-1.5 left-2 z-(--z-skip) -translate-y-24 focus:translate-y-0"
         >
           Към съдържанието
         </a>

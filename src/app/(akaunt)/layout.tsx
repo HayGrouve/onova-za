@@ -1,5 +1,7 @@
 import { ClerkProvider } from '@clerk/nextjs'
 
+import { RememberInitial } from '@/components/akaunt/remember-initial'
+
 // Clerk loads only on /vhod and /akaunt (#23): every route in this group gets
 // the provider, and no page outside it imports @clerk/nextjs, so the library,
 // the index, project pages and /za-men stay Clerk-free and static.
@@ -12,5 +14,10 @@ import { ClerkProvider } from '@clerk/nextjs'
 // Without a key (CI builds) the provider still renders but loads no clerk-js,
 // so Clerk components on these pages render empty instead of failing.
 export default function AkauntLayout({ children }: LayoutProps<'/'>) {
-  return <ClerkProvider>{children}</ClerkProvider>
+  return (
+    <ClerkProvider>
+      <RememberInitial />
+      {children}
+    </ClerkProvider>
+  )
 }

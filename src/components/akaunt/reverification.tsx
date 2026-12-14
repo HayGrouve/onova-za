@@ -95,7 +95,7 @@ function ReverifyDialog({
           setStep({
             kind: 'failed',
             message:
-              'Не можем да ти пратим код. Излез, влез пак и опитай отново.',
+              'Не мога да ти пратя код. Излез, влез пак и опитай отново.',
           })
           return
         }
@@ -133,7 +133,7 @@ function ReverifyDialog({
       // A second factor would be next, but the Акаунт has none to offer.
       setStep({
         kind: 'failed',
-        message: 'Не можем да те потвърдим така. Излез, влез пак и опитай.',
+        message: 'Не мога да те потвърдя така. Излез, влез пак и опитай.',
       })
     } catch (e) {
       setError(errorMessage(e))
@@ -158,15 +158,13 @@ function ReverifyDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && cancel()}>
-      <DialogContent showCloseButton={false} className="gap-5 p-6 sm:max-w-md">
+      <DialogContent showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl leading-none font-extrabold">
-            Потвърди, че си ти
-          </DialogTitle>
-          <DialogDescription className="text-foreground text-base">
-            {step.kind === 'sending' && 'Пращаме ти код по имейла.'}
+          <DialogTitle>Потвърди, че си ти</DialogTitle>
+          <DialogDescription className="text-foreground">
+            {step.kind === 'sending' && 'Пращам ти код по имейла.'}
             {step.kind === 'code' &&
-              `За тази промяна ти трябва нов код. Пратихме го на ${step.email}.`}
+              `За тази промяна ти трябва нов код. Пратих го на ${step.email}.`}
             {step.kind === 'failed' && step.message}
           </DialogDescription>
         </DialogHeader>
@@ -179,7 +177,7 @@ function ReverifyDialog({
               void submit()
             }}
           >
-            <label htmlFor="reverify-code" className="text-sm font-semibold">
+            <label htmlFor="reverify-code" className="font-semibold">
               Код от имейла
             </label>
             <Input
@@ -191,32 +189,30 @@ function ReverifyDialog({
               onChange={(e) => setCode(e.target.value)}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? 'reverify-error' : undefined}
-              className="h-11 text-lg tracking-[0.3em]"
+              className="font-mono text-lg tracking-[0.3em]"
             />
             {error && (
               <p
                 id="reverify-error"
                 role="alert"
-                className="text-destructive text-sm"
+                className="text-destructive text-[0.9375rem] font-semibold"
               >
                 {error}
               </p>
             )}
-            <button
+            <Button
               type="button"
+              variant="quiet"
+              size="sm"
               onClick={() => void resend()}
-              className="link-prose self-start text-sm"
+              className="-ml-3 self-start"
             >
               Прати нов код
-            </button>
+            </Button>
           </form>
         )}
-        <DialogFooter className="mx-0 mb-0 border-0 bg-transparent p-0">
-          <Button
-            variant="outline"
-            onClick={cancel}
-            className="h-11 px-4 text-base font-semibold"
-          >
+        <DialogFooter>
+          <Button variant="secondary" onClick={cancel}>
             Откажи
           </Button>
           {step.kind === 'code' && (
@@ -224,7 +220,6 @@ function ReverifyDialog({
               type="submit"
               form="reverify"
               disabled={busy || code.trim().length === 0}
-              className="h-11 px-4 text-base font-semibold"
             >
               Потвърди
             </Button>

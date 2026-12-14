@@ -7,7 +7,6 @@ export const paths = {
   projects: () => '/proekti' as Route,
   project: (slug: string) => `/proekti/${slug}` as Route,
   about: () => '/za-men' as Route,
-  contact: () => '/za-men#pishi-mi' as Route,
   // Вход sends you back to `redirectUrl` (path and query) afterwards.
   vhod: (redirectUrl?: string) =>
     (redirectUrl

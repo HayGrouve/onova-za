@@ -88,15 +88,18 @@ test.describe('signed in', () => {
     await passReverification(page, () => code.waitFor())
     await code.fill(TEST_CODE)
     await page.getByRole('button', { name: 'Потвърди' }).click()
-    await expect(page.getByText(`Добавихме ${extra}.`)).toBeVisible()
+    await expect(page.getByText(`Добавих ${extra}.`)).toBeVisible()
 
     const emails = async () =>
       (await getUser(user.id))?.email_addresses.map((e) => e.email_address)
     await expect.poll(emails).toContain(extra)
 
     await page.getByRole('button', { name: `Махни ${extra}` }).click()
+    // It asks first, with Откажи focused so a double Enter removes nothing.
+    await expect(page.getByRole('button', { name: 'Откажи' })).toBeFocused()
+    await page.getByRole('button', { name: 'Да, махни' }).click()
     await passReverification(page, () =>
-      page.getByText(`Махнахме ${extra}.`).waitFor(),
+      page.getByText(`Махнах ${extra}.`).waitFor(),
     )
     await expect(
       page.getByRole('listitem').filter({ hasText: extra }),
@@ -166,7 +169,7 @@ test.describe('signed in', () => {
 
     // Откажи leaves everything as it was, with no error.
     await button.click()
-    await expect(dialog).toContainText('Пратихме го на')
+    await expect(dialog).toContainText('Пратих го на')
     await dialog.getByRole('button', { name: 'Откажи' }).click()
     await expect(dialog).toBeHidden()
     await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0)
@@ -194,8 +197,9 @@ test.describe('signed in', () => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
       for (const name of ['Профил', 'Вход', 'Проекти', 'Изтриване']) {
         await page.getByRole('tab', { name }).click()
+        // In the open tab: the footer has a "Проекти" heading too.
         await expect(
-          page.getByRole('heading', { level: 2, name }),
+          page.getByRole('tabpanel').getByRole('heading', { level: 2, name }),
         ).toBeVisible()
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

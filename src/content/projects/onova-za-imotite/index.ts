@@ -18,7 +18,7 @@ export default defineProject({
   updatedAt: '2026-10-12',
   seo: { title: 'Онова за имотите: обявите от imot.bg на карта' },
   links: {
-    live: 'https://onova-za-imotite.vercel.app',
+    live: 'https://imotite.onovaza.com',
     github: 'https://github.com/HayGrouve/onova-za-imotite',
   },
   hue: 350,

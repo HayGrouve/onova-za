@@ -1,34 +1,26 @@
-import Image from 'next/image'
-
 import type { Shot } from '@/lib/project-schema'
 
-// A screenshot on a quiet mat: phones stay narrow, browser shots fill.
-export function ShotFigure({ shot, sizes }: { shot: Shot; sizes?: string }) {
-  const phone = shot.frame === 'phone'
+import { Framed } from './cover'
+import styles from './project.module.css'
+
+// One more screen of the project, on a small wash of its hue, with what it
+// shows written underneath.
+export function ShotFigure({ shot, host }: { shot: Shot; host?: string }) {
   return (
-    <figure className="flex flex-col gap-2">
-      <div className="bg-surface flex justify-center px-[clamp(1rem,4vw,2.5rem)] pt-[clamp(1rem,4vw,2.5rem)]">
-        <div
-          className={
-            phone
-              ? 'border-line-strong w-full max-w-60 overflow-hidden border border-b-0'
-              : 'border-line-strong w-full overflow-hidden border border-b-0'
+    <figure className={styles.shot} data-frame={shot.frame}>
+      <div className={styles.shotMat}>
+        <Framed
+          shot={shot}
+          host={host}
+          sizes={
+            shot.frame === 'phone'
+              ? '(min-width: 480px) 240px, 56vw'
+              : '(min-width: 1024px) 620px, 88vw'
           }
-        >
-          <Image
-            src={shot.src}
-            alt={shot.alt}
-            sizes={
-              sizes ?? (phone ? '240px' : '(min-width: 1024px) 640px, 92vw')
-            }
-            className="block h-auto w-full"
-          />
-        </div>
+        />
       </div>
       {shot.caption && (
-        <figcaption className="text-muted-foreground text-sm">
-          {shot.caption}
-        </figcaption>
+        <figcaption className={styles.caption}>{shot.caption}</figcaption>
       )}
     </figure>
   )

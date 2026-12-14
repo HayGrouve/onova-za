@@ -1,16 +1,22 @@
 'use client'
 
 import type { EmailAddressResource, UserResource } from '@clerk/nextjs/types'
-import { EnvelopeSimple, GoogleLogo } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { EnvelopeSimple } from '@phosphor-icons/react'
+import { useEffect, useRef, useState } from 'react'
 
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { GoogleMark } from '@/components/vhod/google-mark'
 
 import { errorMessage, wasCancelled } from './errors'
 import { useSensitive } from './reverification'
 
-const rowButton = 'h-10 shrink-0 px-3 text-base font-semibold'
+// One way in: a box with a hairline, its rows split by the same hairline.
+const BOX =
+  'rounded-control divide-y divide-(--hairline-strong) shadow-[inset_0_0_0_1px_var(--hairline-strong)]'
+const ROW = 'flex flex-wrap items-center gap-x-3 gap-y-1 py-2 pr-2 pl-4'
+const HEAD = 'flex min-h-11 items-center gap-3 font-bold'
 
 type Adding =
   | { kind: 'closed' }
@@ -62,98 +68,89 @@ export function VhodTab({ user }: { user: UserResource }) {
   const emails = [...user.emailAddresses].sort((a, b) => rank(a) - rank(b))
 
   return (
-    <div className="flex flex-col gap-8">
-      <p className="text-pretty">
+    <div className="flex max-w-[40rem] flex-col gap-7">
+      <p>
         Влизаш с Google или с код по имейл. И двата пътя водят до същия Акаунт.
       </p>
 
       <section aria-labelledby="vhod-google">
-        <div className="border-border flex flex-wrap items-center gap-x-4 gap-y-2 border-y py-4">
-          <GoogleLogo size={22} weight="bold" aria-hidden="true" />
-          <div className="min-w-0 flex-1">
-            <h3 id="vhod-google" className="font-semibold">
-              Google
-            </h3>
-            <p className="text-muted-foreground text-sm break-all">
-              {!google && 'Не е свързан'}
+        <h3 id="vhod-google" className={HEAD}>
+          <GoogleMark className="size-5 shrink-0" />
+          Google
+        </h3>
+        <div className={`${BOX} mt-1`}>
+          <div className={ROW}>
+            <p className="min-w-0 flex-1 py-1.5 break-all hyphens-manual">
+              {!google && (
+                <span className="text-muted-foreground">Не е свързан</span>
+              )}
               {google && googleConnected && google.emailAddress}
               {google && !googleConnected && 'Връзката не завърши.'}
             </p>
+            {google ? (
+              <RemoveButton
+                label="Махни Google"
+                consequence="Ще влизаш само с код по имейл."
+                disabled={busy}
+                onConfirm={() =>
+                  run(async () => {
+                    await destroy(google)
+                    return 'Махнах Google. Влизаш с код по имейл.'
+                  })
+                }
+              />
+            ) : (
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={busy}
+                aria-label="Свържи Google"
+                onClick={() =>
+                  run(async () => {
+                    const account = await connectGoogle()
+                    const to =
+                      account.verification?.externalVerificationRedirectURL
+                    if (to) window.location.assign(to.href)
+                  })
+                }
+              >
+                Свържи
+              </Button>
+            )}
           </div>
-          {google ? (
-            <Button
-              variant="ghost"
-              disabled={busy}
-              aria-label="Махни Google"
-              onClick={() =>
-                run(async () => {
-                  await destroy(google)
-                  return 'Махнахме Google. Влизаш с код по имейл.'
-                })
-              }
-              className={rowButton}
-            >
-              Махни
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              disabled={busy}
-              aria-label="Свържи Google"
-              onClick={() =>
-                run(async () => {
-                  const account = await connectGoogle()
-                  const to =
-                    account.verification?.externalVerificationRedirectURL
-                  if (to) window.location.assign(to.href)
-                })
-              }
-              className={rowButton}
-            >
-              Свържи
-            </Button>
-          )}
         </div>
       </section>
 
       <section aria-labelledby="vhod-email">
-        <div className="flex items-center gap-4">
-          <EnvelopeSimple size={22} weight="bold" aria-hidden="true" />
-          <h3 id="vhod-email" className="font-semibold">
-            Код по имейл
-          </h3>
-        </div>
-        <ul className="divide-border border-border mt-3 divide-y border-y">
+        <h3 id="vhod-email" className={HEAD}>
+          <EnvelopeSimple
+            weight="bold"
+            aria-hidden="true"
+            className="size-5 shrink-0"
+          />
+          Код по имейл
+        </h3>
+        <ul className={`${BOX} mt-1`}>
           {emails.map((address) => {
             // destroy() clears the resource, so keep the string.
             const email = address.emailAddress
             const primary = address.id === primaryId
             const verified = address.verification.status === 'verified'
             return (
-              <li
-                key={address.id}
-                className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3"
-              >
-                <p className="min-w-0 flex-1">
-                  <span className="break-all">{address.emailAddress}</span>
-                  {primary && (
-                    <span className="text-muted-foreground whitespace-nowrap">
-                      {' '}
-                      (основен)
-                    </span>
-                  )}
-                  {!verified && (
-                    <span className="text-muted-foreground whitespace-nowrap">
-                      {' '}
-                      (не е потвърден)
-                    </span>
-                  )}
+              <li key={address.id} className={ROW}>
+                <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 py-1.5">
+                  <span className="break-all hyphens-manual">
+                    {address.emailAddress}
+                  </span>
+                  {primary && <Badge>основен</Badge>}
+                  {!verified && <Badge variant="outline">не е потвърден</Badge>}
                 </p>
                 {!primary && (
-                  <div className="flex gap-1">
+                  <div className="-ml-3 flex flex-wrap gap-1 sm:ml-0">
                     {verified && (
                       <Button
-                        variant="ghost"
+                        variant="quiet"
+                        size="sm"
                         disabled={busy}
                         aria-label={`Направи ${address.emailAddress} основен`}
                         onClick={() =>
@@ -162,25 +159,21 @@ export function VhodTab({ user }: { user: UserResource }) {
                             return `Основният ти имейл вече е ${email}.`
                           })
                         }
-                        className={rowButton}
                       >
                         Направи основен
                       </Button>
                     )}
-                    <Button
-                      variant="ghost"
+                    <RemoveButton
+                      label={`Махни ${address.emailAddress}`}
+                      consequence={`Кодът за Вход вече няма да идва на ${email}.`}
                       disabled={busy}
-                      aria-label={`Махни ${address.emailAddress}`}
-                      onClick={() =>
+                      onConfirm={() =>
                         run(async () => {
                           await destroy(address)
-                          return `Махнахме ${email}.`
+                          return `Махнах ${email}.`
                         })
                       }
-                      className={rowButton}
-                    >
-                      Махни
-                    </Button>
+                    />
                   </div>
                 )}
               </li>
@@ -191,19 +184,98 @@ export function VhodTab({ user }: { user: UserResource }) {
           user={user}
           onAdded={(email) => {
             setError('')
-            setStatus(`Добавихме ${email}.`)
+            setStatus(`Добавих ${email}.`)
           }}
         />
       </section>
 
       <div aria-live="polite" className="empty:hidden">
-        {status && <p className="font-semibold">{status}</p>}
+        {status && (
+          <p className="rounded-control bg-surface px-4 py-3 font-semibold">
+            {status}
+          </p>
+        )}
       </div>
       {error && (
-        <p role="alert" className="text-destructive">
+        <p role="alert" className="text-destructive font-semibold">
           {error}
         </p>
       )}
+    </div>
+  )
+}
+
+// "Махни" asks once, in the row: what removing it means, then a red
+// "Да, махни" and "Откажи". Focus starts on Откажи, so a double Enter never
+// removes anything; Escape cancels and focus goes back to "Махни".
+function RemoveButton({
+  label,
+  consequence,
+  disabled,
+  onConfirm,
+}: {
+  label: string
+  consequence: string
+  disabled: boolean
+  onConfirm: () => void
+}) {
+  const [asking, setAsking] = useState(false)
+  const removeRef = useRef<HTMLButtonElement>(null)
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  const refocus = useRef(false)
+
+  useEffect(() => {
+    if (asking) cancelRef.current?.focus()
+    else if (refocus.current) {
+      refocus.current = false
+      removeRef.current?.focus()
+    }
+  }, [asking])
+
+  const cancel = () => {
+    refocus.current = true
+    setAsking(false)
+  }
+
+  if (!asking) {
+    return (
+      <Button
+        ref={removeRef}
+        variant="quiet"
+        size="sm"
+        disabled={disabled}
+        aria-label={label}
+        onClick={() => setAsking(true)}
+      >
+        Махни
+      </Button>
+    )
+  }
+
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="flex basis-full flex-wrap items-center gap-2 py-1 pl-3 sm:pl-0"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') cancel()
+      }}
+    >
+      <p className="w-full text-[0.9375rem] font-semibold">{consequence}</p>
+      <Button
+        variant="danger"
+        size="sm"
+        disabled={disabled}
+        onClick={() => {
+          setAsking(false)
+          onConfirm()
+        }}
+      >
+        Да, махни
+      </Button>
+      <Button ref={cancelRef} variant="quiet" size="sm" onClick={cancel}>
+        Откажи
+      </Button>
     </div>
   )
 }
@@ -247,9 +319,9 @@ function AddEmail({
   if (adding.kind === 'closed') {
     return (
       <Button
-        variant="outline"
+        variant="secondary"
         onClick={() => setAdding({ kind: 'email' })}
-        className="mt-4 h-11 px-4 text-base font-semibold"
+        className="mt-3"
       >
         Добави имейл
       </Button>
@@ -258,7 +330,11 @@ function AddEmail({
 
   const errorId = 'add-email-error'
   const errorLine = error && (
-    <p id={errorId} role="alert" className="text-destructive text-sm">
+    <p
+      id={errorId}
+      role="alert"
+      className="text-destructive text-[0.9375rem] font-semibold"
+    >
       {error}
     </p>
   )
@@ -276,7 +352,7 @@ function AddEmail({
           })
         }}
       >
-        <label htmlFor="add-email" className="text-sm font-semibold">
+        <label htmlFor="add-email" className="font-semibold">
           Нов имейл
         </label>
         <Input
@@ -289,23 +365,13 @@ function AddEmail({
           onChange={(e) => setEmail(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="h-11 text-base"
         />
         {errorLine}
         <div className="mt-2 flex gap-2">
-          <Button
-            type="submit"
-            disabled={busy}
-            className="h-11 px-4 text-base font-semibold"
-          >
+          <Button type="submit" disabled={busy}>
             Прати код
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={close}
-            className="h-11 px-4 text-base font-semibold"
-          >
+          <Button type="button" variant="quiet" onClick={close}>
             Откажи
           </Button>
         </div>
@@ -333,10 +399,14 @@ function AddEmail({
         })
       }}
     >
-      <p className="text-pretty">
-        Пратихме код на <strong>{address.emailAddress}</strong>.
+      <p className="mb-2">
+        Пратих код на{' '}
+        <strong className="break-all hyphens-manual">
+          {address.emailAddress}
+        </strong>
+        .
       </p>
-      <label htmlFor="add-email-code" className="text-sm font-semibold">
+      <label htmlFor="add-email-code" className="font-semibold">
         Код от имейла
       </label>
       <Input
@@ -348,20 +418,16 @@ function AddEmail({
         onChange={(e) => setCode(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className="h-11 text-lg tracking-[0.3em]"
+        className="max-w-48 font-mono text-lg tracking-[0.3em]"
       />
       {errorLine}
       <div className="mt-2 flex flex-wrap gap-2">
-        <Button
-          type="submit"
-          disabled={busy || code.trim().length === 0}
-          className="h-11 px-4 text-base font-semibold"
-        >
+        <Button type="submit" disabled={busy || code.trim().length === 0}>
           Потвърди
         </Button>
         <Button
           type="button"
-          variant="ghost"
+          variant="quiet"
           disabled={busy}
           onClick={() =>
             step(async () => {
@@ -369,13 +435,12 @@ function AddEmail({
               await address.prepareVerification({ strategy: 'email_code' })
             })
           }
-          className="h-11 px-4 text-base font-semibold"
         >
           Прати нов код
         </Button>
         <Button
           type="button"
-          variant="ghost"
+          variant="quiet"
           disabled={busy}
           onClick={() =>
             step(async () => {
@@ -385,7 +450,6 @@ function AddEmail({
               close()
             })
           }
-          className="h-11 px-4 text-base font-semibold"
         >
           Откажи
         </Button>

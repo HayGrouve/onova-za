@@ -1,6 +1,7 @@
 'use client'
 
 import type { UserResource } from '@clerk/nextjs/types'
+import { Warning } from '@phosphor-icons/react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
@@ -54,30 +55,36 @@ export function DeleteTab({
   const zas = projects.map((p) => `онова за ${p.za}`)
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex max-w-[40rem] flex-col gap-6">
       {projects.length > 0 && (
-        <p className="text-pretty">
+        <p>
           Искаш да махнеш само данните си от един проект? Това става в
           настройките му, в „Данни“. Акаунтът ти остава.
         </p>
       )}
+      {/* The one thing here that cannot be undone, so it looks like nothing
+          else on the page: a red edge, a red button and a word to type. */}
       <form
         aria-labelledby="iztriy-akaunta"
-        className="border-destructive/40 flex max-w-xl flex-col gap-3 border p-5"
+        className="rounded-control flex flex-col gap-2 bg-[color-mix(in_oklab,var(--destructive)_5%,transparent)] p-4 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--destructive)_45%,transparent)] sm:p-5"
         onSubmit={(e) => {
           e.preventDefault()
           if (confirmed) void submit()
         }}
       >
-        <h3 id="iztriy-akaunta" className="text-destructive font-semibold">
+        <h3
+          id="iztriy-akaunta"
+          className="text-destructive flex items-center gap-2 text-lg font-bold"
+        >
+          <Warning weight="bold" aria-hidden="true" className="size-5" />
           Изтрий Акаунта
         </h3>
-        <p className="text-pretty">
+        <p className="mb-3">
           {projects.length > 0
             ? `Изтрива Акаунта ти и всичко твое в ${list.format(zas)}. Абонаментите спират. Излизаш от всички проекти. Не може да се върне.`
             : 'Изтрива Акаунта ти: името, имейлите и начините, по които влизаш. Излизаш от всички проекти. Не може да се върне.'}
         </p>
-        <label htmlFor="delete-confirm" className="text-sm font-semibold">
+        <label htmlFor="delete-confirm" className="font-semibold">
           Напиши {CONFIRM}, за да потвърдиш
         </label>
         <Input
@@ -89,22 +96,22 @@ export function DeleteTab({
           onChange={(e) => setTyped(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? 'delete-error' : undefined}
-          className="h-11 text-base"
+          className="max-w-xs"
         />
         {error && (
           <p
             id="delete-error"
             role="alert"
-            className="text-destructive text-sm"
+            className="text-destructive text-[0.9375rem] font-semibold"
           >
             {error}
           </p>
         )}
         <Button
           type="submit"
-          variant="destructive"
+          variant="danger"
           disabled={!confirmed || busy}
-          className="h-11 self-start px-4 text-base font-semibold"
+          className="mt-3 self-start"
         >
           Изтрий Акаунта завинаги
         </Button>

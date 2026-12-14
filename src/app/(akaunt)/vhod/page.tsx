@@ -18,7 +18,12 @@ export const metadata: Metadata = pageMeta({
 export default function VhodPage() {
   return (
     <main id="main" className="shell pb-24">
-      <VhodForm projects={akauntProjects.map(vhodProject)} />
+      <VhodForm
+        projects={akauntProjects.map((p) => ({
+          ...vhodProject(p),
+          hue: p.hue,
+        }))}
+      />
     </main>
   )
 }

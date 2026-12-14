@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 
 import { Closing } from '@/components/home/closing'
 import { Hero } from '@/components/home/hero'
-import ui from '@/components/home/home.module.css'
 import { Shelves } from '@/components/home/shelves'
 import { JsonLd } from '@/components/json-ld'
+import { CoverOwner } from '@/components/project-card/cover-owner'
 import { clientProjects, projects } from '@/lib/projects'
 import { homeGraph, pageMeta } from '@/lib/seo'
 import { heroProjects } from '@/lib/shelves'
@@ -21,13 +21,17 @@ export const metadata: Metadata = pageMeta({
 const SHELVES_ID = 'proekti'
 
 // The hub: "онова за ___" over a real screen, every project on a Рафт by
-// how you use it, then the name explained.
+// how you use it, then who makes it. The footer explains the name.
 export default function HomePage() {
   return (
-    <main id="main" className={ui.home}>
+    <main id="main">
       <JsonLd data={homeGraph()} />
-      <Hero items={heroProjects(projects)} shelvesId={SHELVES_ID} />
-      <Shelves id={SHELVES_ID} projects={projects} />
+      {/* The stage and the shelves both show a project's cover; this
+          decides which of the two morphs into its page. */}
+      <CoverOwner>
+        <Hero items={heroProjects(projects)} shelvesId={SHELVES_ID} />
+        <Shelves id={SHELVES_ID} projects={projects} />
+      </CoverOwner>
       <Closing onlyOwn={clientProjects.length === 0} />
     </main>
   )
