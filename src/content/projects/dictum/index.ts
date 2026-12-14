@@ -12,7 +12,7 @@ export default defineProject({
   status: 'live',
   topics: ['kod'],
   years: { from: 2026 },
-  updatedAt: '2026-10-07',
+  updatedAt: '2026-12-14',
   seo: { title: 'Dictum: диктовка на гласа в текст за Windows' },
   uiLanguage: 'en',
   links: {
