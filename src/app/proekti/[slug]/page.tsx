@@ -35,6 +35,8 @@ export async function generateMetadata({
     title: projectTitle(p),
     description: p.description,
     noindex: p.seo?.noindex,
+    // proekti/[slug]/opengraph-image.tsx: the project's own share image.
+    ownImage: true,
   })
 }
 
