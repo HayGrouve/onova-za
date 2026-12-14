@@ -1,13 +1,16 @@
 import { buttonVariants } from '@/components/ui/button'
 import type { CoveredProject } from '@/lib/shelves'
 
-import { AkauntCta } from './akaunt-cta'
 import styles from './hero.module.css'
-import { PauseOnHover, Rotator, RotatorControls, Slide, Word } from './rotator'
+import { PauseOnHover, Rotator, RotatorTabs, Slide, Word } from './rotator'
 import { Stage } from './stage'
 
+// Each word under the stage is a tab and each screen its panel.
+const tabId = (slug: string) => `hero-tab-${slug}`
+const panelId = (slug: string) => `hero-panel-${slug}`
+
 // "онова за ___": the blank turns through the projects and the stage beside
-// it shows each one's real screen.
+// it shows each one's real screen, with the way to that project under it.
 export function Hero({
   items,
   shelvesId,
@@ -37,8 +40,7 @@ export function Hero({
           </h1>
           <p className={styles.lede}>
             Малки приложения и сайтове. Всяко е за едно нещо и се казва по това,
-            за което е. Тези с Вход ползват един общ Акаунт: влизаш веднъж и си
-            вътре във всички.
+            за което е.
           </p>
           <div className={styles.actions}>
             <a
@@ -47,25 +49,33 @@ export function Hero({
             >
               Разгледай проектите
             </a>
-            <AkauntCta
-              className={buttonVariants({ variant: 'secondary', size: 'lg' })}
-            />
           </div>
         </div>
 
         {items.length > 0 && (
           <div className={styles.stageColumn}>
-            {/* Only the showing slide is visible, so only its screenshot (and
-                alt text) is exposed to assistive tech. */}
+            {/* Only the showing slide is visible, so only its screenshot, its
+                alt text and its link are exposed to assistive tech. */}
             <PauseOnHover className={styles.stage}>
               {items.map((p, i) => (
-                <Slide key={p.slug} index={i} className={styles.slide}>
+                <Slide
+                  key={p.slug}
+                  index={i}
+                  id={panelId(p.slug)}
+                  labelledBy={tabId(p.slug)}
+                  className={styles.slide}
+                >
                   <Stage project={p} high={i === 0} />
                 </Slide>
               ))}
             </PauseOnHover>
-            <RotatorControls
-              items={items.map((p) => ({ slug: p.slug, za: p.za }))}
+            <RotatorTabs
+              items={items.map((p) => ({
+                slug: p.slug,
+                za: p.za,
+                id: tabId(p.slug),
+                panelId: panelId(p.slug),
+              }))}
             />
           </div>
         )}

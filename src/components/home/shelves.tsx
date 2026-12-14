@@ -13,7 +13,7 @@ import styles from './shelves.module.css'
 const AKAUNT_FACTS = [
   {
     Icon: SignIn,
-    title: 'Влизаш веднъж, тук.',
+    title: 'Влизаш веднъж.',
     text: 'С Google или с код по имейл, без пароли.',
   },
   {
