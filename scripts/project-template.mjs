@@ -1,0 +1,52 @@
+// What pnpm new:project writes: a new project's index.ts. Kept apart from
+// scripts/new-project.mjs, which touches the disk, so a test can run it.
+import { huesIn, pickHue } from './pick-hue.mjs'
+
+/**
+ * @param {object} options
+ * @param {string} options.slug
+ * @param {string} options.za
+ * @param {string} options.today YYYY-MM-DD
+ * @param {readonly string[]} options.sources every project's index.ts
+ * @returns {{ hue: number, source: string }}
+ */
+export function projectTemplate({ slug, za, today, sources }) {
+  // The hue farthest from every project's, so the new one stands apart on
+  // the home page.
+  const hue = pickHue(huesIn(sources))
+  const year = today.slice(0, 4)
+  const source = `import { defineProject } from '@/lib/project-schema'
+
+// A cover: put a screenshot next to this file as cover.webp (1440x900 for
+// a browser shot, 780x1688 for a phone shot, with frame: 'phone'), then
+// uncomment this import and the cover block below. Until the file is there
+// the import would break the build, so both stay commented.
+// import cover from './cover.webp'
+
+export default defineProject({
+  slug: '${slug}',
+  name: 'TODO: Име',
+  za: '${za}',
+  pitch: 'TODO: какво прави, в едно изречение.',
+  description:
+    'TODO: едно или две изречения за търсачките и за споделяне: какво е, за кого е и защо е полезно.',
+  owner: 'own',
+  type: 'app',
+  status: 'building',
+  topics: ['kod'],
+  years: { from: ${year} },
+  updatedAt: '${today}',
+  links: {},
+  hue: ${hue},
+  // cover: {
+  //   src: cover,
+  //   frame: 'browser',
+  //   alt: 'TODO: какво се вижда на снимката и защо е важно.',
+  // },
+  body: {
+    about: 'TODO: какво е и какъв проблем решава. Между 20 и 70 думи, с твоите думи.',
+  },
+})
+`
+  return { hue, source }
+}
