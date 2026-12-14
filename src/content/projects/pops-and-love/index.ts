@@ -24,7 +24,7 @@ export default defineProject({
   links: {
     live: 'https://popsandlove.com',
   },
-  hue: 330,
+  hue: 321,
   cover: {
     src: cover,
     frame: 'browser',
@@ -40,7 +40,7 @@ export default defineProject({
     {
       src: box,
       frame: 'phone',
-      alt: 'Кутия с 6 броя, напълнена с по два кейк попс Какао, Червено кадифе и Фънфети, и цената на кутията, 15,00 €.',
+      alt: 'Кутия с 6 броя с по два кейк попс Какао, Червено кадифе и Фънфети, цена 15,00 €, а под Фънфети трите форми с цените им.',
       caption:
         'Пълниш кутията с вкусове и форми и цената се смята, докато избираш.',
     },
