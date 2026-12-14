@@ -1,7 +1,6 @@
 'use client'
 
 import { HandleSSOCallback, useAuth, useSignIn, useSignUp } from '@clerk/nextjs'
-import { isClerkAPIResponseError } from '@clerk/nextjs/errors'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -15,10 +14,12 @@ import {
   type ReactNode,
 } from 'react'
 
+import { ClerkStuck, useClerkStuck } from '@/components/clerk-stuck'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { accent } from '@/lib/accent'
 import { akauntOrigin, usesAkaunt } from '@/lib/akaunt-origin'
+import { CLERK_FALLBACK, clerkCodes, clerkMessage } from '@/lib/clerk-errors'
 import { domain } from '@/lib/domain'
 import { paths } from '@/lib/paths'
 import {
@@ -108,6 +109,9 @@ function Vhod({
   const [notice, setNotice] = useState<string | null>(null)
   const [doing, setDoing] = useState<Doing | null>(null)
   const leaving = useRef(false)
+  // Clerk may never load (a blocker, a dead network): after a while the form
+  // makes way for the same hint and way on as the Акаунт.
+  const stuck = useClerkStuck(isLoaded)
   const busy =
     doing !== null || signInStatus === 'fetching' || signUpStatus === 'fetching'
 
@@ -177,7 +181,7 @@ function Vhod({
     if (!error) return
     leaving.current = false
     setStep((s) => (s === 'done' ? 'code' : s))
-    fail(message(error), CODE_ID)
+    fail(clerkMessage(error), CODE_ID)
   }
 
   const notReady = (focus: FocusId) => {
@@ -203,9 +207,9 @@ function Vhod({
       identifier: email.trim(),
       signUpIfMissing: true,
     })
-    if (created.error) return fail(message(created.error), EMAIL_ID)
+    if (created.error) return fail(clerkMessage(created.error), EMAIL_ID)
     const sent = await signIn.emailCode.sendCode()
-    if (sent.error) return fail(message(sent.error), EMAIL_ID)
+    if (sent.error) return fail(clerkMessage(sent.error), EMAIL_ID)
     setCode('')
     setStep('code')
   }
@@ -216,7 +220,7 @@ function Vhod({
       setNotice(null)
       if (notReady(CODE_ID)) return
       const { error } = await signIn.emailCode.sendCode()
-      if (error) return fail(message(error), CODE_ID)
+      if (error) return fail(clerkMessage(error), CODE_ID)
       setCode('')
       setNotice('Пратих ти нов код.')
       // The new code goes in the same field.
@@ -236,20 +240,22 @@ function Vhod({
     if (notReady(CODE_ID)) return
     const { error } = await signIn.emailCode.verifyCode({ code })
     if (error) {
-      if (codeOf(error) === 'sign_up_if_missing_transfer') return createAkaunt()
-      return fail(message(error), CODE_ID)
+      if (clerkCodes(error).includes('sign_up_if_missing_transfer')) {
+        return createAkaunt()
+      }
+      return fail(clerkMessage(error), CODE_ID)
     }
     if (signIn.status === 'complete') {
       leaving.current = true
       return finished(await signIn.finalize({ navigate }))
     }
-    fail(GENERIC, CODE_ID)
+    fail(CLERK_FALLBACK, CODE_ID)
   }
 
   // The email is new and verified: the same step creates the Акаунт.
   const createAkaunt = async () => {
     const { error } = await signUp.create({ transfer: true })
-    if (error) return fail(message(error), CODE_ID)
+    if (error) return fail(clerkMessage(error), CODE_ID)
     if (signUp.status === 'complete') {
       leaving.current = true
       return finished(await signUp.finalize({ navigate }))
@@ -263,7 +269,7 @@ function Vhod({
         EMAIL_ID,
       )
     }
-    fail(GENERIC, CODE_ID)
+    fail(CLERK_FALLBACK, CODE_ID)
   }
 
   const google = async () => {
@@ -281,7 +287,7 @@ function Vhod({
     })
     if (!error) return
     setDoing(null)
-    fail(message(error), GOOGLE_ID)
+    fail(clerkMessage(error), GOOGLE_ID)
   }
 
   const googleFailed = () => {
@@ -313,7 +319,7 @@ function Vhod({
         <h1 className="font-display text-[clamp(3rem,6vw,4.5rem)] leading-[0.95] font-extrabold tracking-[-0.01em]">
           Кой си?
         </h1>
-        {(destination || step === 'email') && (
+        {(destination || (step === 'email' && !stuck)) && (
           <p className="mt-4 text-lg">
             {destination && (
               <>
@@ -327,12 +333,15 @@ function Vhod({
                 .{' '}
               </>
             )}
-            {step === 'email' && 'Напиши имейла си и ще ти пратя код.'}
+            {step === 'email' &&
+              !stuck &&
+              'Напиши имейла си и ще ти пратя код.'}
           </p>
         )}
 
         <div className="mt-8">
-          {step === 'email' && (
+          {stuck && <ClerkStuck what="Входа" />}
+          {!stuck && step === 'email' && (
             <>
               <EmailStep
                 email={email}
@@ -362,7 +371,7 @@ function Vhod({
               </Button>
             </>
           )}
-          {step === 'code' && (
+          {!stuck && step === 'code' && (
             <CodeStep
               email={email.trim()}
               code={code}
@@ -376,7 +385,7 @@ function Vhod({
               notice={notice}
             />
           )}
-          {step === 'google' && (
+          {!stuck && step === 'google' && (
             <GoogleReturn onFail={googleFailed}>
               <HandleSSOCallback
                 navigateToApp={navigate}
@@ -673,35 +682,6 @@ function Done({ target }: { target: ReturnTo }) {
 
 // What Вход says while it works, where the form was.
 const STATUS = 'rounded-control bg-surface px-4 py-3.5 text-lg font-semibold'
-
-const GENERIC = 'Нещо се обърка. Опитай пак след малко.'
-
-// Clerk's own messages are English and formal, so Вход says its own.
-const MESSAGES: Record<string, string> = {
-  form_code_incorrect: 'Кодът не е верен. Провери писмото и опитай пак.',
-  verification_expired: 'Кодът изтече. Прати си нов.',
-  verification_failed: 'Твърде много грешни опита. Прати си нов код.',
-  form_param_format_invalid: 'Това не прилича на имейл. Провери го.',
-  form_param_missing: 'Напиши имейла си.',
-  form_identifier_not_found: 'Това не прилича на имейл. Провери го.',
-  too_many_requests: 'Твърде много опита. Изчакай малко и пак.',
-  user_locked:
-    'Входът е спрян за малко след много грешни опита. Пробвай пак след час.',
-  oauth_access_denied: 'Отказа достъпа в Google. Опитай пак или влез с имейл.',
-}
-
-function codeOf(error: unknown): string | undefined {
-  if (isClerkAPIResponseError(error)) return error.errors[0]?.code
-  if (error && typeof error === 'object' && 'code' in error) {
-    return String(error.code)
-  }
-  return undefined
-}
-
-function message(error: unknown): string {
-  const code = codeOf(error)
-  return (code && MESSAGES[code]) || GENERIC
-}
 
 // Вход's own URL with the same redirect_url and extra query.
 function vhodWith(raw: string | null, extra: Record<string, string>) {

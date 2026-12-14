@@ -5,8 +5,7 @@ import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-
-import { errorMessage } from './errors'
+import { clerkMessage } from '@/lib/clerk-errors'
 
 const since = new Intl.DateTimeFormat('bg', { month: 'long', year: 'numeric' })
 
@@ -66,7 +65,7 @@ export function ProfileTab({ user }: { user: UserResource }) {
       await user.update(splitName(name))
       setEditing(false)
     } catch (e) {
-      setError(errorMessage(e))
+      setError(clerkMessage(e))
     } finally {
       setBusy(false)
     }

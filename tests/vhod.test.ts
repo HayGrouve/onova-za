@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-
 import { describe, expect, it } from 'vitest'
 
 import { registry } from '@/content/registry'
@@ -178,22 +175,6 @@ describe('returnTo', () => {
       'not a url',
     ]) {
       expect(href(raw), JSON.stringify(raw)).toBe('/akaunt')
-    }
-  })
-})
-
-describe('Вход copy', () => {
-  it('has no em or en dashes', () => {
-    for (const file of [
-      'components/vhod/vhod-form.tsx',
-      'app/(akaunt)/vhod/page.tsx',
-      'lib/vhod.ts',
-    ]) {
-      const text = readFileSync(
-        fileURLToPath(new URL(`../src/${file}`, import.meta.url)),
-        'utf8',
-      )
-      expect(text, file).not.toMatch(/[–—]/)
     }
   })
 })

@@ -8,8 +8,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { GoogleMark } from '@/components/vhod/google-mark'
+import { clerkMessage, wasCancelled } from '@/lib/clerk-errors'
 
-import { errorMessage, wasCancelled } from './errors'
 import { useSensitive } from './reverification'
 
 // One way in: a box with a hairline, its rows split by the same hairline.
@@ -40,7 +40,7 @@ export function VhodTab({ user }: { user: UserResource }) {
       await user.reload()
       if (done) setStatus(done)
     } catch (e) {
-      if (!wasCancelled(e)) setError(errorMessage(e))
+      if (!wasCancelled(e)) setError(clerkMessage(e))
     } finally {
       setBusy(false)
     }
@@ -303,7 +303,7 @@ function AddEmail({
     try {
       await action()
     } catch (e) {
-      if (!wasCancelled(e)) setError(errorMessage(e))
+      if (!wasCancelled(e)) setError(clerkMessage(e))
     } finally {
       setBusy(false)
     }

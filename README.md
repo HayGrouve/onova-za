@@ -21,7 +21,7 @@ pnpm test:e2e       # Playwright smoke + axe (run pnpm test:e2e:install once)
 pnpm new:project onova-za-kuhnyata "кухнята"
 ```
 
-1. Take the screenshots with `pnpm capture` and save them next to the new `index.ts`, the first as `cover.webp`:
+1. Take the screenshots with `pnpm capture` and save them next to the new `index.ts`, the first as `cover.webp`, then uncomment the `cover` import and block (they start commented so the build reports the fields, not a missing file; no screenshot worth showing, leave the cover out):
 
    ```bash
    pnpm capture https://kuhnyata.onovaza.com src/content/projects/onova-za-kuhnyata/cover.webp --frame browser
@@ -29,9 +29,8 @@ pnpm new:project onova-za-kuhnyata "кухнята"
    ```
 
    `browser` is a 1440x900 window, `phone` a 390x844 phone at 2x (780x1688). Motion is off and fonts and the network settle before the shot. `--wait-for` waits for a selector, `--full` takes the whole page and `--storage` loads a Playwright storage state for pages behind Вход. Add more shots as `screens` (up to 4) with a caption each; demo data says so in the caption, and nobody's real data goes in a shot.
-
 2. Replace every `TODO` and fill in the fields. The schema explains each one; `pnpm build` fails with the slug and field until everything is valid (alt text, word counts, hue band, client block, no `TODO` left).
-3. Pick a `hue` (OKLCH degrees, anything outside 270 to 320). A test checks that every allowed hue keeps contrast in both themes, so any value is safe; pick one far from its neighbours on the home page.
+3. The scaffold sets `hue` (OKLCH degrees, anything outside 270 to 320) to the allowed hue farthest from every other project's (`scripts/pick-hue.mjs`). Change it if you like: a test checks that every allowed hue keeps contrast in both themes, so any value is safe.
 4. Set `seo.title` (about 50 characters, what people would search for) if the default `{name}: {pitch}` is longer.
 5. That's it: the project appears on the homepage, the index, related projects, the sitemap, structured data and gets its own OG image.
 

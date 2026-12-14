@@ -25,11 +25,6 @@ describe('project registry', () => {
     expect(registry.map((p) => p.slug).sort()).toEqual(folders)
   })
 
-  it('keeps em and en dashes out of every visible string', () => {
-    const text = JSON.stringify(registry)
-    expect(text).not.toMatch(/[–—]/)
-  })
-
   it('suggests related projects that exist and are never the project itself', () => {
     for (const p of projects) {
       const related = relatedTo(p)

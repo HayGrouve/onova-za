@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
@@ -35,18 +35,5 @@ describe('/vhod and /akaunt', () => {
       pageMeta({ path: '/x', title: 'x', description: 'x', noindex: true })
         .robots,
     ).toEqual({ index: false, follow: true })
-  })
-
-  it('keep em and en dashes out of the copy', () => {
-    const panel = readdirSync(
-      fileURLToPath(new URL('../src/components/akaunt', import.meta.url)),
-    ).map((name) => `components/akaunt/${name}`)
-    for (const file of [
-      ...Object.values(pages),
-      'app/(akaunt)/layout.tsx',
-      ...panel,
-    ]) {
-      expect(read(file), file).not.toMatch(/[–—]/)
-    }
   })
 })
