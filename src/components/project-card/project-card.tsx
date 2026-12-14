@@ -35,7 +35,7 @@ function primary(p: Project) {
 }
 
 // "Онова за кафето" under "онова за кафето" would say it twice.
-const nameAddsSomething = (p: Project) =>
+export const nameAddsSomething = (p: Project) =>
   p.name.toLocaleLowerCase('bg') !== `онова за ${p.za}`
 
 // The name a project page gives its cover, so the card's well can morph into
