@@ -1,23 +1,35 @@
 import type { NextConfig } from 'next'
 
+// `onovaza.com/<name>` to `https://<name>.onovaza.com`, path and query kept.
+const subdomainRedirects = (names: string[]) =>
+  names.flatMap((name) => [
+    {
+      source: `/${name}`,
+      destination: `https://${name}.onovaza.com`,
+      permanent: true,
+    },
+    {
+      source: `/${name}/:path*`,
+      destination: `https://${name}.onovaza.com/:path*`,
+      permanent: true,
+    },
+  ])
+
 // Projects that moved to `<name>.onovaza.com` (ADR 0001). `onovaza.com/<name>`
 // still works: it 308s there with the path and query kept (#29). Each
 // project's cutover adds its name; tests/akaunt-projects.test.ts checks the
 // list matches the projects marked with `akaunt`.
 const moved: string[] = ['smetkata', 'klientite', 'kuhnyata', 'kafeto']
 
-export const movedRedirects = moved.flatMap((name) => [
-  {
-    source: `/${name}`,
-    destination: `https://${name}.onovaza.com`,
-    permanent: true,
-  },
-  {
-    source: `/${name}/:path*`,
-    destination: `https://${name}.onovaza.com/:path*`,
-    permanent: true,
-  },
-])
+export const movedRedirects = subdomainRedirects(moved)
+
+// Projects on their own subdomain that do not use the Акаунт. They are not
+// in `moved`, but `onovaza.com/<name>` 308s to them the same way.
+// tests/hosted-projects.test.ts checks the list matches every project whose
+// live address is a subdomain and that carries no `akaunt` mark.
+export const hostedElsewhere: string[] = ['imotite', 'kampinga']
+
+export const hostedRedirects = subdomainRedirects(hostedElsewhere)
 
 // Project pages whose slug changed: old slug to new. `/proekti/[slug]` only
 // builds today's slugs (`dynamicParams = false`), so the old address 308s to
@@ -55,7 +67,11 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['@phosphor-icons/react'],
   },
-  redirects: async () => [...renamedRedirects, ...movedRedirects],
+  redirects: async () => [
+    ...renamedRedirects,
+    ...movedRedirects,
+    ...hostedRedirects,
+  ],
 }
 
 export default nextConfig
