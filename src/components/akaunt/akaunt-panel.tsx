@@ -14,7 +14,8 @@ import {
   type ReactNode,
 } from 'react'
 
-import { Button, buttonVariants } from '@/components/ui/button'
+import { ClerkStuck, useClerkStuck } from '@/components/clerk-stuck'
+import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatLegalDate, legalNotices, type LegalChange } from '@/lib/legal'
 import { paths } from '@/lib/paths'
@@ -51,9 +52,6 @@ const LAYOUT =
 const CARD =
   'bg-raised shadow-raised rounded-card min-h-[24rem] p-5 sm:p-7 md:row-span-2 md:p-8'
 
-// How long "Зареждам Акаунта ти." may show before it admits defeat.
-const LOAD_TIMEOUT_MS = 10_000
-
 type Props = {
   projects: PanelProject[]
   legalChanges: { privacy: LegalChange[]; terms: LegalChange[] }
@@ -71,40 +69,18 @@ export function AkauntPanel({ projects, legalChanges }: Props) {
   // for a fresh code on the way.
   const [leaving, setLeaving] = useState<string | null>(null)
 
-  // Clerk's script can be blocked (an ad blocker, a dead network), and then
-  // it never loads. After a while, say so and offer a way on.
-  const [stuck, setStuck] = useState(false)
+  // Clerk may never load; after a while, say so and offer a way on.
+  const stuck = useClerkStuck(isLoaded)
 
   useEffect(() => {
     if (!isLoaded || isSignedIn || leaving !== null) return
     router.replace(paths.vhod(`${paths.akaunt()}${window.location.hash}`))
   }, [isLoaded, isSignedIn, leaving, router])
 
-  useEffect(() => {
-    if (isLoaded) return
-    const timer = window.setTimeout(() => setStuck(true), LOAD_TIMEOUT_MS)
-    return () => window.clearTimeout(timer)
-  }, [isLoaded])
-
-  if (!isLoaded && stuck && leaving === null) {
+  if (stuck && leaving === null) {
     return (
       <Frame>
-        <div role="alert">
-          <p className="font-semibold">Не успях да заредя Акаунта.</p>
-          <p className="text-muted-foreground mt-2 max-w-[34rem]">
-            Провери връзката си. Ако ползваш блокер на реклами, разреши
-            onovaza.com и опитай пак.
-          </p>
-        </div>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <Button onClick={() => window.location.reload()}>Опитай пак</Button>
-          <Link
-            href={paths.home()}
-            className={buttonVariants({ variant: 'secondary' })}
-          >
-            Към началото
-          </Link>
-        </div>
+        <ClerkStuck what="Акаунта" />
       </Frame>
     )
   }

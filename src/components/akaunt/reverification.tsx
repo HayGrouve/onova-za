@@ -20,8 +20,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-
-import { errorMessage } from './errors'
+import { clerkMessage } from '@/lib/clerk-errors'
 
 type Level = 'first_factor' | 'second_factor' | 'multi_factor'
 
@@ -106,7 +105,7 @@ function ReverifyDialog({
         setEmailAddressId(factor.emailAddressId)
         setStep({ kind: 'code', email: factor.safeIdentifier })
       } catch (e) {
-        setStep({ kind: 'failed', message: errorMessage(e) })
+        setStep({ kind: 'failed', message: clerkMessage(e) })
       }
     })()
   }, [session, request.level])
@@ -136,7 +135,7 @@ function ReverifyDialog({
         message: 'Не мога да те потвърдя така. Излез, влез пак и опитай.',
       })
     } catch (e) {
-      setError(errorMessage(e))
+      setError(clerkMessage(e))
     } finally {
       setBusy(false)
     }
@@ -152,7 +151,7 @@ function ReverifyDialog({
         emailAddressId,
       })
     } catch (e) {
-      setError(errorMessage(e))
+      setError(clerkMessage(e))
     }
   }
 
