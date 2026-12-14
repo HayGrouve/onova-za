@@ -76,7 +76,7 @@ export function noLinkReason(p: Project) {
 // Bulgarian: a visitor here reads Bulgarian and should know before opening.
 const UI_LANGUAGE: Record<Project['uiLanguage'], string | undefined> = {
   bg: undefined,
-  en: 'На английски',
+  en: 'Екраните са на английски',
 }
 
 export function uiLanguageLabel(p: Pick<Project, 'uiLanguage'>) {

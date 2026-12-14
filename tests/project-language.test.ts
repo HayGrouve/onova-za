@@ -9,12 +9,14 @@ describe('uiLanguageLabel', () => {
   })
 
   it('tells a Bulgarian visitor when the screens are in English', () => {
-    expect(uiLanguageLabel({ uiLanguage: 'en' })).toBe('На английски')
+    expect(uiLanguageLabel({ uiLanguage: 'en' })).toBe(
+      'Екраните са на английски',
+    )
   })
 
   it('names the language of every project that is not in Bulgarian', () => {
     const dictum = projects.find((p) => p.slug === 'dictum')
-    expect(dictum && uiLanguageLabel(dictum)).toBe('На английски')
+    expect(dictum && uiLanguageLabel(dictum)).toBe('Екраните са на английски')
     for (const p of projects.filter((p) => p.uiLanguage !== 'bg')) {
       expect(uiLanguageLabel(p), p.slug).toBeTruthy()
     }

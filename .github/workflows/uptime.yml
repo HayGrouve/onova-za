@@ -7,6 +7,9 @@ on:
   schedule:
     - cron: '17 5 * * *'
   workflow_dispatch:
+  # And right after each production deploy, so a header or CSP change that
+  # breaks the live Clerk host shows up in minutes, not the next morning.
+  deployment_status:
 
 permissions:
   contents: read
@@ -17,6 +20,10 @@ concurrency:
 
 jobs:
   production:
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

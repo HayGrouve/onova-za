@@ -24,6 +24,10 @@ function git(...args: string[]) {
     encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'ignore'],
+    // Dates are Sofia dates, as the owner writes them, whatever the time zone
+    // of the machine or the commit; a commit at 00:30 never reads as the day
+    // before.
+    env: { ...process.env, TZ: 'Europe/Sofia' },
   })
 }
 
@@ -41,14 +45,14 @@ const canRead = fullHistory()
 const COMMIT = '@@commit '
 const onlyTheDate = /^[+-]\s*updatedAt:/
 
-// The date (YYYY-MM-DD, the author's time zone) of the newest commit that
+// The Sofia date (YYYY-MM-DD) of the newest commit that
 // changed the file in more than its `updatedAt` line; undefined when it was
 // never committed.
 function lastContentChange(file: string) {
   const log = git(
     'log',
     '--no-merges',
-    '--date=short',
+    '--date=format-local:%Y-%m-%d',
     `--format=${COMMIT}%ad`,
     '--patch',
     '--unified=0',
