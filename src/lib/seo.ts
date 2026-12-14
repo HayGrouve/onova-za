@@ -22,8 +22,7 @@ import { SITE_URL, site } from './site'
 export const absolute = (path: string) =>
   path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`
 
-// The site-wide share image (app/opengraph-image.tsx). Segments with their own
-// opengraph-image file (projects) override it, because file metadata wins.
+// The site-wide share image (app/opengraph-image.tsx).
 const siteImage = {
   url: '/opengraph-image',
   width: 1200,
@@ -33,19 +32,27 @@ const siteImage = {
 
 // Per-page metadata. Next merges `openGraph` shallowly, so every page sends a
 // complete object (image included) instead of relying on the root layout's.
+//
+// A segment with its own opengraph-image file (a project) passes `ownImage`:
+// then no `images` key is sent at all, because Next only lets the file fill
+// og:image when the page's `openGraph` has no `images`, and twitter:image
+// then copies og:image.
 export function pageMeta({
   path,
   title,
   description,
   absoluteTitle = false,
   noindex = false,
+  ownImage = false,
 }: {
   path: string
   title: string
   description: string
   absoluteTitle?: boolean
   noindex?: boolean
+  ownImage?: boolean
 }): Metadata {
+  const images = ownImage ? {} : { images: [siteImage] }
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
@@ -58,13 +65,13 @@ export function pageMeta({
       url: path,
       title: absoluteTitle ? title : `${title} | ${site.name}`,
       description,
-      images: [siteImage],
+      ...images,
     },
     twitter: {
       card: 'summary_large_image',
       title: absoluteTitle ? title : `${title} | ${site.name}`,
       description,
-      images: [siteImage],
+      ...images,
     },
   }
 }

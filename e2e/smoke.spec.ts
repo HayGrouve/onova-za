@@ -113,6 +113,42 @@ test('the public pages are indexable and load no Clerk code', async ({
   }
 })
 
+// A shared project link shows that project's own card, not the site's: the
+// file image in proekti/[slug] must win over the page's metadata.
+test('a project page shares its own image', async ({ page, request }) => {
+  const slug = 'onova-za-smetkata'
+  await page.goto(`/proekti/${slug}`)
+  const og = page.locator('meta[property="og:image"]')
+  const twitter = page.locator('meta[name="twitter:image"]')
+  await expect(og).toHaveCount(1)
+  await expect(twitter).toHaveCount(1)
+  const ogUrl = await og.getAttribute('content')
+  const twitterUrl = await twitter.getAttribute('content')
+  for (const url of [ogUrl, twitterUrl]) {
+    expect(url).toContain(`/proekti/${slug}/opengraph-image`)
+  }
+
+  // The meta holds the production origin; ask this server for the same path.
+  const { pathname, search } = new URL(ogUrl ?? '')
+  const image = await request.get(pathname + search)
+  expect(image.status()).toBe(200)
+  expect(image.headers()['content-type']).toBe('image/png')
+})
+
+// The turning word is drawn by CSS, so the heading's text, read aloud or
+// extracted, is one sensible phrase and not every за-фраза run together.
+test('the home heading reads as one phrase', async ({ page }) => {
+  await page.goto('/')
+  const h1 = page.locator('h1')
+  await expect(h1).toHaveText('онова за малките полезни неща')
+  await expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: 'онова за малките полезни неща',
+    }),
+  ).toBeVisible()
+})
+
 test('every project on the home page links to its own page', async ({
   page,
 }) => {

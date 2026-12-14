@@ -1,0 +1,36 @@
+# Weekly update PRs, grouped so one framework bump is one PR. Security
+# updates come on top of these, as soon as an advisory lands.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Sofia
+    open-pull-requests-limit: 10
+    groups:
+      next:
+        patterns:
+          - next
+          - eslint-config-next
+          - react
+          - react-dom
+      clerk:
+        patterns:
+          - '@clerk/*'
+      dev-tooling:
+        dependency-type: development
+        exclude-patterns:
+          - eslint-config-next
+          - '@clerk/*'
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Sofia
+    groups:
+      actions:
+        patterns:
+          - '*'

@@ -1,13 +1,19 @@
 import { expect, test } from '@playwright/test'
 
-import { movedRedirects, renamedRedirects } from '../next.config'
+import {
+  hostedRedirects,
+  movedRedirects,
+  renamedRedirects,
+} from '../next.config'
 
 // Every redirect in next.config.ts answers 308 and keeps the path and query:
-// onovaza.com/<name> for projects that moved to their subdomain (#29), and
-// the old slugs of renamed project pages. Both lists come from
-// next.config.ts, so a cutover or a rename only adds an entry there.
+// onovaza.com/<name> for projects that moved to their subdomain (#29) or
+// live on one without the Акаунт, and the old slugs of renamed project
+// pages. The lists come from next.config.ts, so a cutover or a rename only
+// adds an entry there.
 for (const { source, destination } of [
   ...movedRedirects,
+  ...hostedRedirects,
   ...renamedRedirects,
 ]) {
   test(`${source} answers 308 to ${destination}`, async ({

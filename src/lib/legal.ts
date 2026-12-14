@@ -24,6 +24,10 @@ export type LegalChange = { date: string; text: string; material?: true }
 export const privacyChanges: readonly LegalChange[] = [
   {
     date: '2026-12-14',
+    text: 'Добавен раздел за броенето на посещенията на onovaza.com.',
+  },
+  {
+    date: '2026-12-14',
     text: 'Добавен абзац за буквата на Акаунта в менюто.',
   },
   { date: '2026-11-25', text: 'Добавен раздел за Онова за кафето.' },

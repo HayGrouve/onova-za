@@ -1,0 +1,111 @@
+import { expect, test } from '@playwright/test'
+
+import { contentSecurityPolicy, securityHeaders } from '../next.config'
+import { watchConsole } from './console'
+
+// The security headers from next.config.ts, on every kind of response, and
+// a policy that lets every page load cleanly: no console errors, no CSP
+// violations.
+
+const publicPages = [
+  '/',
+  '/proekti',
+  '/proekti/onova-za-smetkata',
+  '/za-men',
+  '/poveritelnost',
+  '/usloviya',
+  '/obrabotvane-na-danni',
+]
+
+for (const path of ['/', '/proekti/onova-za-kafeto', '/vhod', '/akaunt']) {
+  test(`${path} sends the security headers`, async ({ request }) => {
+    const response = await request.get(path, { maxRedirects: 0 })
+    const headers = response.headers()
+    for (const { key, value } of securityHeaders) {
+      expect(headers[key.toLowerCase()], key).toBe(value)
+    }
+  })
+}
+
+test('a static file and a 404 send them too', async ({ request }) => {
+  for (const path of ['/favicon.ico', '/nyama-takava-stranitsa']) {
+    const response = await request.get(path)
+    expect(response.headers()['content-security-policy'], path).toBe(
+      contentSecurityPolicy,
+    )
+    expect(response.headers()['strict-transport-security'], path).toMatch(
+      /^max-age=63072000; includeSubDomains; preload$/,
+    )
+  }
+})
+
+test('the policy keeps the page out of frames and plugins', () => {
+  const directives = new Map(
+    contentSecurityPolicy.split('; ').map((d) => {
+      const [name, ...sources] = d.split(' ')
+      return [name, sources] as const
+    }),
+  )
+  expect(directives.get('frame-ancestors')).toEqual(["'none'"])
+  expect(directives.get('object-src')).toEqual(["'none'"])
+  expect(directives.get('base-uri')).toEqual(["'self'"])
+  expect(directives.get('form-action')).toEqual(["'self'"])
+  expect(directives.get('default-src')).toEqual(["'self'"])
+  // Production builds never allow eval.
+  expect(directives.get('script-src')).not.toContain("'unsafe-eval'")
+  // Clerk's production Frontend API and its bot checks.
+  expect(directives.get('script-src')).toContain('https://clerk.onovaza.com')
+  expect(directives.get('connect-src')).toContain(
+    'https://*.protect.clerk.com:*',
+  )
+  expect(directives.get('frame-src')).toContain(
+    'https://challenges.cloudflare.com',
+  )
+})
+
+test('the public pages load with a clean console', async ({ page }) => {
+  const problems = watchConsole(page)
+  for (const path of publicPages) {
+    await page.goto(path, { waitUntil: 'networkidle' })
+    // Bring lazy images in.
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await page.waitForLoadState('networkidle')
+  }
+  expect(problems).toEqual([])
+})
+
+// With a Clerk key, wait for clerk-js: it loads from the Frontend API and
+// runs its bot checks, the parts the policy has to allow.
+for (const path of ['/vhod', '/akaunt']) {
+  test(`${path} loads Clerk with a clean console`, async ({ page }) => {
+    const problems = watchConsole(page)
+    await page.goto(path)
+    if (process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+      await page.waitForFunction(
+        () =>
+          (window as { Clerk?: { loaded?: boolean } }).Clerk?.loaded === true,
+      )
+      await page.waitForURL('**/vhod**')
+    }
+    await expect(page.locator('h1')).toHaveCount(1)
+    // Clerk's checks keep requests open, so no networkidle; give them time.
+    await page.waitForTimeout(2000)
+    expect(problems).toEqual([])
+  })
+}
+
+// The nav reaches Вход with a client-side navigation, so Clerk loads under
+// the policy of the page you came from.
+test('Вход from the nav loads Clerk with a clean console', async ({ page }) => {
+  const problems = watchConsole(page)
+  await page.goto('/za-men')
+  await page.locator('header').getByRole('link', { name: /Вход/ }).click()
+  await expect(page).toHaveURL(/\/vhod/)
+  if (process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+    await page.waitForFunction(
+      () => (window as { Clerk?: { loaded?: boolean } }).Clerk?.loaded === true,
+    )
+  }
+  await page.waitForTimeout(2000)
+  expect(problems).toEqual([])
+})

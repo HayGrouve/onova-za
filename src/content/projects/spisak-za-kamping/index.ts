@@ -14,7 +14,7 @@ export default defineProject({
   status: 'live',
   topics: ['pochivka'],
   years: { from: 2022 },
-  updatedAt: '2026-10-02',
+  updatedAt: '2026-12-14',
   seo: { title: 'Списък за къмпинг: какво да вземем с палатка' },
   links: {
     live: 'https://kampinga.onovaza.com',
@@ -31,4 +31,7 @@ export default defineProject({
     about:
       'Преди всяко пътуване с палатка нещо остава у дома. Списъкът за къмпинг събира 78 неща в групи като „В палатката“ и „На открито“, а ти ги отметваш едно по едно, докато товариш колата. Отметките се пазят в телефона и отгоре се вижда колко ти остава.',
   },
+  // A trip with friends: the bill to split, the menu and the shopping list,
+  // coffee outdoors.
+  related: ['onova-za-smetkata', 'onova-za-kuhnyata', 'onova-za-kafeto'],
 })

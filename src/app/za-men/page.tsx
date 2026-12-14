@@ -57,10 +57,6 @@ export default function AboutPage() {
           story runs under both; on a phone it comes after the story. */}
       <div className="grid gap-y-12 pt-[clamp(2rem,5vw,3.5rem)] lg:grid-cols-[minmax(0,1fr)_21.5rem] lg:gap-x-16 lg:gap-y-16">
         <header className="lg:col-start-1 lg:row-start-1">
-          {/* TODO portrait: a real photo of Цветомир would go here, beside
-              the name (about 240x300, in a rounded-card frame). There is
-              none in the repo and a stock photo would be a lie, so the
-              header is set to work without one. */}
           <h1 className="font-display text-[clamp(3rem,7vw,5.5rem)] leading-[0.95] font-extrabold tracking-[-0.01em]">
             {author.name}
           </h1>
@@ -223,6 +219,33 @@ export default function AboutPage() {
           </ul>
         </section>
       )}
+
+      {/* For recruiters and anyone who reads English: who, what and how to
+          reach him, kept quiet at the end so it never competes with the
+          Bulgarian page above. */}
+      <section
+        lang="en"
+        aria-labelledby="in-english"
+        className="border-hairline mt-[clamp(3.5rem,7vw,5.5rem)] max-w-[40rem] border-t pt-8"
+      >
+        <h2 id="in-english" className="text-lg leading-snug font-semibold">
+          In English
+        </h2>
+        <p className={`mt-3 ${prose}`}>
+          I&apos;m {author.latinName}, a web developer in Sofia. I build small
+          web apps and websites, and I name each one by what it&apos;s for:{' '}
+          <span lang="bg">онова за</span> means “the thing for”. The site is in
+          Bulgarian, but I&apos;m happy to talk in English. Email me at{' '}
+          <a href={`mailto:${author.email}`} className="link-prose">
+            {author.email}
+          </a>{' '}
+          or find me on{' '}
+          <a href={author.profiles.linkedin} className="link-prose">
+            LinkedIn
+          </a>
+          .
+        </p>
+      </section>
     </main>
   )
 }
