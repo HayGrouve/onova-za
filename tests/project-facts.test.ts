@@ -25,7 +25,10 @@ describe('nameAddsSomething', () => {
 describe('nameIsClient', () => {
   it('is true when the name is the client', () => {
     expect(
-      nameIsClient({ name: 'Pops and Love', client: { name: 'Pops and Love' } }),
+      nameIsClient({
+        name: 'Pops and Love',
+        client: { name: 'Pops and Love' },
+      }),
     ).toBe(true)
   })
 

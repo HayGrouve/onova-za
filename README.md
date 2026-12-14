@@ -26,9 +26,10 @@ pnpm new:project onova-za-kuhnyata "кухнята"
    ```bash
    pnpm capture https://kuhnyata.onovaza.com src/content/projects/onova-za-kuhnyata/cover.webp --frame browser
    pnpm capture <url> <out.webp> --frame phone [--dark] [--wait-for <selector>] [--full] [--storage <state.json>]
+     [--click <selector>]... [--top <selector>] [--clip <selector>]
    ```
 
-   `browser` is a 1440x900 window, `phone` a 390x844 phone at 2x (780x1688). Motion is off and fonts and the network settle before the shot. `--wait-for` waits for a selector, `--full` takes the whole page and `--storage` loads a Playwright storage state for pages behind Вход. Add more shots as `screens` (up to 4) with a caption each; demo data says so in the caption, and nobody's real data goes in a shot.
+   `browser` is a 1440x900 window, `phone` a 390x844 phone at 2x (780x1688). Motion is off and fonts and the network settle before the shot. `--wait-for` waits for a selector, `--full` takes the whole page and `--storage` loads a Playwright storage state for pages behind Вход. `--click` clicks a selector (repeat it for several clicks, in order), then `--top` scrolls a selector to the top edge so no line of text is cut there, and `--clip` shoots only one selector's box. Mind sticky bars: they can cover what is under them. Add more shots as `screens` (up to 4) with a caption each; demo data says so in the caption, and nobody's real data goes in a shot.
 
 2. Replace every `TODO` and fill in the fields. The schema explains each one; `pnpm build` fails with the slug and field until everything is valid (alt text, word counts, hue band, client block, no `TODO` left).
 3. The scaffold sets `hue` (OKLCH degrees, anything outside 270 to 320) to the allowed hue farthest from every other project's (`scripts/pick-hue.mjs`). Change it if you like: a test checks that every allowed hue keeps contrast in both themes, so any value is safe.
