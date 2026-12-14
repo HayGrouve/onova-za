@@ -29,7 +29,7 @@ const SHELVES: readonly Omit<Shelf, 'projects'>[] = [
   {
     id: 'za-klienti',
     title: 'За клиенти',
-    lead: 'Правени по поръчка, за хора с малък бизнес.',
+    lead: 'Сайтове, правени по поръчка.',
   },
 ]
 
