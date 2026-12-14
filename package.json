@@ -19,6 +19,7 @@
     "knip": "knip",
     "ci:preflight": "node scripts/ci-preflight.mjs",
     "new:project": "node scripts/new-project.mjs",
+    "capture": "node scripts/capture.mjs",
     "prepare": "simple-git-hooks"
   },
   "dependencies": {
@@ -52,6 +53,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "schema-dts": "^2.1.0",
     "shadcn": "^4.24.1",
+    "sharp": "^0.35.6",
     "simple-git-hooks": "^2.14.0",
     "tailwindcss": "^4",
     "typescript": "^5",
