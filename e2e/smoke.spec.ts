@@ -210,4 +210,7 @@ test('Вход reads redirect_url from a hash query', async ({ page }) => {
   const back = encodeURIComponent('https://smetkata.onovaza.com/bills/x?step=3')
   await page.goto(`/vhod#/?redirect_url=${back}`)
   await expect(page).toHaveURL(`/vhod?redirect_url=${back}`)
+  await expect(
+    page.locator('main').getByText('за да продължиш към онова за сметката'),
+  ).toBeVisible()
 })
