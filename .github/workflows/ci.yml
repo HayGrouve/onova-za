@@ -13,6 +13,13 @@ concurrency:
 jobs:
   preflight:
     runs-on: ubuntu-latest
+    # Playwright's own image has Chromium and its system libraries, so the
+    # smoke tests need no `playwright install --with-deps`, whose apt step
+    # can stall for many minutes. The tag must match the installed
+    # @playwright/test; tests/playwright-image.test.ts fails when it drifts.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
     steps:
       # Full history: a test reads git history and skips on a shallow clone.
       - uses: actions/checkout@v7
@@ -37,9 +44,6 @@ jobs:
         env:
           NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
           CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
-
-      - name: Install Playwright browser
-        run: pnpm exec playwright install --with-deps chromium
 
       - name: Smoke tests
         run: pnpm run test:e2e

@@ -14,17 +14,25 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: uptime
-  cancel-in-progress: true
-
 jobs:
   production:
     if: >-
       github.event_name != 'deployment_status' ||
       (github.event.deployment_status.state == 'success' &&
       github.event.deployment.environment == 'Production')
+    # In the job, not the workflow: a preview's deployment_status event,
+    # which fails the `if` above, would otherwise still cancel a check that
+    # is under way.
+    concurrency:
+      group: uptime
+      cancel-in-progress: true
     runs-on: ubuntu-latest
+    # Playwright's own image has Chromium and its system libraries: no
+    # `playwright install --with-deps`. The tag must match the installed
+    # @playwright/test; tests/playwright-image.test.ts fails when it drifts.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -38,9 +46,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: Install Playwright browser
-        run: pnpm exec playwright install --with-deps chromium
 
       - name: Check production
         run: pnpm exec playwright test -c e2e/uptime.config.ts
