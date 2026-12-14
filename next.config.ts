@@ -66,8 +66,8 @@ export const renamedRedirects = Object.entries(renamedSlugs).flatMap(
 // Frontend API of production and of the dev instance the e2e specs use,
 // Cloudflare Turnstile, the fraud checks on *.protect.clerk.com (on other
 // ports, hence `:*`), avatars on img.clerk.com, and the dev instance's
-// telemetry. Vercel Web Analytics and Speed Insights load and report on
-// this origin (/_vercel/...), so 'self' covers them.
+// telemetry. Vercel Web Analytics loads and reports on this origin
+// (/_vercel/...), so 'self' covers it.
 const clerk = {
   api: ['https://clerk.onovaza.com', 'https://*.clerk.accounts.dev'],
   challenges: 'https://challenges.cloudflare.com',

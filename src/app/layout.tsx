@@ -1,5 +1,4 @@
 import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
 import type { Metadata, Viewport } from 'next'
 
 import { SiteFooter } from '@/components/site-footer'
@@ -36,10 +35,10 @@ export const viewport: Viewport = {
   ],
 }
 
-// Vercel Web Analytics and Speed Insights: cookieless, and their scripts
-// live on this origin under /_vercel, which only Vercel serves. Builds
+// Vercel Web Analytics: cookieless, and its script
+// lives on this origin under /_vercel, which only Vercel serves. Builds
 // elsewhere (`pnpm start` in the e2e specs) leave them out instead of
-// logging a 404 on every page. /poveritelnost tells you about them.
+// logging a 404 on every page. /poveritelnost tells you about it.
 const onVercel = process.env.VERCEL === '1'
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -55,12 +54,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />
-        {onVercel && (
-          <>
-            <Analytics />
-            <SpeedInsights />
-          </>
-        )}
+        {onVercel && <Analytics />}
       </body>
     </html>
   )
