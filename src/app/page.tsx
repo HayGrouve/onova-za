@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMeta({
 const SHELVES_ID = 'proekti'
 
 // The hub: "онова за ___" over a real screen, every project on a Рафт by
-// how you use it, then the name explained.
+// how you use it, then who makes it. The footer explains the name.
 export default function HomePage() {
   return (
     <main id="main">

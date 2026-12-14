@@ -1,15 +1,23 @@
 /* The hero stage: a soft wash of the project's hue with the real
-   screenshot in a frame. The panel is the page's one big radius. */
+   screenshot in a frame, and a caption with the way to that project. The
+   panel is the page's one big radius. */
 
 .panel {
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  grid-template-rows: minmax(0, 1fr) auto;
   overflow: hidden;
   border-radius: var(--r-panel);
   background: var(--wash);
   box-shadow: inset 0 0 0 1px var(--wash-edge);
+}
+
+/* The frames size themselves from this box, not from the whole panel. */
+.shot {
+  display: grid;
+  place-items: center;
+  min-height: 0;
   container-type: size;
 }
 
@@ -21,9 +29,9 @@
 
 /* ------------------------------------------------------------------ phone */
 
-/* Width from the panel's height: the frame stands at about 86% of it. */
+/* Width from the box's height: the frame stands at about 90% of it. */
 .phone {
-  --pw: min(40cqh, 68cqw);
+  --pw: min(42cqh, 68cqw);
   width: var(--pw);
   padding: calc(var(--pw) * 0.034);
   border-radius: calc(var(--pw) * 0.15);
@@ -44,7 +52,7 @@
 /* ---------------------------------------------------------------- browser */
 
 .browser {
-  --bw: min(88cqw, calc((80cqh - 2.25rem) * 1.6));
+  --bw: min(88cqw, calc((84cqh - 2.25rem) * 1.6));
   width: var(--bw);
   overflow: hidden;
   border-radius: var(--r-frame);
@@ -88,8 +96,85 @@
   white-space: nowrap;
 }
 
+/* ---------------------------------------------------------------- caption */
+
+/* Which project this is, what it does and the way to its page. It sits on
+   the wash, under the screenshot, never on top of it. */
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0.875rem 0.875rem 1.25rem;
+}
+
+.what {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  /* A name and one plain sentence: neither is hyphenated. */
+  hyphens: manual;
+}
+
+.name {
+  font-weight: 700;
+}
+
+/* The pitch only where there is room for it; the card below has it too. */
+.pitch {
+  display: none;
+  color: var(--muted-foreground);
+  text-wrap: balance;
+}
+
+/* The whole stage is this link's target, so it is positioned from the
+   panel, not from the button. */
+.more {
+  position: static;
+  flex: none;
+}
+.more::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-panel);
+}
+
+@media (hover: hover) {
+  .panel:hover .more {
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      0 1px 2px var(--shadow-c);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .phone,
+  .browser {
+    transition: transform var(--dur-move) var(--ease-out);
+  }
+  .panel:hover .phone,
+  .panel:hover .browser {
+    transform: translateY(-0.25rem);
+  }
+}
+
+@media (min-width: 48rem) {
+  .caption {
+    padding: 0 1.25rem 1.25rem 1.75rem;
+  }
+  .pitch {
+    display: block;
+  }
+}
+
 @media (max-width: 47.99rem) {
   .panel {
+    border-radius: var(--r-card);
+  }
+  .more::after {
     border-radius: var(--r-card);
   }
   .browser {

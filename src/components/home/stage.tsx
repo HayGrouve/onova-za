@@ -1,7 +1,11 @@
+import { ArrowRight } from '@phosphor-icons/react/dist/ssr'
 import Image from 'next/image'
+import Link from 'next/link'
 
+import { buttonVariants } from '@/components/ui/button'
 import { accent } from '@/lib/accent'
 import { domain } from '@/lib/domain'
+import { paths } from '@/lib/paths'
 import type { Shot } from '@/lib/project-schema'
 import type { CoveredProject } from '@/lib/shelves'
 
@@ -16,9 +20,10 @@ const SIZES: Record<Shot['frame'], string> = {
   bare: WIDE,
 }
 
-// A soft wash of the project's hue with its real cover in a frame. A slide
-// only renders once it is about to show, so its image always loads at once;
-// the first one is the likely LCP.
+// A soft wash of the project's hue with its real cover in a frame, and under
+// it which project this is and the way to its page. A slide only renders
+// once it is about to show, so its image always loads at once; the first one
+// is the likely LCP.
 export function Stage({
   project: p,
   high,
@@ -40,28 +45,47 @@ export function Stage({
   )
 
   return (
-    <div className={styles.panel} data-frame={shot.frame} {...accent(p.hue)}>
-      {shot.frame === 'phone' ? (
-        <div className={styles.phone}>
-          <div className={styles.screen}>{image}</div>
-        </div>
-      ) : (
-        <div className={styles.browser}>
-          {shot.frame === 'browser' && (
-            <div className={styles.bar} aria-hidden="true">
-              <span className={styles.dots}>
-                <span />
-                <span />
-                <span />
-              </span>
-              {p.links.live && (
-                <span className={styles.url}>{domain(p.links.live)}</span>
-              )}
-            </div>
-          )}
-          {image}
-        </div>
-      )}
+    <div className={styles.panel} {...accent(p.hue)}>
+      <div className={styles.shot} data-frame={shot.frame}>
+        {shot.frame === 'phone' ? (
+          <div className={styles.phone}>
+            <div className={styles.screen}>{image}</div>
+          </div>
+        ) : (
+          <div className={styles.browser}>
+            {shot.frame === 'browser' && (
+              <div className={styles.bar} aria-hidden="true">
+                <span className={styles.dots}>
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                {p.links.live && (
+                  <span className={styles.url}>{domain(p.links.live)}</span>
+                )}
+              </div>
+            )}
+            {image}
+          </div>
+        )}
+      </div>
+
+      <div className={styles.caption}>
+        <p className={styles.what}>
+          <span className={styles.name}>онова за {p.za}</span>
+          <span className={styles.pitch}>{p.pitch}</span>
+        </p>
+        {/* The link covers the whole stage, so the screenshot leads to its
+            project too. */}
+        <Link
+          href={paths.project(p.slug)}
+          className={`${buttonVariants({ variant: 'secondary' })} ${styles.more}`}
+        >
+          Повече
+          <span className="sr-only"> за онова за {p.za}</span>
+          <ArrowRight aria-hidden="true" />
+        </Link>
+      </div>
     </div>
   )
 }

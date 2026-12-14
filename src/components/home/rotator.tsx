@@ -3,6 +3,7 @@
 import { Pause, Play } from '@phosphor-icons/react/dist/ssr'
 import {
   type CSSProperties,
+  type KeyboardEvent,
   type ReactNode,
   createContext,
   use,
@@ -40,10 +41,10 @@ function useRotator() {
 // control's progress bar is an animation gated by prefers-reduced-motion,
 // and when it ends the next project shows. With reduced motion there is no
 // animation, so nothing advances on its own; with one project there are no
-// controls and no clock at all.
+// tabs and no clock at all.
 //
 // It pauses (and resumes where it was) while the pointer rests on the
-// stage, while keyboard focus is on a link or a project control in the hero,
+// stage, while keyboard focus is on a link or a project tab in the hero,
 // while the hero is out of the middle of the screen and while the tab is
 // hidden. The pause button stops it until pressed again.
 export function Rotator({
@@ -164,20 +165,33 @@ export function Word({
   )
 }
 
-// One slide of the stage. Every slide keeps its box (so the swap can fade
-// between them); only the content waits until it is needed.
+// One slide of the stage: the panel of its tab. Every slide keeps its box (so
+// the swap can fade between them); only the content waits until it is needed.
 export function Slide({
   index,
+  id,
+  labelledBy,
   className,
   children,
 }: {
   index: number
+  id: string
+  // The id of the tab that shows this slide.
+  labelledBy: string
   className?: string
   children: ReactNode
 }) {
-  const { active, rendered } = useRotator()
+  const { active, count, rendered } = useRotator()
+  // One project has no tabs, so its slide is not a tab panel either.
+  const panel = count > 1
   return (
-    <div className={className} data-on={index === active || undefined}>
+    <div
+      id={id}
+      role={panel ? 'tabpanel' : undefined}
+      aria-labelledby={panel ? labelledBy : undefined}
+      className={className}
+      data-on={index === active || undefined}
+    >
       {rendered(index) ? children : null}
     </div>
   )
@@ -185,7 +199,7 @@ export function Slide({
 
 // Only the stage pauses on hover: the hero fills the first screen, so a
 // mouse resting anywhere on it would stop the rotation for good, and the
-// controls must keep the turn going after a click.
+// tabs must keep the turn going after a click.
 export function PauseOnHover({
   className,
   children,
@@ -205,22 +219,25 @@ export function PauseOnHover({
   )
 }
 
-export function RotatorControls({
+// The projects under the stage, as tabs: one Tab stop, then the arrow keys
+// (and Home and End) move between them and show each one's screen. Then the
+// pause button.
+export function RotatorTabs({
   items,
 }: {
-  items: readonly { slug: string; za: string }[]
+  items: readonly { slug: string; za: string; id: string; panelId: string }[]
 }) {
   const { active, count, prepare, show, next, playing, togglePlaying } =
     useRotator()
   const strip = useRef<HTMLDivElement>(null)
 
-  // On a phone the controls scroll sideways; keep the active one in view.
-  // Only the strip scrolls, never the page.
+  // On a phone the tabs scroll sideways; keep the active one in view. Only
+  // the strip scrolls, never the page.
   useEffect(() => {
     const el = strip.current
     const button = el?.children[active] as HTMLElement | undefined
     if (!el || !button || el.scrollWidth <= el.clientWidth) return
-    // .controls is positioned, so offsetLeft is measured from the strip.
+    // .tabs is positioned, so offsetLeft is measured from the strip.
     const left = button.offsetLeft
     if (
       left < el.scrollLeft ||
@@ -233,29 +250,49 @@ export function RotatorControls({
   // One project: nothing to pick and nothing to turn.
   if (count < 2) return null
 
+  // Roving tabindex: only the showing tab is in the Tab order, and an arrow
+  // key moves focus and the stage together.
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const to = {
+      ArrowRight: (i + 1) % count,
+      ArrowLeft: (i - 1 + count) % count,
+      Home: 0,
+      End: count - 1,
+    }[e.key]
+    if (to === undefined) return
+    e.preventDefault()
+    show(to)
+    const tab = strip.current?.children[to]
+    if (tab instanceof HTMLElement) tab.focus()
+  }
+
   const label = playing ? 'Спри смяната' : 'Пусни смяната'
   return (
-    <div className={styles.controlsBar}>
+    <div className={styles.tabsBar}>
       <div
         ref={strip}
-        className={styles.controls}
-        role="group"
-        aria-label="Избери екран"
+        className={styles.tabs}
+        role="tablist"
+        aria-label="Избери проект"
       >
         {items.map((item, i) => (
           <button
             key={item.slug}
             type="button"
-            className={styles.control}
-            aria-pressed={i === active}
+            role="tab"
+            id={item.id}
+            aria-selected={i === active}
+            aria-controls={item.panelId}
+            tabIndex={i === active ? 0 : -1}
+            className={styles.tab}
             // Start loading the screenshot before the click lands.
             onPointerEnter={() => prepare(i)}
             onPointerDown={() => prepare(i)}
-            onFocus={() => prepare(i)}
             onClick={() => show(i)}
+            onKeyDown={(e) => onKeyDown(e, i)}
           >
-            <span className={styles.controlText} data-text={item.za}>
-              <span className="sr-only">Покажи онова за </span>
+            <span className={styles.tabText} data-text={item.za}>
+              <span className="sr-only">онова за </span>
               {item.za}
             </span>
             <span className={styles.track} aria-hidden="true">

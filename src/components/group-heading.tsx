@@ -1,5 +1,6 @@
-// A section heading with a hairline running to the edge. With a single group
-// the label says nothing new, so it stays for screen readers only.
+// The name of a group of projects, set like a shelf title on the home page.
+// With a single group the label says nothing new, so it stays for screen
+// readers only (and still names the table under it).
 export function GroupHeading({
   id,
   only = false,
@@ -15,7 +16,7 @@ export function GroupHeading({
       className={
         only
           ? 'sr-only'
-          : 'after:bg-border mb-3 flex items-center gap-4 text-[1.375rem] leading-tight font-semibold after:h-px after:flex-1'
+          : 'font-display mb-4 text-[clamp(1.75rem,3vw,2.25rem)] leading-none font-extrabold tracking-[-0.005em]'
       }
     >
       {children}
