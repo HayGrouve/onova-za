@@ -1,12 +1,16 @@
 // Every published project, in editorial order: own work first, newest and
-// most alive on top. Adding a project means one folder and one line here.
+// most alive on top, then client work, live before building. Adding a project
+// means one folder and one line here.
 // The home page keeps this order within each shelf and in the hero.
+import aElKey from './projects/a-el-key'
 import dictum from './projects/dictum'
+import ilindenche from './projects/ilindenche'
 import onovaZaKlientite from './projects/onova-za-klientite'
 import onovaZaImotite from './projects/onova-za-imotite'
 import onovaZaKafeto from './projects/onova-za-kafeto'
 import onovaZaKuhnyata from './projects/onova-za-kuhnyata'
 import onovaZaSmetkata from './projects/onova-za-smetkata'
+import popsAndLove from './projects/pops-and-love'
 import spisakZaKamping from './projects/spisak-za-kamping'
 
 export const registry = [
@@ -17,4 +21,7 @@ export const registry = [
   onovaZaKafeto,
   dictum,
   onovaZaKlientite,
+  popsAndLove,
+  aElKey,
+  ilindenche,
 ]

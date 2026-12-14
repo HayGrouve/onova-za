@@ -1,6 +1,6 @@
 # онова за
 
-Everything Цветомир Цеков makes, in one place: small apps for everyday problems and websites for people with a small business. Each project is named by what it is for: онова за сметката, онова за кафето, онова за мебелите.
+Everything Цветомир Цеков makes, in one place: small apps for everyday problems and websites for clients. Each project is named by what it is for: онова за сметката, онова за кафето, онова за мебелите.
 
 Next.js 16 (App Router, all static), Tailwind v4, shadcn/ui, Sofia Sans. No backend.
 
@@ -21,7 +21,15 @@ pnpm test:e2e       # Playwright smoke + axe (run pnpm test:e2e:install once)
 pnpm new:project onova-za-kuhnyata "кухнята"
 ```
 
-1. Drop a screenshot next to the new `index.ts` as `cover.webp` (browser shots 1440x900, phone shots 780x1688).
+1. Take the screenshots with `pnpm capture` and save them next to the new `index.ts`, the first as `cover.webp`:
+
+   ```bash
+   pnpm capture https://kuhnyata.onovaza.com src/content/projects/onova-za-kuhnyata/cover.webp --frame browser
+   pnpm capture <url> <out.webp> --frame phone [--dark] [--wait-for <selector>] [--full] [--storage <state.json>]
+   ```
+
+   `browser` is a 1440x900 window, `phone` a 390x844 phone at 2x (780x1688). Motion is off and fonts and the network settle before the shot. `--wait-for` waits for a selector, `--full` takes the whole page and `--storage` loads a Playwright storage state for pages behind Вход. Add more shots as `screens` (up to 4) with a caption each; demo data says so in the caption, and nobody's real data goes in a shot.
+
 2. Replace every `TODO` and fill in the fields. The schema explains each one; `pnpm build` fails with the slug and field until everything is valid (alt text, word counts, hue band, client block, no `TODO` left).
 3. Pick a `hue` (OKLCH degrees, anything outside 270 to 320). A test checks that every allowed hue keeps contrast in both themes, so any value is safe; pick one far from its neighbours on the home page.
 4. Set `seo.title` (about 50 characters, what people would search for) if the default `{name}: {pitch}` is longer.
