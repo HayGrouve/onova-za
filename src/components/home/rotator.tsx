@@ -152,20 +152,25 @@ function subscribeVisibility(onChange: () => void) {
 }
 
 // One word of the blank. All words share one grid cell; data-on shows one.
+// The word is drawn by CSS from data-word (hero.module.css), not written as
+// text: the heading's text then reads "онова за малките полезни неща" to a
+// crawler or a copy, instead of every за-фраза run together.
 export function Word({
   index,
+  word,
   className,
-  children,
 }: {
   index: number
+  word: string
   className?: string
-  children: ReactNode
 }) {
   const { active } = useRotator()
   return (
-    <span className={className} data-on={index === active || undefined}>
-      {children}
-    </span>
+    <span
+      className={className}
+      data-word={word}
+      data-on={index === active || undefined}
+    />
   )
 }
 

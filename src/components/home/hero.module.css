@@ -68,6 +68,10 @@
 .word {
   grid-area: 1 / 1;
 }
+/* The word itself, from data-word (see Word in rotator.tsx). */
+.word::before {
+  content: attr(data-word);
+}
 
 /* The outgoing word or screen fades out quickly and the new one rises in a
    beat later, so two never sit on top of each other. */
