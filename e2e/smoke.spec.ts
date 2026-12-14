@@ -1,16 +1,32 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page, type Response } from '@playwright/test'
 
-const pages = [
-  '/',
-  '/proekti',
-  '/proekti/onova-za-smetkata',
-  '/proekti/onova-za-kuhnyata',
-  '/za-men',
-  '/poveritelnost',
-  '/usloviya',
-  '/obrabotvane-na-danni',
-]
+import { projectPages, projectSlugs, publicPages } from './pages'
+
+// Every public page, every project page included, from the registry.
+const pages = publicPages
+
+// WCAG 2.2 AA in both themes. The page follows the system's scheme; colours
+// transition on a switch (#19), so motion is off and axe never reads a
+// half-faded colour.
+async function passesAxe(
+  page: Page,
+  path: string,
+  ready?: () => Promise<void>,
+) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    await page.goto(path)
+    await ready?.()
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(
+      results.violations.map((v) => `${v.id}: ${v.help}`),
+      `${path} in ${colorScheme}`,
+    ).toEqual([])
+  }
+}
 
 async function jsonLd(page: Page) {
   const blocks = await page
@@ -45,12 +61,8 @@ for (const path of pages) {
       expect(graphs.length).toBeGreaterThan(0)
     })
 
-    test('passes axe (WCAG 2.2 AA)', async ({ page }) => {
-      await page.goto(path)
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze()
-      expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
+    test('passes axe (WCAG 2.2 AA), light and dark', async ({ page }) => {
+      await passesAxe(page, path)
     })
   })
 }
@@ -68,25 +80,25 @@ for (const path of ['/vhod', '/akaunt']) {
       )
     })
 
-    test('passes axe (WCAG 2.2 AA)', async ({ page }) => {
-      await page.goto(path)
+    test('passes axe (WCAG 2.2 AA), light and dark', async ({ page }) => {
       // With a Clerk key, wait for Clerk itself, not for an idle network:
       // Clerk's bot check probes leave requests open, so the network never
       // goes idle. Signed-out /akaunt then moves on to /vhod.
-      if (process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+      await passesAxe(page, path, async () => {
+        if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) return
         await page.waitForFunction(
           () =>
             (window as { Clerk?: { loaded?: boolean } }).Clerk?.loaded === true,
         )
         await page.waitForURL('**/vhod**')
-      }
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze()
-      expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
+      })
     })
   })
 }
+
+// On a preview Vercel adds its toolbar's script; it is not ours to check.
+const vercelToolbar = (url: string) =>
+  Boolean(process.env.BASE_URL) && new URL(url).host === 'vercel.live'
 
 test('the public pages are indexable and load no Clerk code', async ({
   page,
@@ -94,7 +106,12 @@ test('the public pages are indexable and load no Clerk code', async ({
   for (const path of pages) {
     const scripts: Promise<string>[] = []
     const onResponse = (response: Response) => {
-      if (response.request().resourceType() === 'script') {
+      if (
+        response.request().resourceType() === 'script' &&
+        // A redirect has no body; the script it leads to comes on its own.
+        !(response.status() >= 300 && response.status() < 400) &&
+        !vercelToolbar(response.url())
+      ) {
         scripts.push(
           response.text().then((body) => `${response.url()}\n${body}`),
         )
@@ -116,7 +133,7 @@ test('the public pages are indexable and load no Clerk code', async ({
 // A shared project link shows that project's own card, not the site's: the
 // file image in proekti/[slug] must win over the page's metadata.
 test('a project page shares its own image', async ({ page, request }) => {
-  const slug = 'onova-za-smetkata'
+  const slug = projectSlugs[0]
   await page.goto(`/proekti/${slug}`)
   const og = page.locator('meta[property="og:image"]')
   const twitter = page.locator('meta[name="twitter:image"]')
@@ -154,7 +171,10 @@ test('every project on the home page links to its own page', async ({
 }) => {
   await page.goto('/')
   const links = page.locator('main a[href^="/proekti/"]')
-  expect(await links.count()).toBeGreaterThanOrEqual(4)
+  const hrefs = await links.evaluateAll((all) =>
+    all.map((a) => a.getAttribute('href')),
+  )
+  expect([...new Set(hrefs)].sort()).toEqual([...projectPages].sort())
 
   const first = links.first()
   const href = await first.getAttribute('href')
@@ -206,7 +226,7 @@ test('the footer links every project', async ({ page }) => {
   const inFooter = await page
     .locator('footer a[href^="/proekti/"]')
     .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
-  expect(inFooter.length).toBeGreaterThanOrEqual(4)
+  expect([...inFooter].sort()).toEqual([...projectPages].sort())
   expect([...new Set(inMain)].sort()).toEqual([...inFooter].sort())
 })
 

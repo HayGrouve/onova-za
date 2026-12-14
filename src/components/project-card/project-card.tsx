@@ -8,7 +8,7 @@ import { TYPES } from '@/content/taxonomy'
 import { accent } from '@/lib/accent'
 import { domain } from '@/lib/domain'
 import { paths } from '@/lib/paths'
-import { nameAddsSomething } from '@/lib/project-facts'
+import { nameAddsSomething, nameIsClient } from '@/lib/project-facts'
 import type { Project, Shot } from '@/lib/project-schema'
 
 import { CardCover } from './cover-owner'
@@ -98,7 +98,8 @@ export function ProjectCard({
         </Heading>
 
         <p className={styles.meta}>
-          {nameAddsSomething(p) && (
+          {/* Client work named after the client says it once, as "За ...". */}
+          {nameAddsSomething(p) && !nameIsClient(p) && (
             <span className={styles.name}>{p.name}</span>
           )}
           {p.client && <span className={styles.name}>За {p.client.name}</span>}

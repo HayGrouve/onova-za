@@ -1,0 +1,62 @@
+name: Preview e2e
+
+# After each successful Vercel preview: the smoke, redirect and header specs
+# against the preview itself, so what Vercel serves (headers, redirects,
+# the built pages) is checked before it reaches production. The Clerk specs
+# never run here; playwright.config.ts leaves them out when BASE_URL is set.
+#
+# Previews sit behind Vercel Authentication. VERCEL_AUTOMATION_BYPASS_SECRET
+# is the project's Protection Bypass for Automation secret;
+# e2e/preview-bypass.ts trades it for Vercel's bypass cookie.
+#
+# Security: deployment_status runs this workflow as it is in the deployed
+# commit, with the repo's secrets, and checks that commit out. A fork's PR
+# that Vercel deployed would run the fork's own code with
+# VERCEL_AUTOMATION_BYPASS_SECRET in reach. Vercel's Git Fork Protection
+# (Project Settings, Git) must stay on, so a fork's commit is never
+# deployed without the owner's approval.
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Preview'
+    # In the job, not the workflow: a deployment_status event that fails the
+    # `if` above (a pending or production one for the same ref) would
+    # otherwise still join the group and cancel a run that is under way.
+    concurrency:
+      group: preview-e2e-${{ github.event.deployment.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    # Playwright's own image has Chromium and its system libraries, so no
+    # `playwright install --with-deps` (its apt step once took 13 minutes).
+    # The tag must match the installed @playwright/test;
+    # tests/playwright-image.test.ts fails when it drifts.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
+    timeout-minutes: 30
+    steps:
+      # The deployment's own commit, so the specs match what was deployed.
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Smoke, redirects and headers on the preview
+        run: pnpm exec playwright test e2e/smoke.spec.ts e2e/redirects.spec.ts e2e/headers.spec.ts
+        env:
+          BASE_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}

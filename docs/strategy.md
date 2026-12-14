@@ -8,7 +8,7 @@ Synthesis of `docs/research/01` to `05`. This is the brief every page is built a
 
 ## 1. Brand
 
-"Онова за..." is what a Bulgarian says when the name of a thing escapes them but its purpose does not: "дай ми онова за отваряне на бутилки". The brand takes that literally: **every project is named by what it is for.** The product may have its own name (Dictum, Iliaora); on this site it is also "онова за приказките", "онова за сладкишите".
+"Онова за..." is what a Bulgarian says when the name of a thing escapes them but its purpose does not: "дай ми онова за отваряне на бутилки". The brand takes that literally: **every project is named by what it is for.** The product may have its own name (Dictum, Pops and Love); on this site it is also "онова за приказките", "онова за кейк попсовете".
 
 - The **за-phrase** (`za` in data) is the brand's unit. One lowercase noun phrase per project. It is the biggest text on every card and the first thing on every project page.
 - Brand line: "Малки приложения и сайтове. Всяко е за нещо." Short, true, and it puns on "за".

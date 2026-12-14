@@ -7,9 +7,9 @@ import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { clerkMessage, wasCancelled } from '@/lib/clerk-errors'
 import { paths } from '@/lib/paths'
 
-import { errorMessage, wasCancelled } from './errors'
 import { useSensitive } from './reverification'
 import type { PanelProject } from './types'
 
@@ -47,7 +47,7 @@ export function DeleteTab({
       router.push(paths.home())
     } catch (e) {
       onDeleting(false)
-      if (!wasCancelled(e)) setError(errorMessage(e))
+      if (!wasCancelled(e)) setError(clerkMessage(e))
       setBusy(false)
     }
   }

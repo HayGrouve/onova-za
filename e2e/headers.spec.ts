@@ -2,27 +2,37 @@ import { expect, test } from '@playwright/test'
 
 import { contentSecurityPolicy, securityHeaders } from '../next.config'
 import { watchConsole } from './console'
+import { projectPages, publicPages } from './pages'
 
 // The security headers from next.config.ts, on every kind of response, and
 // a policy that lets every page load cleanly: no console errors, no CSP
 // violations.
 
-const publicPages = [
-  '/',
-  '/proekti',
-  '/proekti/onova-za-smetkata',
-  '/za-men',
-  '/poveritelnost',
-  '/usloviya',
-  '/obrabotvane-na-danni',
-]
+// On a preview (BASE_URL) Vercel adds its toolbar's hosts to the policy;
+// compare without them.
+const TOOLBAR =
+  /^(https:\/\/(vercel\.live|vercel\.com|assets\.vercel\.com)|wss:\/\/[\w-]+\.pusher\.com)$/
+const ours = (key: string, value: string | undefined) =>
+  process.env.BASE_URL &&
+  value &&
+  key.toLowerCase() === 'content-security-policy'
+    ? value
+        .split('; ')
+        .map((d) =>
+          d
+            .split(' ')
+            .filter((source) => !TOOLBAR.test(source))
+            .join(' '),
+        )
+        .join('; ')
+    : value
 
-for (const path of ['/', '/proekti/onova-za-kafeto', '/vhod', '/akaunt']) {
+for (const path of ['/', projectPages[0], '/vhod', '/akaunt']) {
   test(`${path} sends the security headers`, async ({ request }) => {
     const response = await request.get(path, { maxRedirects: 0 })
     const headers = response.headers()
     for (const { key, value } of securityHeaders) {
-      expect(headers[key.toLowerCase()], key).toBe(value)
+      expect(ours(key, headers[key.toLowerCase()]), key).toBe(value)
     }
   })
 }
@@ -30,9 +40,13 @@ for (const path of ['/', '/proekti/onova-za-kafeto', '/vhod', '/akaunt']) {
 test('a static file and a 404 send them too', async ({ request }) => {
   for (const path of ['/favicon.ico', '/nyama-takava-stranitsa']) {
     const response = await request.get(path)
-    expect(response.headers()['content-security-policy'], path).toBe(
-      contentSecurityPolicy,
-    )
+    expect(
+      ours(
+        'content-security-policy',
+        response.headers()['content-security-policy'],
+      ),
+      path,
+    ).toBe(contentSecurityPolicy)
     expect(response.headers()['strict-transport-security'], path).toMatch(
       /^max-age=63072000; includeSubDomains; preload$/,
     )
