@@ -8,6 +8,7 @@ import { TYPES } from '@/content/taxonomy'
 import { accent } from '@/lib/accent'
 import { domain } from '@/lib/domain'
 import { paths } from '@/lib/paths'
+import { nameAddsSomething } from '@/lib/project-facts'
 import type { Project, Shot } from '@/lib/project-schema'
 
 import styles from './project-card.module.css'
@@ -33,10 +34,6 @@ function primary(p: Project) {
   }
   return undefined
 }
-
-// "Онова за кафето" under "онова за кафето" would say it twice.
-export const nameAddsSomething = (p: Project) =>
-  p.name.toLocaleLowerCase('bg') !== `онова за ${p.za}`
 
 // The name a project page gives its cover, so the card's well can morph into
 // it: wrap that cover in

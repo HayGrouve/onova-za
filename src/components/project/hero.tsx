@@ -1,4 +1,4 @@
-import { nameAddsSomething } from '@/components/project-card/project-card'
+import { nameAddsSomething } from '@/lib/project-facts'
 import { Status } from '@/components/project-card/status'
 import { TYPES } from '@/content/taxonomy'
 import { domain } from '@/lib/domain'
