@@ -22,6 +22,19 @@ export const CLERK_MESSAGES: Readonly<Record<string, string>> = {
   oauth_access_denied: 'Отказа достъпа в Google. Опитай пак или влез с имейл.',
 }
 
+// Where a page can say it more exactly. On Вход a missing field is the
+// email: the code step checks its own field before Clerk is asked. Only
+// the codes that differ; the rest come from CLERK_MESSAGES.
+export type ClerkContext = 'vhod'
+export const CLERK_CONTEXT_MESSAGES: Readonly<
+  Record<ClerkContext, Readonly<Record<string, string>>>
+> = {
+  vhod: {
+    form_param_missing: 'Напиши имейла си.',
+    form_param_nil: 'Напиши имейла си.',
+  },
+}
+
 // Anything not on the list.
 export const CLERK_FALLBACK = 'Нещо се обърка. Опитай пак след малко.'
 
@@ -34,9 +47,12 @@ export function clerkCodes(error: unknown): string[] {
   return 'code' in error ? [String(error.code)] : []
 }
 
-// The first code we have words for wins; otherwise the fallback.
-export function clerkMessage(error: unknown): string {
+// The first code we have words for wins, the page's own words before the
+// shared ones; otherwise the fallback.
+export function clerkMessage(error: unknown, context?: ClerkContext): string {
+  const own = context ? CLERK_CONTEXT_MESSAGES[context] : {}
   for (const code of clerkCodes(error)) {
+    if (Object.hasOwn(own, code)) return own[code]
     if (Object.hasOwn(CLERK_MESSAGES, code)) return CLERK_MESSAGES[code]
   }
   return CLERK_FALLBACK

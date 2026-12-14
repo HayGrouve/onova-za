@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Button, buttonVariants } from '@/components/ui/button'
 import { paths } from '@/lib/paths'
@@ -23,7 +23,18 @@ export function useClerkStuck(isLoaded: boolean) {
 
 // What both pages say then, and the way on. `what` is the thing that did
 // not load, in the form that follows "заредя": "Входа", "Акаунта".
+//
+// The hint takes the place of a form. If focus was in that form it fell to
+// the page with it, so it moves to "Опитай пак"; focus anywhere else stays.
 export function ClerkStuck({ what }: { what: string }) {
+  const retry = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const active = document.activeElement
+    if (!active || active === document.body || !active.isConnected) {
+      retry.current?.focus()
+    }
+  }, [])
+
   return (
     <>
       <div role="alert">
@@ -34,7 +45,9 @@ export function ClerkStuck({ what }: { what: string }) {
         </p>
       </div>
       <div className="mt-6 flex flex-wrap gap-2">
-        <Button onClick={() => window.location.reload()}>Опитай пак</Button>
+        <Button ref={retry} onClick={() => window.location.reload()}>
+          Опитай пак
+        </Button>
         <Link
           href={paths.home()}
           className={buttonVariants({ variant: 'secondary' })}
