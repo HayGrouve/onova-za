@@ -32,7 +32,13 @@ export function SiteFooter() {
             <ul className={`${styles.list} ${styles.projectList}`}>
               {projects.map((p) => (
                 <li key={p.slug}>
-                  <Link href={paths.project(p.slug)} className="link-quiet">
+                  <Link
+                    href={paths.project(p.slug)}
+                    className="link-quiet"
+                    // The phrase and the noun sit in separate boxes, which
+                    // screen readers otherwise run together.
+                    aria-label={`онова за ${p.za}`}
+                  >
                     <span>
                       <span className={styles.phrase}>онова за</span> {p.za}
                     </span>

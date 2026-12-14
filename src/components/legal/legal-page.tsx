@@ -75,7 +75,9 @@ export function LegalPage({
       </nav>
 
       <div className="mt-8 grid gap-12 lg:mt-[clamp(2.5rem,5vw,3.5rem)] lg:grid-cols-[minmax(0,42rem)_17rem] lg:justify-between">
-        <article className="max-w-[65ch] text-[1.0625rem] leading-relaxed">
+        <article
+          className={`${styles.prose} max-w-[65ch] text-[1.0625rem] leading-relaxed`}
+        >
           {sections.map((s) => (
             <section
               key={s.id}

@@ -86,7 +86,9 @@
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.005em;
-  color: var(--tint);
+  /* --tint at display size reads loud on dark: same hue, calmer chroma.
+     Still above 7:1 on the dark page for every allowed hue. */
+  color: light-dark(var(--tint), oklch(0.84 0.07 var(--h)));
 }
 
 .pitch {
