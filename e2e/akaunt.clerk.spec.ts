@@ -95,6 +95,9 @@ test.describe('signed in', () => {
     await expect.poll(emails).toContain(extra)
 
     await page.getByRole('button', { name: `Махни ${extra}` }).click()
+    // It asks first, with Откажи focused so a double Enter removes nothing.
+    await expect(page.getByRole('button', { name: 'Откажи' })).toBeFocused()
+    await page.getByRole('button', { name: 'Да, махни' }).click()
     await passReverification(page, () =>
       page.getByText(`Махнах ${extra}.`).waitFor(),
     )
