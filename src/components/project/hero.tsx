@@ -1,6 +1,6 @@
-import { nameAddsSomething } from '@/lib/project-facts'
+import { nameAddsSomething, nameIsClient } from '@/lib/project-facts'
 import { Status } from '@/components/project-card/status'
-import { TYPES } from '@/content/taxonomy'
+import { OWNERS, TYPES } from '@/content/taxonomy'
 import { domain } from '@/lib/domain'
 import type { Project } from '@/lib/project-schema'
 import { cn } from '@/lib/utils'
@@ -23,7 +23,12 @@ function Facts({ project: p }: { project: Project }) {
           <span className="sr-only">Статус: </span>
           <Status status={p.status} />
         </li>
-        {p.client && <li>За {p.client.name}</li>}
+        {/* The H1 already names a client the project is named after. */}
+        {p.client && (
+          <li>
+            {nameIsClient(p) ? OWNERS.client.label : `За ${p.client.name}`}
+          </li>
+        )}
         <li>
           <span className="sr-only">Вид: </span>
           {TYPES[p.type].label}

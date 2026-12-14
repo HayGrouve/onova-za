@@ -24,7 +24,7 @@ export default defineProject({
   links: {
     live: 'https://popsandlove.com',
   },
-  hue: 330,
+  hue: 321,
   cover: {
     src: cover,
     frame: 'browser',
