@@ -181,7 +181,7 @@ function Vhod({
     if (!error) return
     leaving.current = false
     setStep((s) => (s === 'done' ? 'code' : s))
-    fail(clerkMessage(error), CODE_ID)
+    fail(clerkMessage(error, 'vhod'), CODE_ID)
   }
 
   const notReady = (focus: FocusId) => {
@@ -207,9 +207,10 @@ function Vhod({
       identifier: email.trim(),
       signUpIfMissing: true,
     })
-    if (created.error) return fail(clerkMessage(created.error), EMAIL_ID)
+    if (created.error)
+      return fail(clerkMessage(created.error, 'vhod'), EMAIL_ID)
     const sent = await signIn.emailCode.sendCode()
-    if (sent.error) return fail(clerkMessage(sent.error), EMAIL_ID)
+    if (sent.error) return fail(clerkMessage(sent.error, 'vhod'), EMAIL_ID)
     setCode('')
     setStep('code')
   }
@@ -220,7 +221,7 @@ function Vhod({
       setNotice(null)
       if (notReady(CODE_ID)) return
       const { error } = await signIn.emailCode.sendCode()
-      if (error) return fail(clerkMessage(error), CODE_ID)
+      if (error) return fail(clerkMessage(error, 'vhod'), CODE_ID)
       setCode('')
       setNotice('Пратих ти нов код.')
       // The new code goes in the same field.
@@ -243,7 +244,7 @@ function Vhod({
       if (clerkCodes(error).includes('sign_up_if_missing_transfer')) {
         return createAkaunt()
       }
-      return fail(clerkMessage(error), CODE_ID)
+      return fail(clerkMessage(error, 'vhod'), CODE_ID)
     }
     if (signIn.status === 'complete') {
       leaving.current = true
@@ -255,7 +256,7 @@ function Vhod({
   // The email is new and verified: the same step creates the Акаунт.
   const createAkaunt = async () => {
     const { error } = await signUp.create({ transfer: true })
-    if (error) return fail(clerkMessage(error), CODE_ID)
+    if (error) return fail(clerkMessage(error, 'vhod'), CODE_ID)
     if (signUp.status === 'complete') {
       leaving.current = true
       return finished(await signUp.finalize({ navigate }))
@@ -287,7 +288,7 @@ function Vhod({
     })
     if (!error) return
     setDoing(null)
-    fail(clerkMessage(error), GOOGLE_ID)
+    fail(clerkMessage(error, 'vhod'), GOOGLE_ID)
   }
 
   const googleFailed = () => {

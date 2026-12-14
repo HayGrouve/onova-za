@@ -2,6 +2,7 @@ import { ClerkAPIResponseError } from '@clerk/nextjs/errors'
 import { describe, expect, it } from 'vitest'
 
 import {
+  CLERK_CONTEXT_MESSAGES,
   CLERK_FALLBACK,
   CLERK_MESSAGES,
   clerkCodes,
@@ -58,8 +59,43 @@ describe('Clerk errors', () => {
     }
   })
 
+  it('asks Вход for its email where a field is missing', () => {
+    expect(clerkMessage(apiError('form_param_missing'), 'vhod')).toBe(
+      'Напиши имейла си.',
+    )
+    expect(clerkMessage(apiError('form_param_nil'), 'vhod')).toBe(
+      'Напиши имейла си.',
+    )
+    // Everywhere else, the shared words.
+    expect(clerkMessage(apiError('form_param_missing'))).toBe(
+      'Напиши нещо, преди да продължиш.',
+    )
+  })
+
+  it('falls back to the shared words on a page with its own', () => {
+    expect(clerkMessage(apiError('form_code_incorrect'), 'vhod')).toBe(
+      CLERK_MESSAGES.form_code_incorrect,
+    )
+    expect(clerkMessage(apiError('something_new'), 'vhod')).toBe(CLERK_FALLBACK)
+    expect(clerkMessage(apiError('constructor'), 'vhod')).toBe(CLERK_FALLBACK)
+  })
+
+  it.each(Object.entries(CLERK_CONTEXT_MESSAGES))(
+    'overrides only codes the shared map knows, in %s',
+    (_, words) => {
+      for (const [code, text] of Object.entries(words)) {
+        expect(Object.hasOwn(CLERK_MESSAGES, code)).toBe(true)
+        expect(text).toMatch(/[А-я]/)
+        expect(text).toMatch(/[.!?]$/)
+      }
+    },
+  )
+
   it('says "опити", never the counted form, after "много"', () => {
-    for (const text of Object.values(CLERK_MESSAGES)) {
+    for (const text of [
+      ...Object.values(CLERK_MESSAGES),
+      ...Object.values(CLERK_CONTEXT_MESSAGES).flatMap(Object.values),
+    ]) {
       expect(text).not.toMatch(/много\s+(\S+\s+)?опита\b/)
     }
   })
