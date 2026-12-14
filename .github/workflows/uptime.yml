@@ -1,0 +1,39 @@
+name: Uptime
+
+# Once a day against production: Вход shows Clerk's sign-in form, and
+# clerk.onovaza.com and every project subdomain answer 200. A failed run is
+# the alert: GitHub emails the owner.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Check production
+        run: pnpm exec playwright test -c e2e/uptime.config.ts
