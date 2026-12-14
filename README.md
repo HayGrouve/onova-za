@@ -21,9 +21,9 @@ pnpm test:e2e       # Playwright smoke + axe (run pnpm test:e2e:install once)
 pnpm new:project onova-za-kuhnyata "кухнята"
 ```
 
-1. Drop a screenshot next to the new `index.ts` as `cover.webp` (browser shots 1440x900, phone shots 780x1688).
+1. Drop a screenshot next to the new `index.ts` as `cover.webp` (browser shots 1440x900, phone shots 780x1688), then uncomment the `cover` import and block. They start commented so the build reports the fields, not a missing file. No screenshot worth showing: leave the cover out.
 2. Replace every `TODO` and fill in the fields. The schema explains each one; `pnpm build` fails with the slug and field until everything is valid (alt text, word counts, hue band, client block, no `TODO` left).
-3. Pick a `hue` (OKLCH degrees, anything outside 270 to 320). A test checks that every allowed hue keeps contrast in both themes, so any value is safe; pick one far from its neighbours on the home page.
+3. The scaffold sets `hue` (OKLCH degrees, anything outside 270 to 320) to the allowed hue farthest from every other project's (`scripts/pick-hue.mjs`). Change it if you like: a test checks that every allowed hue keeps contrast in both themes, so any value is safe.
 4. Set `seo.title` (about 50 characters, what people would search for) if the default `{name}: {pitch}` is longer.
 5. That's it: the project appears on the homepage, the index, related projects, the sitemap, structured data and gets its own OG image.
 
