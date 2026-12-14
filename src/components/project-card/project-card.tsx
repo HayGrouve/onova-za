@@ -1,7 +1,7 @@
 import { ArrowUpRight, DownloadSimple } from '@phosphor-icons/react/dist/ssr'
 import Image from 'next/image'
 import Link from 'next/link'
-import { type CSSProperties, ViewTransition } from 'react'
+import type { CSSProperties } from 'react'
 
 import { buttonVariants } from '@/components/ui/button'
 import { TYPES } from '@/content/taxonomy'
@@ -11,12 +11,13 @@ import { paths } from '@/lib/paths'
 import { nameAddsSomething } from '@/lib/project-facts'
 import type { Project, Shot } from '@/lib/project-schema'
 
+import { CardCover } from './cover-owner'
 import styles from './project-card.module.css'
 import { Status } from './status'
 
 // Cards are about 290px wide on desktop and the column on a phone. A phone
 // shot is about half the card; a browser shot runs off its right edge.
-const WIDE = '(min-width: 1024px) 460px, (min-width: 768px) 60vw, 130vw'
+const WIDE = '(min-width: 1024px) 510px, (min-width: 768px) 66vw, 144vw'
 const SIZES: Record<Shot['frame'], string> = {
   phone: '(min-width: 768px) 170px, 50vw',
   browser: WIDE,
@@ -35,10 +36,7 @@ function primary(p: Project) {
   return undefined
 }
 
-// The name a project page gives its cover, so the card's well can morph into
-// it: wrap that cover in
-// <ViewTransition name={coverTransitionName(slug)} share="morph" default="none">.
-export const coverTransitionName = (slug: string) => `cover-${slug}`
+export { coverTransitionName } from './cover-name'
 
 // A project, the same everywhere it is listed: its hue well with the real
 // screenshot, "онова за {за}", the status as a word, the address, the pitch
@@ -64,11 +62,8 @@ export function ProjectCard({
       className={className ? `${styles.card} ${className}` : styles.card}
       style={{ ...hue.style, ...style }}
     >
-      <ViewTransition
-        name={coverTransitionName(p.slug)}
-        share="morph"
-        default="none"
-      >
+      {/* Holds the cover's transition name (see cover-owner.tsx). */}
+      <CardCover slug={p.slug}>
         <div className={styles.well}>
           {p.cover ? (
             <div className={styles.shot} data-frame={p.cover.frame}>
@@ -94,7 +89,7 @@ export function ProjectCard({
             </div>
           )}
         </div>
-      </ViewTransition>
+      </CardCover>
 
       <div className={styles.body}>
         <Heading className={styles.title}>

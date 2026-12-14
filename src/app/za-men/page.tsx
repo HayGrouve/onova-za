@@ -86,8 +86,12 @@ export default function AboutPage() {
           </h2>
 
           {/* The name, as a dictionary would have it: the word, what it
-              means and how you would use it. */}
-          <dl className="rounded-card md:rounded-panel flex flex-col justify-center bg-[color-mix(in_oklab,var(--surface)_70%,var(--background))] p-6 shadow-[inset_0_0_0_1px_var(--hairline)] sm:p-9 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:p-11">
+              means and how you would use it. data-definition tells the
+              footer to leave its own copy out (site-footer.module.css). */}
+          <dl
+            data-definition=""
+            className="rounded-card md:rounded-panel flex flex-col justify-center bg-[color-mix(in_oklab,var(--surface)_70%,var(--background))] p-6 shadow-[inset_0_0_0_1px_var(--hairline)] sm:p-9 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:p-11"
+          >
             <dt className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <span className="font-display text-[clamp(3rem,6vw,5rem)] leading-[0.9] font-extrabold tracking-[-0.01em]">
                 онова за
@@ -122,7 +126,7 @@ export default function AboutPage() {
               <p>
                 Някои си имат и собствено име.{' '}
                 <span className="hyphens-manual">{named.name}</span> например
-                тук е и{' '}
+                тук е{' '}
                 <span className="hyphens-manual">„онова за {named.za}“</span>.
               </p>
             )}

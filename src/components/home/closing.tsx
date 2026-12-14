@@ -1,5 +1,7 @@
+import { EnvelopeSimple } from '@phosphor-icons/react/dist/ssr'
 import Link from 'next/link'
 
+import { Name } from '@/components/inline'
 import { buttonVariants } from '@/components/ui/button'
 import { paths } from '@/lib/paths'
 import { site } from '@/lib/site'
@@ -18,20 +20,22 @@ export function Closing({ onlyOwn }: { onlyOwn: boolean }) {
           Кой прави това?
         </h2>
         <p className={styles.maker}>
-          Аз, {site.author.name}, уеб разработчик от {site.author.city}.
-          {onlyOwn && ' Всичко тук е мое.'}
+          Аз, <Name>{site.author.name}</Name>, уеб разработчик от{' '}
+          {site.author.city}.{onlyOwn && ' Всичко тук е мое.'}
         </p>
       </div>
       <p className={styles.links}>
         <Link href={paths.about()} className={buttonVariants()}>
           Повече за мен
         </Link>
-        <Link
-          href={paths.contact()}
+        {/* "Пиши ми" opens a letter to me, here and on /za-men. */}
+        <a
+          href={`mailto:${site.author.email}`}
           className={buttonVariants({ variant: 'secondary' })}
         >
+          <EnvelopeSimple weight="bold" aria-hidden="true" />
           Пиши ми
-        </Link>
+        </a>
       </p>
     </section>
   )

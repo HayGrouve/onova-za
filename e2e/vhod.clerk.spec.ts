@@ -127,14 +127,22 @@ test('a wrong code shows an error and keeps you on Вход', async ({ page }) =
     .analyze()
   expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
 
+  // An empty or short code is answered on the page, and focus goes back to
+  // the field every time, the button's press included.
+  const alert = page.locator('main').getByRole('alert')
+  await page.getByRole('button', { name: 'Влез' }).click()
+  await expect(alert).toHaveText('Напиши кода от писмото.')
+  await expect(page.getByLabel('Код')).toBeFocused()
+
   await enterCode(page, '123')
-  await expect(page.locator('main').getByRole('alert')).toHaveText(/6 цифри/)
+  await expect(alert).toHaveText(/6 цифри/)
+  await expect(page.getByLabel('Код')).toBeFocused()
 
   await enterCode(page, '000000')
-  await expect(page.locator('main').getByRole('alert')).toHaveText(
-    /Кодът не е верен/,
-  )
+  await expect(alert).toHaveText(/Кодът не е верен/)
   await expect(page.getByLabel('Код')).toHaveAttribute('aria-invalid', 'true')
+  // The button was disabled while Clerk answered; focus is not lost.
+  await expect(page.getByLabel('Код')).toBeFocused()
   await expect(page).toHaveURL(/\/vhod$/)
 
   // The right code still works afterwards.
@@ -168,7 +176,36 @@ test('Друг имейл goes back to the email field', async ({ page }) => {
   await sendCode(page, email)
   await page.getByRole('button', { name: 'Друг имейл' }).click()
   await expect(page.getByLabel('Имейл')).toHaveValue(email)
+  await expect(page.getByLabel('Имейл')).toBeFocused()
   await expect(
     page.getByRole('button', { name: 'Изпрати ми код' }),
   ).toBeVisible()
+})
+
+test('an empty email is answered on the page, in our words', async ({
+  page,
+}) => {
+  await open(page, '/vhod')
+  const field = page.getByLabel('Имейл')
+  const alert = page.locator('main').getByRole('alert')
+
+  // With Enter in the field, and with the button.
+  await field.press('Enter')
+  await expect(alert).toHaveText('Напиши имейла си.')
+  await expect(field).toHaveAttribute('aria-invalid', 'true')
+  await expect(field).toHaveAttribute('aria-describedby', /vhod-error/)
+
+  await page.getByRole('button', { name: 'Изпрати ми код' }).click()
+  await expect(alert).toHaveText('Напиши имейла си.')
+  await expect(field).toBeFocused()
+  await expect(
+    page.getByRole('button', { name: 'Изпрати ми код' }),
+  ).toBeEnabled()
+
+  // A wrong address goes to Clerk, and the answer brings focus back too.
+  await field.fill('не-е-имейл')
+  await page.getByRole('button', { name: 'Изпрати ми код' }).click()
+  await expect(alert).not.toHaveText('Напиши имейла си.')
+  await expect(alert).not.toBeEmpty()
+  await expect(field).toBeFocused()
 })

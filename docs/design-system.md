@@ -60,7 +60,8 @@ One system, in `src/components/ui/button.tsx`. Use `<Button>` or, for links, `cl
 - Focus is the global 2px ink outline (`:focus-visible`); press moves 1px down. Do not restyle either.
 - Labels: one or two words, one line. "Отвори" opens the project where it lives, **"Свали" is the only word for a download**, "Повече" goes to the project page. In a list, add the project in `sr-only` text ("Отвори онова за сметката").
 - Inline links: `link-prose` in running text, `link-quiet` in navigation and lists. Give standalone links a hit area of at least 24px.
-- `<Input>` (`.field`): 48px, control radius, raised, label above, error below. Never placeholder-as-label.
+- `<Input>` (`.field`): 48px, control radius, raised, label above, error below. Never placeholder-as-label. An empty required field is answered in the browser, in our words, before anything is sent; after an error, focus goes to the field it is about.
+- The Google button on Вход is the one button off the tokens: Google's own fill, edge and text colours for light and dark (`GOOGLE` in `vhod-form.tsx`), in our pill, size and type.
 - `<Badge>` (`.chip`): `neutral`, `outline`, `wash` (needs `data-accent`). Never on top of an image.
 - `<Dialog>` and `<Tabs>` are already on the tokens. Add more with `npx shadcn@latest add`, then move them onto these tokens before use; never ship a shadcn default.
 
@@ -85,12 +86,12 @@ One system, in `src/components/ui/button.tsx`. Use `<Button>` or, for links, `cl
 
 - **Header** (`site-header.tsx`): sticky, opaque, 56px (`--header-h`). Wordmark, Проекти, За мен, then the Акаунт slot: "Вход" signed out, a disc with your initial and "Акаунт" signed in. The slot keeps one width in both states. The current section is a filled pill plus `aria-current`. One line at 360px, every target 44px. The hairline appears on scroll through a CSS scroll timeline; no scroll listeners anywhere.
 - Because it is sticky: `html` has `scroll-padding-top`, so anchors and focus land below it (WCAG 2.4.11). A sticky sidebar uses the `sticky-below-header` utility (for example `lg:sticky-below-header`), never `top-6`. A sticky bottom bar must add matching `scroll-padding-bottom`.
-- **Footer** (`site-footer.tsx`): the site map. The "онова за" dictionary line, every project from the registry, Всички проекти, За мен, Вход or Акаунт, the three legal pages, then email, GitHub, LinkedIn in that fixed order. Do not repeat the definition right above it on a page.
+- **Footer** (`site-footer.tsx`): the site map. The "онова за" dictionary line, every project from the registry, Всички проекти, За мен, Вход or Акаунт, the three legal pages, then email, GitHub, LinkedIn in that fixed order. Do not repeat the definition right above it on a page. A page that defines the name itself (`/za-men`) marks that element with `data-definition`, and the footer leaves its line out there.
 - Layers: `--z-header` 40, `--z-dialog` 50, `--z-skip` 60. Nothing else gets a z-index above 1.
 
 ## Bulgarian text
 
-- Headings: `text-wrap: balance`, never hyphenated. The за-фраза, names, buttons and domains are never hyphenated (`hyphens-manual` if one sits inside a `<p>`).
+- Headings: `text-wrap: balance`, never hyphenated. The за-фраза, names, buttons and domains are never hyphenated (`hyphens-manual` if one sits inside a `<p>`). A person's name in running text goes in `<Name>` (`components/inline.tsx`).
 - Running text (`p`, `dd`, `figcaption`, `article li`): `text-wrap: pretty`, `hyphens: auto` with `hyphenate-limit-chars: 8 4 3`. This is global; pitches and card text get it for free.
 - Domains and code: `font-mono`, which also sets `overflow-wrap: anywhere`.
 - The longest за-фраза must fit a 360px phone on one line at display size. `e2e/smoke.spec.ts` fails on any sideways scroll at 360px.
@@ -117,6 +118,8 @@ To pair a project page cover with its card, wrap the cover panel (the wash panel
 ```
 
 `coverTransitionName` is exported from `project-card.tsx`. A name must be unique on a page, so show one card per project per page and never a card for the project whose page it is.
+
+The home page shows a project on the stage and on its card. `<CoverOwner>` (`project-card/cover-owner.tsx`) wraps both and lets one of them hold the name: the card, until the stage's own "Повече" is pressed. Anything else that shows a cover beside the cards goes through it too.
 
 ## Before you ship a page
 

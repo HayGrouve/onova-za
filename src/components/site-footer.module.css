@@ -41,6 +41,16 @@
   text-wrap: balance;
 }
 
+/* A page that defines the name itself (/za-men, with [data-definition])
+   does not get it a second time down here. */
+:global(body:has([data-definition])) .entry {
+  display: none;
+}
+:global(body:has([data-definition])) .map {
+  padding-top: 0;
+  border-top: 0;
+}
+
 /* ----------------------------------------------------------------- the map */
 
 .map {

@@ -142,6 +142,10 @@ export function Rotator({
 
 const noSubscribe = () => () => {}
 
+// How far from the strip's edge the active tab stops, in px: just past the
+// fade (--fade in hero.module.css), so its word is never the faded one.
+const EDGE = 28
+
 function subscribeVisibility(onChange: () => void) {
   document.addEventListener('visibilitychange', onChange)
   return () => document.removeEventListener('visibilitychange', onChange)
@@ -230,9 +234,11 @@ export function RotatorTabs({
   const { active, count, prepare, show, next, playing, togglePlaying } =
     useRotator()
   const strip = useRef<HTMLDivElement>(null)
+  // Which ends of the strip have words scrolled out of sight.
+  const [more, setMore] = useState({ start: false, end: false })
 
-  // On a phone the tabs scroll sideways; keep the active one in view. Only
-  // the strip scrolls, never the page.
+  // On a phone the tabs scroll sideways; keep the active one in view, clear
+  // of the fade at either end. Only the strip scrolls, never the page.
   useEffect(() => {
     const el = strip.current
     const button = el?.children[active] as HTMLElement | undefined
@@ -240,12 +246,36 @@ export function RotatorTabs({
     // .tabs is positioned, so offsetLeft is measured from the strip.
     const left = button.offsetLeft
     if (
-      left < el.scrollLeft ||
-      left + button.offsetWidth > el.scrollLeft + el.clientWidth
+      left - EDGE < el.scrollLeft ||
+      left + button.offsetWidth + EDGE > el.scrollLeft + el.clientWidth
     ) {
-      el.scrollTo({ left: left - 8 })
+      el.scrollTo({ left: left - EDGE })
     }
   }, [active])
+
+  // The strip fades at an end only while that end hides something: the
+  // first and the last word say so, by being fully in the strip or not. An
+  // observer, not a scroll listener; with room for every word (a wide
+  // screen) neither end ever fades.
+  useEffect(() => {
+    const el = strip.current
+    const first = el?.firstElementChild
+    const last = el?.lastElementChild
+    if (!el || !first || !last || first === last) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const hidden = entry.intersectionRatio < 0.98
+          const end = entry.target === last ? 'end' : 'start'
+          setMore((m) => (m[end] === hidden ? m : { ...m, [end]: hidden }))
+        }
+      },
+      { root: el, threshold: [0, 0.98, 1] },
+    )
+    io.observe(first)
+    io.observe(last)
+    return () => io.disconnect()
+  }, [count])
 
   // One project: nothing to pick and nothing to turn.
   if (count < 2) return null
@@ -274,6 +304,8 @@ export function RotatorTabs({
         className={styles.tabs}
         role="tablist"
         aria-label="Избери проект"
+        data-more-start={more.start ? '' : undefined}
+        data-more-end={more.end ? '' : undefined}
       >
         {items.map((item, i) => (
           <button

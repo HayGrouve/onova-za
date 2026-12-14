@@ -56,12 +56,14 @@
 }
 
 /* A browser shot sits in a thin window frame that runs off the right and
-   bottom edges. */
+   bottom edges. The well shows a little over half of the page's width: the
+   cut then lands in the middle of a layout (a photo, a list), where it
+   reads as a crop, and not on the first letters of a side column. */
 .shot[data-frame='browser'],
 .shot[data-frame='bare'] {
   top: 1.25rem;
   left: 1.25rem;
-  width: max(150%, 26rem);
+  width: max(166%, 28.5rem);
   border-radius: var(--r-frame) 0 0 0;
 }
 

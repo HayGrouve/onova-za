@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { Name } from '@/components/inline'
 import { JsonLd } from '@/components/json-ld'
 import {
   ChangeList,
@@ -32,14 +33,15 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Администратор на личните ти данни съм аз, {controller.name}, като
-          физическо лице. Отговарям за Акаунта, за onovaza.com и за данните на
-          всеки мой проект на поддомейн на onovaza.com. Сайтовете, които съм
-          правил за клиенти, не са част от това.
+          Администратор на личните ти данни съм аз,{' '}
+          <Name>{controller.name}</Name>, като физическо лице. Отговарям за
+          Акаунта, за onovaza.com и за данните на всеки мой проект на поддомейн
+          на onovaza.com. Сайтовете, които съм правил за клиенти, не са част от
+          това.
         </p>
         <Facts
           rows={[
-            ['Име', controller.name],
+            ['Име', <Name key="name">{controller.name}</Name>],
             ['Имейл за лични данни', <Email key="email" />],
             ['Адрес за кореспонденция', controller.address],
           ]}
@@ -290,7 +292,7 @@ const sections: LegalSection[] = [
         </p>
         <p>
           Можеш да подадеш жалба и до Комисията за защита на личните данни:
-          София 1592, бул. „Проф. Цветан Лазаров“ № 2,{' '}
+          София 1592, бул. „Проф. <Name>Цветан Лазаров</Name>“ № 2,{' '}
           <a href="https://www.cpdp.bg">cpdp.bg</a>.
         </p>
       </>

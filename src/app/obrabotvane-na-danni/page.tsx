@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { Name } from '@/components/inline'
 import { JsonLd } from '@/components/json-ld'
 import {
   ChangeList,
@@ -42,7 +43,12 @@ const sections: LegalSection[] = [
         </p>
         <Facts
           rows={[
-            ['Обработващ', `${controller.name}, физическо лице`],
+            [
+              'Обработващ',
+              <span key="name">
+                <Name>{controller.name}</Name>, физическо лице
+              </span>,
+            ],
             ['Имейл', <Email key="email" />],
             ['Адрес за кореспонденция', controller.address],
           ]}

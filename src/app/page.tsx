@@ -4,6 +4,7 @@ import { Closing } from '@/components/home/closing'
 import { Hero } from '@/components/home/hero'
 import { Shelves } from '@/components/home/shelves'
 import { JsonLd } from '@/components/json-ld'
+import { CoverOwner } from '@/components/project-card/cover-owner'
 import { clientProjects, projects } from '@/lib/projects'
 import { homeGraph, pageMeta } from '@/lib/seo'
 import { heroProjects } from '@/lib/shelves'
@@ -25,8 +26,12 @@ export default function HomePage() {
   return (
     <main id="main">
       <JsonLd data={homeGraph()} />
-      <Hero items={heroProjects(projects)} shelvesId={SHELVES_ID} />
-      <Shelves id={SHELVES_ID} projects={projects} />
+      {/* The stage and the shelves both show a project's cover; this
+          decides which of the two morphs into its page. */}
+      <CoverOwner>
+        <Hero items={heroProjects(projects)} shelvesId={SHELVES_ID} />
+        <Shelves id={SHELVES_ID} projects={projects} />
+      </CoverOwner>
       <Closing onlyOwn={clientProjects.length === 0} />
     </main>
   )

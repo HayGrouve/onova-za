@@ -5,6 +5,12 @@ import type { ReactNode } from 'react'
 // Kept tiny on purpose: project text is structured fields, not documents.
 const TOKEN = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g
 
+// A person's name inside running text: it may wrap between its words, but a
+// name is never hyphenated (running text otherwise is, see globals.css).
+export function Name({ children }: { children: ReactNode }) {
+  return <span className="hyphens-manual">{children}</span>
+}
+
 export function Inline({ text }: { text: string }) {
   const parts = text.split(TOKEN).filter(Boolean)
   return parts.map((part, i) => renderPart(part, i))

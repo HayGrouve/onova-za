@@ -15,11 +15,11 @@ import {
   type ReactNode,
 } from 'react'
 
-import { AkauntProjects } from '@/components/akaunt/akaunt-projects'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { accent } from '@/lib/accent'
 import { akauntOrigin, usesAkaunt } from '@/lib/akaunt-origin'
+import { domain } from '@/lib/domain'
 import { paths } from '@/lib/paths'
 import {
   queryFromHash,
@@ -43,6 +43,12 @@ type ShownProject = VhodProject & { hue: number }
 
 // What is in flight, so the button you pressed says so.
 type Doing = 'code' | 'verify' | 'resend' | 'google'
+
+// What focus can return to after an error.
+const EMAIL_ID = 'vhod-email'
+const CODE_ID = 'vhod-code'
+const GOOGLE_ID = 'vhod-google'
+type FocusId = typeof EMAIL_ID | typeof CODE_ID | typeof GOOGLE_ID
 
 // `projects` are the ones marked with the Акаунт, from the server.
 export function VhodForm({ projects }: { projects: readonly ShownProject[] }) {
@@ -105,6 +111,29 @@ function Vhod({
   const busy =
     doing !== null || signInStatus === 'fetching' || signUpStatus === 'fetching'
 
+  // The button you pressed is disabled while Вход works, and a disabled
+  // button drops focus to the page. So whatever ends a try says where focus
+  // goes next: an error to the field it is about, a Google error back to
+  // the Google button. It moves after the render that shows the result,
+  // once that control is there and enabled.
+  const focusNext = useRef<FocusId | null>(null)
+  const [, setFocusAsked] = useState(0)
+  useEffect(() => {
+    const el = focusNext.current && document.getElementById(focusNext.current)
+    if (!el || el.matches(':disabled')) return
+    focusNext.current = null
+    el.focus()
+  })
+  const focusOn = (id: FocusId) => {
+    focusNext.current = id
+    // The same error twice changes nothing else, so always ask for a render.
+    setFocusAsked((n) => n + 1)
+  }
+  const fail = (text: string, focus: FocusId) => {
+    setError(text)
+    focusOn(focus)
+  }
+
   // The project Вход returns you to, with its hue, when it is one.
   const destination = projects.find((p) => p.slug === target.project?.slug)
 
@@ -148,31 +177,35 @@ function Vhod({
     if (!error) return
     leaving.current = false
     setStep((s) => (s === 'done' ? 'code' : s))
-    setError(message(error))
+    fail(message(error), CODE_ID)
   }
 
-  const notReady = () => {
+  const notReady = (focus: FocusId) => {
     if (isLoaded) return false
-    setError('Входът още зарежда. Опитай пак след малко.')
+    fail('Входът още зарежда. Опитай пак след малко.', focus)
     return true
   }
 
+  // An empty field is answered here, before anything is sent: nothing is in
+  // flight, so no button goes grey and Clerk is not asked what it would only
+  // call a fault.
   const sendCode = (e: FormEvent) => {
     e.preventDefault()
+    setNotice(null)
+    if (!email.trim()) return fail('Напиши имейла си.', EMAIL_ID)
     void during('code', createAndSend)
   }
 
   const createAndSend = async () => {
     setError(null)
-    setNotice(null)
-    if (notReady()) return
+    if (notReady(EMAIL_ID)) return
     const created = await signIn.create({
       identifier: email.trim(),
       signUpIfMissing: true,
     })
-    if (created.error) return setError(message(created.error))
+    if (created.error) return fail(message(created.error), EMAIL_ID)
     const sent = await signIn.emailCode.sendCode()
-    if (sent.error) return setError(message(sent.error))
+    if (sent.error) return fail(message(sent.error), EMAIL_ID)
     setCode('')
     setStep('code')
   }
@@ -181,39 +214,42 @@ function Vhod({
     during('resend', async () => {
       setError(null)
       setNotice(null)
-      if (notReady()) return
+      if (notReady(CODE_ID)) return
       const { error } = await signIn.emailCode.sendCode()
-      if (error) return setError(message(error))
+      if (error) return fail(message(error), CODE_ID)
       setCode('')
       setNotice('Пратих ти нов код.')
+      // The new code goes in the same field.
+      focusOn(CODE_ID)
     })
 
   const verify = (e: FormEvent) => {
     e.preventDefault()
+    setNotice(null)
+    if (!code) return fail('Напиши кода от писмото.', CODE_ID)
+    if (code.length !== 6) return fail('Кодът е 6 цифри. Виж писмото.', CODE_ID)
     void during('verify', checkCode)
   }
 
   const checkCode = async () => {
     setError(null)
-    setNotice(null)
-    if (code.length !== 6) return setError('Кодът е 6 цифри. Виж писмото.')
-    if (notReady()) return
+    if (notReady(CODE_ID)) return
     const { error } = await signIn.emailCode.verifyCode({ code })
     if (error) {
       if (codeOf(error) === 'sign_up_if_missing_transfer') return createAkaunt()
-      return setError(message(error))
+      return fail(message(error), CODE_ID)
     }
     if (signIn.status === 'complete') {
       leaving.current = true
       return finished(await signIn.finalize({ navigate }))
     }
-    setError(GENERIC)
+    fail(GENERIC, CODE_ID)
   }
 
   // The email is new and verified: the same step creates the Акаунт.
   const createAkaunt = async () => {
     const { error } = await signUp.create({ transfer: true })
-    if (error) return setError(message(error))
+    if (error) return fail(message(error), CODE_ID)
     if (signUp.status === 'complete') {
       leaving.current = true
       return finished(await signUp.finalize({ navigate }))
@@ -222,17 +258,18 @@ function Vhod({
     // spent by now, so start again from the email.
     if (signUp.missingFields.includes('protect_check')) {
       setStep('email')
-      return setError(
+      return fail(
         'Не успях да потвърдя, че си човек. Прати си нов код и опитай пак.',
+        EMAIL_ID,
       )
     }
-    setError(GENERIC)
+    fail(GENERIC, CODE_ID)
   }
 
   const google = async () => {
     setError(null)
     setNotice(null)
-    if (notReady()) return
+    if (notReady(GOOGLE_ID)) return
     // Stays set on success: the browser is on its way to Google.
     setDoing('google')
     const { error } = await signIn.sso({
@@ -244,7 +281,7 @@ function Vhod({
     })
     if (!error) return
     setDoing(null)
-    setError(message(error))
+    fail(message(error), GOOGLE_ID)
   }
 
   const googleFailed = () => {
@@ -259,6 +296,8 @@ function Vhod({
     setNotice(null)
     setCode('')
     setStep('email')
+    // "Друг имейл" leaves with the code step.
+    focusOn(EMAIL_ID)
   }
 
   const shown = projects.filter(usesAkaunt).map((p) => ({
@@ -310,12 +349,13 @@ function Vhod({
                 или
               </p>
               <Button
+                id={GOOGLE_ID}
                 type="button"
                 variant="secondary"
                 size="lg"
                 onClick={google}
                 disabled={busy}
-                className="w-full"
+                className={`w-full ${GOOGLE}`}
               >
                 <GoogleMark className="size-5" />
                 {doing === 'google' ? 'Отварям Google…' : 'Продължи с Google'}
@@ -372,11 +412,38 @@ function Vhod({
           >
             С един Акаунт влизаш в
           </h2>
-          <AkauntProjects
-            projects={shown}
-            current={destination?.slug}
-            className="mt-5"
-          />
+          {/* Rows to read, not cards to press: the one thing to do on this
+              page is sign in. */}
+          <ul className="mt-4 divide-y divide-(--hairline-strong)">
+            {shown.map((p) => (
+              <li
+                key={p.slug}
+                {...accent(p.hue)}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3"
+              >
+                <span
+                  aria-hidden="true"
+                  className="bg-fill size-2.5 flex-none rounded-full"
+                />
+                <span className="leading-none whitespace-nowrap">
+                  <span className="text-muted-foreground text-sm">
+                    онова за
+                  </span>{' '}
+                  <span className="font-display text-[1.625rem] leading-none font-extrabold">
+                    {p.za}
+                  </span>
+                </span>
+                {p.slug === destination?.slug && (
+                  <span className="chip chip-wash">Отиваш тук</span>
+                )}
+                {/* On a phone the address goes under the name, on every
+                    row alike; with room it ends the line. */}
+                <span className="text-muted-foreground basis-full pl-[1.375rem] font-mono text-xs sm:ml-auto sm:basis-auto sm:pl-0">
+                  {domain(p.origin)}
+                </span>
+              </li>
+            ))}
+          </ul>
           <p className="text-muted-foreground mt-5 text-[0.9375rem] leading-normal">
             Всеки проект пази своите данни отделно. С един Изход излизаш от
             всички.
@@ -404,11 +471,11 @@ function EmailStep({
 }) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-2" noValidate>
-      <label htmlFor="vhod-email" className="font-semibold">
+      <label htmlFor={EMAIL_ID} className="font-semibold">
         Имейл
       </label>
       <Input
-        id="vhod-email"
+        id={EMAIL_ID}
         type="email"
         name="email"
         autoComplete="email"
@@ -490,12 +557,12 @@ function CodeStep({
           Друг имейл
         </Button>
       </div>
-      <label htmlFor="vhod-code" className="font-semibold">
+      <label htmlFor={CODE_ID} className="font-semibold">
         Код
       </label>
       <Input
         ref={input}
-        id="vhod-code"
+        id={CODE_ID}
         name="code"
         inputMode="numeric"
         autoComplete="one-time-code"
@@ -543,6 +610,13 @@ function CodeStep({
 
 // As tall as the button under it, from a tablet up (see .btn-lg).
 const FIELD = 'md:min-h-13'
+
+// Google's own button colours, as its branding rules give them for a light
+// and a dark page (developers.google.com/identity/branding-guidelines): the
+// fill, a 1px edge and the text. The shape, size and type stay ours. It is
+// the one button that is not on the tokens.
+const GOOGLE =
+  'bg-[light-dark(#fff,#131314)] text-[light-dark(#1f1f1f,#e3e3e3)] shadow-[inset_0_0_0_1px_light-dark(#747775,#8e918f)] hover:bg-[light-dark(#f2f2f2,#1f2021)]'
 
 function ErrorLine({ error }: { error: string | null }) {
   return (

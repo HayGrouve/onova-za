@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { Name } from '@/components/inline'
 import { JsonLd } from '@/components/json-ld'
 import {
   ChangeList,
@@ -35,8 +36,8 @@ const sections: LegalSection[] = [
     title: 'Кой съм аз',
     body: (
       <p>
-        Акаунтът и onovaza.com са мои: {controller.name}, физическо лице. Пиши
-        ми на <Email />. Пълните ми данни за връзка са в{' '}
+        Акаунтът и onovaza.com са мои: <Name>{controller.name}</Name>, физическо
+        лице. Пиши ми на <Email />. Пълните ми данни за връзка са в{' '}
         <PrivacyLink hash="#koy-sam-az" />.
       </p>
     ),

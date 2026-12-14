@@ -47,17 +47,22 @@ export default function ProjectsPage() {
         </p>
         {projects.length > 0 && (
           // The dashboard line: how many there are, and how many in each
-          // Статус. With one Статус for all of them, it just says so.
+          // Статус. With one Статус for all of them, it says so in a plain
+          // sentence.
           <ul
             aria-label="Общо"
             className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem]"
           >
             {statusCounts.length === 1 ? (
-              <li className="flex flex-wrap items-center gap-1.5">
+              <li>
                 <span className="font-semibold">
                   {projectCount(projects.length)},
                 </span>{' '}
-                всички <Status status={statusCounts[0].status} />
+                {
+                  STATUSES[statusCounts[0].status][
+                    projects.length === 1 ? 'one' : 'all'
+                  ]
+                }
               </li>
             ) : (
               <>

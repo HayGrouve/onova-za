@@ -303,19 +303,38 @@
 }
 
 /* On a phone the words do not fit six across: the strip scrolls sideways
-   and snaps, and keeps the active one in view (see rotator.tsx). */
+   and snaps, and keeps the active one in view (see rotator.tsx). An end
+   that hides more words fades out, so a cut word reads as "there is more"
+   and not as a mistake; an end with nothing behind it stays sharp. */
 @media (max-width: 47.99rem) {
   .tabs {
+    --fade: 1.5rem;
+    --fade-start: 0px;
+    --fade-end: 0px;
     grid-auto-columns: max-content;
     gap: 0.25rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
-    scroll-padding-inline: var(--pad);
+    /* A word snaps to just inside the fade, not under it. */
+    scroll-padding-inline: calc(var(--fade) + 0.25rem);
     scrollbar-width: none;
     /* Room for focus rings inside the scroller. */
     padding-block: 0.25rem;
     margin-block: -0.25rem;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+  }
+  .tabs[data-more-start] {
+    --fade-start: var(--fade);
+  }
+  .tabs[data-more-end] {
+    --fade-end: calc(var(--fade) * 1.5);
   }
   .tabs::-webkit-scrollbar {
     display: none;

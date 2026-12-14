@@ -72,10 +72,14 @@
 
 /* ------------------------------------------------------------------ hero */
 
+/* The same gap under the breadcrumb on every project page, whether the
+   first thing below it is the cover panel or (with nothing to screenshot,
+   or on a phone) the "онова за" line itself: clear of the breadcrumb's
+   44px target and its focus ring. */
 .hero {
   display: grid;
   gap: 1.75rem;
-  padding-top: 0.25rem;
+  padding-top: 0.75rem;
 }
 
 @media (min-width: 64rem) {
@@ -83,7 +87,7 @@
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: center;
     gap: clamp(2.5rem, 4.5vw, 4.5rem);
-    padding-top: 0.75rem;
+    padding-top: 1.5rem;
   }
 }
 
@@ -242,7 +246,7 @@
    screen: its width follows the height that is left. */
 @media (min-width: 64rem) {
   .cover > .phone {
-    --pw: min(17.5rem, 64cqi, max(12rem, calc((100dvh - 15.5rem) * 0.44)));
+    --pw: min(17.5rem, 64cqi, max(12rem, calc((100dvh - 16.25rem) * 0.44)));
   }
 }
 
@@ -344,18 +348,13 @@
 
 /* ------------------------------------------------------------- the story */
 
+/* One column from the page's left edge, like every heading below it: the
+   heading, then the text at a width to read. More screens, when there are
+   any, take the full width under them. */
 .story {
   display: grid;
-  gap: 1rem;
+  gap: clamp(1rem, 1.6vw, 1.25rem);
   margin-top: clamp(3rem, 7vw, 5.5rem);
-}
-
-/* The same two columns as the header: headings left, content right. */
-@media (min-width: 64rem) {
-  .story {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(2.5rem, 4.5vw, 4.5rem);
-  }
 }
 
 .heading {
