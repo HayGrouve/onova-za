@@ -17,7 +17,7 @@ export default defineProject({
   updatedAt: '2026-10-02',
   seo: { title: 'Списък за къмпинг: какво да вземем с палатка' },
   links: {
-    live: 'https://palatki.netlify.app',
+    live: 'https://kampinga.onovaza.com',
     github: 'https://github.com/HayGrouve/camping',
   },
   featured: true,

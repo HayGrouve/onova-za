@@ -8,7 +8,7 @@ import { ProjectCard } from '@/components/project-card/project-card'
 import { buttonVariants } from '@/components/ui/button'
 import { paths } from '@/lib/paths'
 import { nameAddsSomething, projectCount } from '@/lib/project-facts'
-import { clientProjects, projects } from '@/lib/projects'
+import { projects } from '@/lib/projects'
 import { pageMeta, profileGraph } from '@/lib/seo'
 import { heroProjects, shelves } from '@/lib/shelves'
 import { site } from '@/lib/site'
@@ -66,11 +66,6 @@ export default function AboutPage() {
           </h1>
           <p className="mt-4 text-xl leading-snug font-semibold sm:text-[1.375rem]">
             {author.role} от {author.city}.
-          </p>
-          <p className="text-muted-foreground mt-3 max-w-[38rem] text-lg leading-normal">
-            Правя малки приложения за дребни всекидневни проблеми
-            {clientProjects.length > 0 && ' и сайтове за хора с малък бизнес'}.
-            Тук е всичко на едно място.
           </p>
         </header>
 
@@ -145,7 +140,7 @@ export default function AboutPage() {
             id="pishi-mi"
             className="font-display text-[2rem] leading-none font-extrabold tracking-[-0.005em]"
           >
-            Имаш идея или поръчка?
+            Връзка
           </h2>
           <div className="mt-5 flex flex-wrap gap-2">
             <a href={`mailto:${author.email}`} className={buttonVariants()}>
