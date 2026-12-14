@@ -25,15 +25,19 @@ export function Hero({
         className={`shell ${styles.grid}`}
       >
         <div className={styles.copy}>
-          {/* The turning word is decoration; the heading itself always reads
-              the same. */}
+          {/* The turning word is decoration, drawn by CSS: the heading's
+              text, read aloud or extracted, is always "онова за малките
+              полезни неща". */}
           <h1 id="home-title" className={styles.title}>
             <span className={styles.phrase}>онова за</span>{' '}
             <span className={styles.blank} aria-hidden="true">
               {items.map((p, i) => (
-                <Word key={p.slug} index={i} className={styles.word}>
-                  {p.za}
-                </Word>
+                <Word
+                  key={p.slug}
+                  index={i}
+                  word={p.za}
+                  className={styles.word}
+                />
               ))}
             </span>
             <span className="sr-only">малките полезни неща</span>

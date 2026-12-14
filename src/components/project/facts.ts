@@ -71,3 +71,14 @@ export function noLinkReason(p: Project) {
     return 'Затворена система: вход имат само хората, които я ползват.'
   return 'Още няма публична версия.'
 }
+
+// The language of the project's own screens, said only when it is not
+// Bulgarian: a visitor here reads Bulgarian and should know before opening.
+const UI_LANGUAGE: Record<Project['uiLanguage'], string | undefined> = {
+  bg: undefined,
+  en: 'На английски',
+}
+
+export function uiLanguageLabel(p: Pick<Project, 'uiLanguage'>) {
+  return UI_LANGUAGE[p.uiLanguage]
+}

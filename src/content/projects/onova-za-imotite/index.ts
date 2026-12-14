@@ -15,7 +15,7 @@ export default defineProject({
   status: 'live',
   topics: ['dom', 'pari'],
   years: { from: 2026 },
-  updatedAt: '2026-10-12',
+  updatedAt: '2026-12-14',
   seo: { title: 'Онова за имотите: обявите от imot.bg на карта' },
   links: {
     live: 'https://imotite.onovaza.com',

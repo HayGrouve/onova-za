@@ -7,13 +7,15 @@ import { cn } from '@/lib/utils'
 
 import { Actions } from './actions'
 import { Cover } from './cover'
-import { signIn } from './facts'
+import { signIn, uiLanguageLabel } from './facts'
 import styles from './project.module.css'
 
-// The facts you decide on, in one line: Статус, Вид, the address and whether
-// you sign in. Each has its name for a screen reader.
+// The facts you decide on, in one line: Статус, Вид, the address, whether
+// you sign in and, when it is not Bulgarian, the language of its screens.
+// Each has its name for a screen reader.
 function Facts({ project: p }: { project: Project }) {
   const entry = signIn(p)
+  const language = uiLanguageLabel(p)
   return (
     <div className={styles.factsClip}>
       <ul className={styles.facts}>
@@ -35,6 +37,12 @@ function Facts({ project: p }: { project: Project }) {
           </li>
         )}
         {entry && <li>{entry.label}</li>}
+        {language && (
+          <li>
+            <span className="sr-only">Език: </span>
+            {language}
+          </li>
+        )}
       </ul>
     </div>
   )

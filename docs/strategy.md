@@ -70,4 +70,4 @@ Cards show only filterable facets: status and the client tag. Never tech stacks 
 
 ## 7. Data model
 
-`src/lib/project-schema.ts` (zod) is the source of truth. Each project lives in `src/content/projects/<slug>/index.ts` with its screenshots beside it and one line in `src/content/registry.ts`. Build fails on missing alt text, duplicate slugs, unknown related slugs, client details on own work, "why" outside 25 to 130 words, or hues in the 270 to 320 band.
+`src/lib/project-schema.ts` (zod) is the source of truth. Each project lives in `src/content/projects/<slug>/index.ts` with its screenshots beside it and one line in `src/content/registry.ts`. Build fails on missing alt text, duplicate slugs, unknown related slugs, client details on own work, "За какво ти е" (`body.about`) outside 20 to 70 words, or hues in the 270 to 320 band.
