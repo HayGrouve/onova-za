@@ -78,6 +78,14 @@ const passes = (h: number) => ({
   tintDark: wcagContrast(color(0.76, 0.14, h), '#0d1013'),
 })
 
+// A wash is a large area that carries the page's own text colours.
+const onWash = (h: number) => ({
+  inkLight: wcagContrast(color(0.94, 0.03, h), '#101419'),
+  inkDark: wcagContrast(color(0.25, 0.028, h), '#eceff1'),
+  mutedLight: wcagContrast(color(0.94, 0.03, h), '#54585f'),
+  mutedDark: wcagContrast(color(0.25, 0.028, h), '#a0a5ac'),
+})
+
 describe('project colours', () => {
   it('every allowed hue passes contrast in both themes', () => {
     const failing = allowedHues.filter((h) => {
@@ -87,6 +95,19 @@ describe('project colours', () => {
         c.fillDark < 7 ||
         c.tintLight < 4.5 ||
         c.tintDark < 4.5
+      )
+    })
+    expect(failing).toEqual([])
+  })
+
+  it('keeps text readable on every wash in both themes', () => {
+    const failing = allowedHues.filter((h) => {
+      const c = onWash(h)
+      return (
+        c.inkLight < 12 ||
+        c.inkDark < 12 ||
+        c.mutedLight < 4.5 ||
+        c.mutedDark < 4.5
       )
     })
     expect(failing).toEqual([])

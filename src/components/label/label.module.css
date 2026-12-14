@@ -1,11 +1,12 @@
-/* The label: the brand's one device. "онова за" over a huge noun, printed on
-   the project's colour. Used in "Още онова за..." and, blown up, as the
-   header of every project page. Colour comes from the
-   [data-accent] element the label sits on (see globals.css). */
+/* The label: "онова за" over a huge noun, on a wash of the project's hue.
+   Used in "Още онова за..." and, blown up, as the header of every project
+   page. Colour comes from the [data-accent] element the label sits on (see
+   globals.css). Softened onto the shared tokens (docs/design-system.md);
+   the project page rebuild replaces it with the shared ProjectCard. */
 
 .label {
   --pad-x: 1.25rem;
-  --cut: 1.25rem;
+  --corner: var(--r-card);
   position: relative;
   container-type: inline-size;
 }
@@ -16,26 +17,19 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  color: var(--fill-ink);
-  --rule: color-mix(in oklab, var(--fill-ink) 28%, transparent);
+  color: var(--foreground);
+  --rule: var(--wash-edge);
 }
 
-/* The label itself. Clipped on a pseudo-element so the focus ring (on the
-   link's own pseudo-element) stays a plain rectangle. */
+/* The label itself: a wash with a hairline of the same hue. */
 .face::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--fill);
-  border-radius: var(--radius);
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--cut)) 0,
-    100% var(--cut),
-    100% 100%,
-    0 100%
-  );
+  border-radius: var(--corner);
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--wash-edge);
 }
 
 .inner {
@@ -82,7 +76,7 @@
 .chip {
   padding: 0.25rem 0.5rem;
   border: 1px solid currentColor;
-  border-radius: var(--radius);
+  border-radius: var(--r-pill);
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.1;
@@ -90,9 +84,9 @@
 }
 
 .chipInk {
-  background: var(--fill-ink);
-  border-color: var(--fill-ink);
-  color: var(--fill);
+  background: var(--foreground);
+  border-color: var(--foreground);
+  color: var(--background);
 }
 
 .info {
@@ -125,6 +119,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
+  border-radius: var(--corner);
 }
 .link:focus-visible {
   outline: none;
@@ -216,7 +211,12 @@
 
 .masthead {
   --pad-x: clamp(1.25rem, 3vw, 2.5rem);
-  --cut: 2rem;
+  --corner: var(--r-panel);
+}
+@media (max-width: 47.99rem) {
+  .masthead {
+    --corner: var(--r-card);
+  }
 }
 
 .masthead .inner {
@@ -265,10 +265,12 @@
 .mastShot {
   overflow: hidden;
   width: 100%;
-  border: 1px solid color-mix(in oklab, var(--fill-ink) 30%, transparent);
+  border: 1px solid
+    light-dark(oklch(0.3 0.03 var(--h) / 0.14), oklch(1 0 0 / 0.08));
   border-bottom: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: var(--fill-ink);
+  border-radius: var(--r-frame) var(--r-frame) 0 0;
+  background: var(--background);
+  box-shadow: 0 14px 30px -16px var(--shade);
 }
 
 .mastShot img {

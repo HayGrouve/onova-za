@@ -334,11 +334,7 @@ function EmailStep({
         className="h-16 px-4 text-xl md:text-xl"
       />
       <ErrorLine error={error} />
-      <Button
-        type="submit"
-        disabled={busy}
-        className="h-12 text-base font-semibold"
-      >
+      <Button type="submit" disabled={busy} size="lg">
         Изпрати ми код
       </Button>
       {/* Clerk puts its bot check here when the instance asks for one. */}
@@ -400,11 +396,7 @@ function CodeStep({
         className="h-14 text-center font-mono text-2xl tracking-[0.5em] md:text-2xl"
       />
       <ErrorLine error={error} />
-      <Button
-        type="submit"
-        disabled={busy}
-        className="h-12 text-base font-semibold"
-      >
+      <Button type="submit" disabled={busy} size="lg">
         Влез
       </Button>
       <div className="flex justify-between gap-4 text-sm font-semibold">

@@ -24,7 +24,7 @@ export default function NotFound() {
           <li key={p.slug} {...accent(p.hue)}>
             <Link
               href={paths.project(p.slug)}
-              className="bg-fill font-display text-fill-ink inline-block px-3 pt-1 pb-1.5 text-2xl leading-none font-extrabold hover:underline"
+              className="bg-wash font-display rounded-pill inline-flex min-h-11 items-center px-4 pb-0.5 text-2xl leading-none font-extrabold shadow-[inset_0_0_0_1px_var(--wash-edge)] hover:underline"
             >
               {p.za}
             </Link>

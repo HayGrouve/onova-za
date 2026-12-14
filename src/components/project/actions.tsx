@@ -11,7 +11,7 @@ const OPEN: Record<Project['type'], string> = {
   desktop: 'Отвори',
 }
 
-const base = 'h-11 w-full justify-between gap-3 px-4 text-base font-semibold'
+const base = 'w-full justify-between'
 
 // Only links that exist. When there is nothing to open, say why instead of
 // showing dead buttons.
@@ -25,19 +25,19 @@ export function Actions({ project: p }: { project: Project }) {
       {live && (
         <a href={live} className={cn(buttonVariants(), base)}>
           {OPEN[p.type]}
-          <ArrowUpRight size={20} weight="bold" aria-hidden="true" />
+          <ArrowUpRight weight="bold" aria-hidden="true" />
         </a>
       )}
       {download && (
         <a
           href={download}
           className={cn(
-            buttonVariants({ variant: live ? 'outline' : 'default' }),
+            buttonVariants({ variant: live ? 'secondary' : 'primary' }),
             base,
           )}
         >
-          Изтегли
-          <DownloadSimple size={20} weight="bold" aria-hidden="true" />
+          Свали
+          <DownloadSimple weight="bold" aria-hidden="true" />
         </a>
       )}
     </div>

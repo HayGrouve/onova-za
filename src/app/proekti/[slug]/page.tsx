@@ -96,7 +96,7 @@ export default async function ProjectPage({
 
       <div className="mt-[clamp(2rem,5vw,3.5rem)] grid gap-12 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-16">
         <aside aria-label="Връзки" className="lg:col-start-2 lg:row-start-1">
-          <div className="space-y-6 lg:sticky lg:top-6">
+          <div className="lg:sticky-below-header space-y-6">
             <Actions project={p} />
           </div>
         </aside>

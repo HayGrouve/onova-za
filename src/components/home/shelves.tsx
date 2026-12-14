@@ -1,12 +1,12 @@
 import { SignIn, SignOut, Vault } from '@phosphor-icons/react/dist/ssr'
 import type { CSSProperties } from 'react'
 
+import { ProjectCard } from '@/components/project-card/project-card'
+import { buttonVariants } from '@/components/ui/button'
 import type { Project } from '@/lib/project-schema'
 import { type Shelf, UNITS, shelfRows, shelves } from '@/lib/shelves'
 
 import { AkauntCta } from './akaunt-cta'
-import ui from './home.module.css'
-import { ProjectCard } from './project-card'
 import styles from './shelves.module.css'
 
 // The three Акаунт facts, beside the shelf they explain.
@@ -59,7 +59,7 @@ function ShelfHead({ shelf }: { shelf: Shelf }) {
           ))}
         </ul>
         <div className={styles.factsAction}>
-          <AkauntCta className={`${ui.btn} ${ui.btnLine}`} />
+          <AkauntCta className={buttonVariants({ variant: 'secondary' })} />
         </div>
       </div>
     </header>
@@ -99,7 +99,8 @@ export function Shelves({
                   <ProjectCard
                     key={project.slug}
                     project={project}
-                    units={units}
+                    // Grid units this card takes on a wide screen.
+                    style={{ '--units': units } as CSSProperties}
                   />
                 ))}
               </ul>

@@ -16,10 +16,7 @@ export default function ErrorPage({
       <p className="mt-4 max-w-xl text-lg">
         Страницата не се зареди както трябва. Опитай пак след малко.
       </p>
-      <Button
-        onClick={reset}
-        className="mt-8 h-11 px-4 text-base font-semibold"
-      >
+      <Button onClick={reset} className="mt-8">
         Опитай пак
       </Button>
     </main>

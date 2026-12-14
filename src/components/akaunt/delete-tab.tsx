@@ -102,9 +102,9 @@ export function DeleteTab({
         )}
         <Button
           type="submit"
-          variant="destructive"
+          variant="danger"
           disabled={!confirmed || busy}
-          className="h-11 self-start px-4 text-base font-semibold"
+          className="self-start"
         >
           Изтрий Акаунта завинаги
         </Button>

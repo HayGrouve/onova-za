@@ -1,8 +1,8 @@
+import { buttonVariants } from '@/components/ui/button'
 import type { CoveredProject } from '@/lib/shelves'
 
 import { AkauntCta } from './akaunt-cta'
 import styles from './hero.module.css'
-import ui from './home.module.css'
 import { PauseOnHover, Rotator, RotatorControls, Slide, Word } from './rotator'
 import { Stage } from './stage'
 
@@ -43,11 +43,13 @@ export function Hero({
           <div className={styles.actions}>
             <a
               href={`#${shelvesId}`}
-              className={`${ui.btn} ${ui.btnLg} ${ui.btnInk}`}
+              className={buttonVariants({ size: 'lg' })}
             >
               Разгледай проектите
             </a>
-            <AkauntCta className={`${ui.btn} ${ui.btnLg} ${ui.btnLine}`} />
+            <AkauntCta
+              className={buttonVariants({ variant: 'secondary', size: 'lg' })}
+            />
           </div>
         </div>
 

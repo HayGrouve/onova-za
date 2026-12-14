@@ -4,23 +4,25 @@ import { paths } from '@/lib/paths'
 
 import { NavAkaunt } from './nav-akaunt'
 import { NavLink } from './nav-link'
+import styles from './site-header.module.css'
 
+// On every page, pinned to the top: the wordmark, the two sections and the
+// Акаунт slot. Three words and a wordmark fit a 360px phone, so there is no
+// menu to open.
 export function SiteHeader() {
   return (
-    <header className="border-border border-b">
-      <div className="shell flex h-(--header-h) items-center justify-between gap-4 sm:gap-6">
-        <Link
-          href={paths.home()}
-          className="font-display text-[1.75rem] leading-none font-extrabold tracking-[-0.01em]"
-        >
+    <header
+      className={styles.header}
+      // Its own layer in a view transition, so a morphing cover passes under
+      // the header instead of over it. Set here because a CSS module would
+      // rename it.
+      style={{ viewTransitionName: 'site-header' }}
+    >
+      <div className={`shell ${styles.bar}`}>
+        <Link href={paths.home()} className={styles.wordmark}>
           онова за
         </Link>
-        {/* Three links and the wordmark fill a 360px phone, so the gaps
-            tighten on phones and the text steps down below 360px. */}
-        <nav
-          aria-label="Основна"
-          className="flex gap-4 text-base font-semibold max-[22.5rem]:gap-3 max-[22.5rem]:text-[0.9375rem] sm:gap-6"
-        >
+        <nav aria-label="Основна" className={styles.nav}>
           <NavLink href={paths.projects()}>Проекти</NavLink>
           <NavLink href={paths.about()}>За мен</NavLink>
           <NavAkaunt />

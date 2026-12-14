@@ -54,7 +54,7 @@ export function LegalPage({
           aria-labelledby="sadarzhanie"
           className="lg:col-start-2 lg:row-start-1"
         >
-          <div className="border-border border-t pt-4 lg:sticky lg:top-6">
+          <div className="border-border lg:sticky-below-header border-t pt-4">
             <h2 id="sadarzhanie" className="text-sm font-semibold">
               Съдържание
             </h2>

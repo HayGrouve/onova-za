@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { ViewTransition } from 'react'
 
+import { coverTransitionName } from '@/components/project-card/project-card'
 import { accent } from '@/lib/accent'
 import type { Project } from '@/lib/project-schema'
 
@@ -16,7 +17,12 @@ export function Masthead({ project: p }: { project: Project }) {
   const { live } = p.links
   return (
     <div className={`${styles.label} ${styles.masthead}`} {...accent(p.hue)}>
-      <ViewTransition name={`label-${p.slug}`} share="morph" default="none">
+      {/* Pairs with the cover well of this project's card (ProjectCard). */}
+      <ViewTransition
+        name={coverTransitionName(p.slug)}
+        share="morph"
+        default="none"
+      >
         <div className={styles.face}>
           <div className={styles.inner}>
             <h1 className={styles.heading}>

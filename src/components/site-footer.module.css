@@ -1,0 +1,133 @@
+/* The footer is the site map: every project, the sections, the legal pages
+   and how to reach me, in the same order on every page (WCAG 3.2.6). */
+
+.footer {
+  margin-top: clamp(4rem, 8vw, 6rem);
+  padding-block: clamp(2.5rem, 5vw, 3.5rem) 2.5rem;
+  /* A quiet band, a step off the page. */
+  background: color-mix(in oklab, var(--surface) 55%, var(--background));
+  box-shadow: inset 0 1px 0 var(--hairline);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.inner {
+  display: grid;
+  gap: 2rem;
+}
+
+/* ------------------------------------------------------ the dictionary line */
+
+/* "онова за", defined like an entry in a dictionary: the word, then what
+   it means, on one line where there is room. */
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem 1rem;
+}
+
+.term {
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.meaning {
+  max-width: 40rem;
+  color: var(--muted-foreground);
+  text-wrap: balance;
+}
+
+/* ----------------------------------------------------------------- the map */
+
+.map {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.projects,
+.contact {
+  grid-column: 1 / -1;
+}
+
+.heading {
+  margin-bottom: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+/* Every link is at least 36px tall on a phone (24px is the floor). */
+.list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  font-weight: 600;
+  hyphens: manual;
+}
+
+/* The projects, by what each is for. The list flows into columns, so it
+   stays compact as projects are added. */
+.projectList {
+  columns: 2;
+  column-gap: 1.5rem;
+}
+.projectList li {
+  break-inside: avoid;
+}
+.phrase {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+.address {
+  overflow-wrap: anywhere;
+}
+
+.maker {
+  color: var(--muted-foreground);
+  hyphens: manual;
+}
+
+@media (min-width: 40rem) {
+  .map {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .contact {
+    grid-column: auto;
+  }
+  .projectList {
+    columns: 3;
+  }
+}
+
+@media (min-width: 64rem) {
+  .map {
+    grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+    column-gap: clamp(2rem, 4vw, 4rem);
+  }
+  .projects {
+    grid-column: auto;
+  }
+  .projectList {
+    columns: 2;
+    column-gap: 2rem;
+    max-width: 26rem;
+  }
+  .list a {
+    min-height: 2rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .projectList {
+    columns: 3;
+    max-width: 38rem;
+  }
+}

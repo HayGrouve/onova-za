@@ -129,21 +129,16 @@ export function ProfileTab({ user }: { user: UserResource }) {
             </p>
           )}
           <div className="mt-2 flex gap-2">
-            <Button
-              type="submit"
-              disabled={busy}
-              className="h-11 px-4 text-base font-semibold"
-            >
+            <Button type="submit" disabled={busy}>
               Запази
             </Button>
             <Button
               type="button"
-              variant="ghost"
+              variant="quiet"
               onClick={() => {
                 setEditing(false)
                 setError('')
               }}
-              className="h-11 px-4 text-base font-semibold"
             >
               Откажи
             </Button>
@@ -151,12 +146,12 @@ export function ProfileTab({ user }: { user: UserResource }) {
         </form>
       ) : (
         <Button
-          variant="outline"
+          variant="secondary"
           onClick={() => {
             setName(fullName ?? '')
             setEditing(true)
           }}
-          className="h-11 self-start px-4 text-base font-semibold"
+          className="self-start"
         >
           {fullName ? 'Промени името' : 'Добави име'}
         </Button>

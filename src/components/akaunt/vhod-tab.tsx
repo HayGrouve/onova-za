@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { errorMessage, wasCancelled } from './errors'
 import { useSensitive } from './reverification'
 
-const rowButton = 'h-10 shrink-0 px-3 text-base font-semibold'
+const rowButton = 'shrink-0'
 
 type Adding =
   | { kind: 'closed' }
@@ -82,7 +82,7 @@ export function VhodTab({ user }: { user: UserResource }) {
           </div>
           {google ? (
             <Button
-              variant="ghost"
+              variant="quiet"
               disabled={busy}
               aria-label="Махни Google"
               onClick={() =>
@@ -97,7 +97,7 @@ export function VhodTab({ user }: { user: UserResource }) {
             </Button>
           ) : (
             <Button
-              variant="ghost"
+              variant="quiet"
               disabled={busy}
               aria-label="Свържи Google"
               onClick={() =>
@@ -153,7 +153,7 @@ export function VhodTab({ user }: { user: UserResource }) {
                   <div className="flex gap-1">
                     {verified && (
                       <Button
-                        variant="ghost"
+                        variant="quiet"
                         disabled={busy}
                         aria-label={`Направи ${address.emailAddress} основен`}
                         onClick={() =>
@@ -168,7 +168,7 @@ export function VhodTab({ user }: { user: UserResource }) {
                       </Button>
                     )}
                     <Button
-                      variant="ghost"
+                      variant="quiet"
                       disabled={busy}
                       aria-label={`Махни ${address.emailAddress}`}
                       onClick={() =>
@@ -247,9 +247,9 @@ function AddEmail({
   if (adding.kind === 'closed') {
     return (
       <Button
-        variant="outline"
+        variant="secondary"
         onClick={() => setAdding({ kind: 'email' })}
-        className="mt-4 h-11 px-4 text-base font-semibold"
+        className="mt-4"
       >
         Добави имейл
       </Button>
@@ -293,19 +293,10 @@ function AddEmail({
         />
         {errorLine}
         <div className="mt-2 flex gap-2">
-          <Button
-            type="submit"
-            disabled={busy}
-            className="h-11 px-4 text-base font-semibold"
-          >
+          <Button type="submit" disabled={busy}>
             Прати код
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={close}
-            className="h-11 px-4 text-base font-semibold"
-          >
+          <Button type="button" variant="quiet" onClick={close}>
             Откажи
           </Button>
         </div>
@@ -352,16 +343,12 @@ function AddEmail({
       />
       {errorLine}
       <div className="mt-2 flex flex-wrap gap-2">
-        <Button
-          type="submit"
-          disabled={busy || code.trim().length === 0}
-          className="h-11 px-4 text-base font-semibold"
-        >
+        <Button type="submit" disabled={busy || code.trim().length === 0}>
           Потвърди
         </Button>
         <Button
           type="button"
-          variant="ghost"
+          variant="quiet"
           disabled={busy}
           onClick={() =>
             step(async () => {
@@ -369,13 +356,12 @@ function AddEmail({
               await address.prepareVerification({ strategy: 'email_code' })
             })
           }
-          className="h-11 px-4 text-base font-semibold"
         >
           Прати нов код
         </Button>
         <Button
           type="button"
-          variant="ghost"
+          variant="quiet"
           disabled={busy}
           onClick={() =>
             step(async () => {
@@ -385,7 +371,6 @@ function AddEmail({
               close()
             })
           }
-          className="h-11 px-4 text-base font-semibold"
         >
           Откажи
         </Button>

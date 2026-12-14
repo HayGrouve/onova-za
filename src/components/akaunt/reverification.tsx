@@ -212,11 +212,7 @@ function ReverifyDialog({
           </form>
         )}
         <DialogFooter className="mx-0 mb-0 border-0 bg-transparent p-0">
-          <Button
-            variant="outline"
-            onClick={cancel}
-            className="h-11 px-4 text-base font-semibold"
-          >
+          <Button variant="secondary" onClick={cancel}>
             Откажи
           </Button>
           {step.kind === 'code' && (
@@ -224,7 +220,6 @@ function ReverifyDialog({
               type="submit"
               form="reverify"
               disabled={busy || code.trim().length === 0}
-              className="h-11 px-4 text-base font-semibold"
             >
               Потвърди
             </Button>

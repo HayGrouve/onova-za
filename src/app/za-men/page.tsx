@@ -7,7 +7,6 @@ import { paths } from '@/lib/paths'
 import { projects } from '@/lib/projects'
 import { pageMeta, profileGraph } from '@/lib/seo'
 import { site } from '@/lib/site'
-import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = pageMeta({
   path: paths.about(),
@@ -50,14 +49,8 @@ export default function AboutPage() {
             Имаш идея или поръчка?
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
-            <a
-              href={`mailto:${author.email}`}
-              className={cn(
-                buttonVariants(),
-                'h-11 gap-3 px-4 text-base font-semibold',
-              )}
-            >
-              <EnvelopeSimple size={20} weight="bold" aria-hidden="true" />
+            <a href={`mailto:${author.email}`} className={buttonVariants()}>
+              <EnvelopeSimple weight="bold" aria-hidden="true" />
               {author.email}
             </a>
           </div>

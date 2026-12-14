@@ -1,0 +1,216 @@
+/* The header: slim, sticky and opaque (never glass). Wordmark, the two
+   sections, then the Акаунт slot. Always one line, never a hamburger. */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background: var(--background);
+  /* Without scroll-driven animations the hairline is simply always there. */
+  box-shadow: 0 1px 0 var(--border);
+}
+
+/* The hairline appears once the page has scrolled under the header. CSS
+   only: no scroll listener. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .header {
+      /* A page too short to scroll has no timeline: no hairline either. */
+      box-shadow: 0 1px 0 transparent;
+      animation: hairline linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 1.5rem;
+    }
+  }
+}
+
+@keyframes hairline {
+  from {
+    box-shadow: 0 1px 0 transparent;
+  }
+  to {
+    box-shadow: 0 1px 0 var(--border);
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  height: var(--header-h);
+}
+
+/* Every target is 44px tall; what you see inside it is a 36px pill. */
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 2.75rem;
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.link,
+.akaunt {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--r-pill);
+}
+.link::before,
+.akaunt::before {
+  content: '';
+  position: absolute;
+  inset: 0.25rem 0;
+  z-index: -1;
+  border-radius: var(--r-pill);
+}
+/* The ring hugs the pill you see, not the taller hit area. */
+.link:focus-visible,
+.akaunt:focus-visible {
+  outline: none;
+}
+.link:focus-visible::before,
+.akaunt:focus-visible::before {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+.link:hover::before {
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+/* The current section: a filled pill, so it is a shape and not only a
+   colour (and aria-current says it to a screen reader). */
+.link[aria-current='page']::before {
+  background: color-mix(in oklab, var(--foreground) 9%, transparent);
+}
+
+/* The Акаунт slot is a small secondary button: "Вход" signed out, a disc
+   with your initial and "Акаунт" signed in. */
+.akaunt {
+  margin-left: 0.375rem;
+  padding-inline: 0.875rem;
+}
+.akaunt::before {
+  background: var(--raised);
+  box-shadow:
+    inset 0 0 0 1px var(--hairline-strong),
+    0 1px 2px var(--shadow-c);
+}
+.akaunt:hover::before {
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 1px 2px var(--shadow-c);
+}
+.akaunt[aria-current='page']::before {
+  box-shadow: inset 0 0 0 2px var(--foreground);
+}
+.akaunt:active {
+  transform: translateY(1px);
+}
+
+/* Both states sit in one cell and the hidden one keeps its width, so the
+   slot is the same size signed in or out and nothing in the nav moves when
+   the page finds out which it is. */
+.states {
+  display: inline-grid;
+  justify-items: center;
+}
+.state {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  visibility: hidden;
+}
+.state[data-shown] {
+  visibility: visible;
+}
+/* The disc sits closer to the pill's edge than the text does. */
+.stateIn {
+  margin-left: -0.5rem;
+}
+
+.disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.disc svg {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link::before,
+  .akaunt::before {
+    transition:
+      background-color var(--dur-hover) var(--ease-out),
+      box-shadow var(--dur-hover) var(--ease-out);
+  }
+  .akaunt {
+    transition: transform var(--dur-press) var(--ease-out);
+  }
+}
+
+/* A 360px phone: the wordmark and three targets still fit on one line. */
+@media (max-width: 26rem) {
+  .bar {
+    gap: 0.25rem;
+  }
+  .wordmark {
+    font-size: 1.625rem;
+  }
+  .nav {
+    gap: 0;
+  }
+  .link {
+    padding-inline: 0.4375rem;
+  }
+  .akaunt {
+    margin-left: 0.25rem;
+    padding-inline: 0.75rem;
+  }
+  .state {
+    gap: 0.3125rem;
+  }
+  .disc {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+@media (max-width: 21.5rem) {
+  .nav {
+    font-size: 0.875rem;
+  }
+  .link {
+    padding-inline: 0.3125rem;
+  }
+}
