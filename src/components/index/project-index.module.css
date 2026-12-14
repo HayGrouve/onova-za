@@ -159,6 +159,8 @@
   width: 1.125rem;
   height: 1.125rem;
   color: var(--muted-foreground);
+  /* A cue, not a target: clicks fall through to the row's stretched link. */
+  pointer-events: none;
 }
 
 @media (hover: hover) {
