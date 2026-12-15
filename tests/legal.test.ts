@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
+import { hostedElsewhere } from '../next.config'
 import sitemap from '@/app/sitemap'
 import { formatLegalDate, legalNotices } from '@/lib/legal'
 
@@ -36,6 +37,16 @@ describe('legal pages', () => {
       expect(privacy).toContain(`${anchor}Privacy,`)
       expect(terms).toContain(`${anchor}Terms,`)
     }
+  })
+
+  // Every own project on its own subdomain is covered: a section when it
+  // stores data, a word in "Проектите" when it does not.
+  it('covers the projects without the Акаунт too', () => {
+    const privacy = read('app/poveritelnost/page.tsx')
+    expect(read('content/legal/imotite.tsx')).toContain("id: 'imotite'")
+    expect(privacy).toContain('imotitePrivacy,')
+    expect(privacy).toContain('kampinga.onovaza.com')
+    expect(hostedElsewhere).toEqual(['imotite', 'kampinga'])
   })
 
   it('formats the effective date in Bulgarian', () => {

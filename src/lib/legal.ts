@@ -12,7 +12,9 @@ export const controller = {
 // The anchors of the project sections on /poveritelnost and /usloviya. Each
 // project's footer or "Данни" screen links to its own, and Сметката's and
 // Кухнята's old /privacy and /terms redirect to them, so never rename one.
-export type ProjectAnchor = 'smetkata' | 'klientite' | 'kuhnyata' | 'kafeto'
+// `imotite` is on /poveritelnost only: it has no Акаунт and no terms.
+export type ProjectAnchor =
+  'smetkata' | 'klientite' | 'kuhnyata' | 'kafeto' | 'imotite'
 
 // `material` marks a change people must hear about: /vhod and /akaunt show it
 // as a notice until 30 days after its date (#31, decision 10). The date is
@@ -24,6 +26,10 @@ export type LegalChange = { date: string; text: string; material?: true }
 // every change; material changes also get a notice on /akaunt and /vhod for
 // 30 days (#31, decision 10).
 export const privacyChanges: readonly LegalChange[] = [
+  {
+    date: '2026-12-15',
+    text: 'Добавен раздел за Онова за имотите и абзац за списъка за къмпинг.',
+  },
   {
     date: '2026-12-14',
     text: 'Добавен раздел за броенето на посещенията на onovaza.com.',

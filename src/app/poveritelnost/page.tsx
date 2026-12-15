@@ -9,6 +9,7 @@ import {
   LegalPage,
   type LegalSection,
 } from '@/components/legal/legal-page'
+import { imotitePrivacy } from '@/content/legal/imotite'
 import { kafetoPrivacy } from '@/content/legal/kafeto'
 import { klientitePrivacy } from '@/content/legal/klientite'
 import { kuhnyataPrivacy } from '@/content/legal/kuhnyata'
@@ -225,11 +226,12 @@ const sections: LegalSection[] = [
       <ul>
         <li>
           <strong>Акаунтът:</strong> докато не го изтриеш с Изтрий Акаунта. Това
-          изтрива и данните ти във всеки проект.
+          изтрива и данните ти във всеки проект, който го ползва.
         </li>
         <li>
           <strong>Данните в един проект:</strong> докато не ги изтриеш с Изтрий
-          данните в проекта или не изтриеш Акаунта.
+          данните в проекта или не изтриеш Акаунта. За проект без Акаунт виж
+          раздела му.
         </li>
         <li>
           <strong>Техническите логове</strong> при Clerk и Vercel: за кратко,
@@ -319,9 +321,9 @@ const sections: LegalSection[] = [
         </ul>
         <p>
           Повечето става сам: от onovaza.com/akaunt и от раздела „Данни“ във
-          всеки проект. За всичко останало пиши на <Email />. Отговарям до един
-          месец. Ако въпросът е сложен, мога да удължа срока с още два месеца,
-          като ти кажа защо.
+          всеки проект с Акаунт. За всичко останало пиши на <Email />. Отговарям
+          до един месец. Ако въпросът е сложен, мога да удължа срока с още два
+          месеца, като ти кажа защо.
         </p>
         <p>
           Можеш да подадеш жалба и до Комисията за защита на личните данни:
@@ -336,10 +338,11 @@ const sections: LegalSection[] = [
     title: 'Задължително ли е',
     body: (
       <p>
-        Не. Акаунт ти трябва само ако искаш някой проект да пази данни за теб.
-        Без Акаунт можеш да разглеждаш onovaza.com и частите от проектите, които
-        не пазят нищо, но не можеш да пазиш данни. За Акаунт трябва имейл: без
-        него няма как да влезеш.
+        Не. Акаунт ти трябва само за проектите, които пазят данните ти в него.
+        Без Акаунт можеш да разглеждаш onovaza.com, да ползваш{' '}
+        <a href="#imotite">Онова за имотите</a> и списъка за къмпинг, и онези
+        части от другите проекти, които не искат Вход. За Акаунт трябва имейл:
+        без него няма как да влезеш.
       </p>
     ),
   },
@@ -355,7 +358,8 @@ const sections: LegalSection[] = [
   },
   // Project sections. Each project's migration plan adds its own section
   // right after this intro, before that project's cutover, with a stable
-  // anchor (`ProjectAnchor`) that its footer or "Данни" screen links to.
+  // anchor (`ProjectAnchor`) that its footer or "Данни" screen links to. A
+  // project without the Акаунт that still stores data gets one too.
   // The text lives in `src/content/legal/<anchor>.tsx`, built with
   // `projectPrivacySection`, which keeps the same headings in the same order
   // for every project (#31, decision 13). Never add an empty section ahead of
@@ -364,17 +368,25 @@ const sections: LegalSection[] = [
     id: 'proektite',
     title: 'Проектите',
     body: (
-      <p>
-        Всеки проект, който ползва Акаунта, добавя тук свой раздел с едни и същи
-        точки: какво пази, защо, къде и при кои доставчици, колко време, как да
-        изтеглиш и изтриеш данните си и какво е специално за него.
-      </p>
+      <>
+        <p>
+          Всеки проект, който пази данни при мен, има тук свой раздел с едни и
+          същи точки: какво пази, защо, къде и при кои доставчици, колко време,
+          как да изтеглиш и изтриеш данните си и какво е специално за него.
+        </p>
+        <p>
+          <strong>Списъкът за къмпинг</strong> (kampinga.onovaza.com) няма
+          раздел, защото не пази нищо при мен. Отметките, езикът и филтърът
+          стоят само в браузъра ти и не се пращат никъде. Vercel е хостингът му.
+        </p>
+      </>
     ),
   },
   smetkataPrivacy,
   klientitePrivacy,
   kuhnyataPrivacy,
   kafetoPrivacy,
+  imotitePrivacy,
   {
     id: 'promeni',
     title: 'Промени',
