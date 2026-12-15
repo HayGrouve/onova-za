@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 
+import { LegalNotices } from '@/components/legal/legal-notices'
 import { VhodForm } from '@/components/vhod/vhod-form'
 import { akauntProjects } from '@/lib/akaunt'
+import { materialChanges } from '@/lib/legal'
 import { paths } from '@/lib/paths'
 import { pageMeta } from '@/lib/seo'
 import { vhodProject } from '@/lib/vhod'
@@ -18,6 +20,7 @@ export const metadata: Metadata = pageMeta({
 export default function VhodPage() {
   return (
     <main id="main" className="shell pb-24">
+      <LegalNotices changes={materialChanges} />
       <VhodForm
         projects={akauntProjects.map((p) => ({
           ...vhodProject(p),

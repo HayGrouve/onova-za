@@ -42,7 +42,31 @@ describe('legal pages', () => {
     expect(formatLegalDate('2026-11-06')).toBe('6 ноември 2026 г.')
   })
 
-  it('shows a material change on /akaunt for 30 days', () => {
+  it('announces a change dated ahead, the processing terms included', () => {
+    const ahead = {
+      date: '2027-05-01',
+      text: 'Нов подизпълнител.',
+      material: true as const,
+    }
+    const changes = { privacy: [], terms: [], processing: [ahead] }
+    const notice = { ...ahead, page: 'processing' }
+    for (const iso of ['2027-04-01', '2027-05-01', '2027-05-30']) {
+      expect(legalNotices(new Date(`${iso}T12:00:00Z`), changes)).toEqual([
+        notice,
+      ])
+    }
+    expect(legalNotices(new Date('2027-05-31T00:00:00Z'), changes)).toEqual([])
+  })
+
+  it('shows them on the pages the policy names', () => {
+    for (const page of ['vhod', 'akaunt']) {
+      expect(read(`app/(akaunt)/${page}/page.tsx`)).toContain(
+        '<LegalNotices changes={materialChanges} />',
+      )
+    }
+  })
+
+  it('shows a material change for 30 days', () => {
     const changes = {
       privacy: [
         {
@@ -54,6 +78,7 @@ describe('legal pages', () => {
         { date: '2026-11-06', text: 'Публикувана.' },
       ],
       terms: [{ date: '2026-11-06', text: 'Публикувани.' }],
+      processing: [{ date: '2026-11-25', text: 'Публикувани.' }],
     }
     const on = (iso: string) =>
       legalNotices(new Date(`${iso}T12:00:00Z`), changes).map((n) => n.date)

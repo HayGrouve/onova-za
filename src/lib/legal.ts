@@ -14,8 +14,10 @@ export const controller = {
 // Кухнята's old /privacy and /terms redirect to them, so never rename one.
 export type ProjectAnchor = 'smetkata' | 'klientite' | 'kuhnyata' | 'kafeto'
 
-// `material` marks a change people must hear about: /akaunt (and /vhod)
-// show it as a notice for 30 days from its date (#31, decision 10).
+// `material` marks a change people must hear about: /vhod and /akaunt show it
+// as a notice until 30 days after its date (#31, decision 10). The date is
+// the day it takes effect, so a change dated ahead is announced from the
+// release that adds it.
 export type LegalChange = { date: string; text: string; material?: true }
 
 // "В сила от" is the date of the newest entry. Add a new entry on top for
@@ -46,7 +48,8 @@ export const termsChanges: readonly LegalChange[] = [
 ]
 
 // /obrabotvane-na-danni, the processing terms for businesses in Клиентите.
-// Changes there are announced 30 days ahead (#33, decision 20).
+// Changes there are announced 30 days ahead (#33, decision 20): date them at
+// least 30 days after the release and mark them material.
 export const processingChanges: readonly LegalChange[] = [
   { date: '2026-11-25', text: 'Публикувани.' },
 ]
@@ -54,7 +57,19 @@ export const processingChanges: readonly LegalChange[] = [
 export const effectiveDate = (changes: readonly LegalChange[]) =>
   changes[0].date
 
-export type LegalNotice = LegalChange & { page: 'privacy' | 'terms' }
+const pages = ['privacy', 'terms', 'processing'] as const
+export type LegalChanges = Record<
+  (typeof pages)[number],
+  readonly LegalChange[]
+>
+export type LegalNotice = LegalChange & { page: keyof LegalChanges }
+
+// All that /vhod and /akaunt need: the changes that ask for a notice.
+export const materialChanges: LegalChanges = {
+  privacy: privacyChanges.filter((c) => c.material),
+  terms: termsChanges.filter((c) => c.material),
+  processing: processingChanges.filter((c) => c.material),
+}
 
 const NOTICE_DAYS = 30
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -63,15 +78,8 @@ const DAY_MS = 24 * 60 * 60 * 1000
 // Empty at launch: no change is material yet.
 export function legalNotices(
   now: Date,
-  changes: {
-    privacy: readonly LegalChange[]
-    terms: readonly LegalChange[]
-  } = {
-    privacy: privacyChanges,
-    terms: termsChanges,
-  },
+  changes: LegalChanges = materialChanges,
 ): LegalNotice[] {
-  const pages = ['privacy', 'terms'] as const
   return pages
     .flatMap((page) =>
       changes[page].filter((c) => c.material).map((c) => ({ ...c, page })),
