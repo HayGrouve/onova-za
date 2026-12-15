@@ -21,6 +21,8 @@ const projects: PanelProject[] = akauntProjects.map((p) => ({
   za: p.za,
   hue: p.hue,
   origin: akauntOrigin(p),
+  download: p.akaunt.download && `${akauntOrigin(p)}${p.akaunt.download}`,
+  deletes: p.akaunt.deletes,
 }))
 
 const materialChanges = {

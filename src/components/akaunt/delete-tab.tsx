@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { clerkMessage, wasCancelled } from '@/lib/clerk-errors'
+import { controller } from '@/lib/legal'
 import { paths } from '@/lib/paths'
 
 import { useSensitive } from './reverification'
@@ -52,7 +53,10 @@ export function DeleteTab({
     }
   }
 
-  const zas = projects.map((p) => `онова за ${p.za}`)
+  const named = (some: PanelProject[]) =>
+    list.format(some.map((p) => `онова за ${p.za}`))
+  const downloads = projects.filter((p) => p.download)
+  const byMail = projects.filter((p) => !p.download)
 
   return (
     <div className="flex max-w-[40rem] flex-col gap-6">
@@ -79,12 +83,43 @@ export function DeleteTab({
           <Warning weight="bold" aria-hidden="true" className="size-5" />
           Изтрий Акаунта
         </h3>
-        <p className="mb-3">
+        <p>
           {projects.length > 0
-            ? `Изтрива Акаунта ти и всичко твое в ${list.format(zas)}. Абонаментите спират. Излизаш от всички проекти. Не може да се върне.`
+            ? `Изтрива Акаунта ти и всичко твое в ${named(projects)}. Абонаментите спират. Излизаш от всички проекти. Не може да се върне.`
             : 'Изтрива Акаунта ти: името, имейлите и начините, по които влизаш. Излизаш от всички проекти. Не може да се върне.'}
         </p>
-        <label htmlFor="delete-confirm" className="font-semibold">
+        {projects.map(
+          (p) =>
+            p.deletes && (
+              <p key={p.slug} className="font-semibold">
+                {p.deletes}
+              </p>
+            ),
+        )}
+        {projects.length > 0 && (
+          <div>
+            <p>Ако нещо ти трябва, първо го изтегли:</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {downloads.map((p) => (
+                <li key={p.slug}>
+                  <a href={p.download} className="link-prose">
+                    онова за {p.za}
+                  </a>
+                </li>
+              ))}
+              {byMail.length > 0 && (
+                <li>
+                  {named(byMail)}: пиши ми на{' '}
+                  <a href={`mailto:${controller.email}`} className="link-prose">
+                    {controller.email}
+                  </a>
+                  , преди да изтриеш Акаунта
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
+        <label htmlFor="delete-confirm" className="mt-3 font-semibold">
           Напиши {CONFIRM}, за да потвърдиш
         </label>
         <Input

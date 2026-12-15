@@ -4,4 +4,8 @@ export type PanelProject = {
   za: string
   hue: number
   origin: string
+  // Where its data downloads from, when it can, and what deleting the Акаунт
+  // also takes with it there (the project schema has both).
+  download?: string
+  deletes?: string
 }

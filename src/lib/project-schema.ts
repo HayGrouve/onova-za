@@ -82,7 +82,18 @@ export const projectSchema = z
     featured: z.boolean().default(false),
     // Set once the project uses the Акаунт and lives at
     // `<subdomain>.onovaza.com` (ADR 0001). Each project's cutover sets its own.
-    akaunt: z.object({ subdomain }).optional(),
+    akaunt: z
+      .object({
+        subdomain,
+        // The page in the project where you download your data. /akaunt links
+        // it before Изтрий Акаунта; a project without one gets the mail
+        // address there.
+        download: z.string().startsWith('/').optional(),
+        // What Изтрий Акаунта takes with it here that people would not
+        // expect, as one sentence.
+        deletes: z.string().optional(),
+      })
+      .optional(),
     // Accent hue (OKLCH degrees). Lightness and chroma come from the theme so
     // contrast holds for every hue. Keep hues 270 to 320 out.
     hue: z

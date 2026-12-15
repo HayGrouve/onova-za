@@ -116,10 +116,45 @@ test.describe('signed in', () => {
     await expect(page).toHaveURL(/\/vhod\?redirect_url=%2Fakaunt$/)
   })
 
+  test('Излез от другите устройства ends every sign-in but this one', async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    const other = await browser.newContext({ baseURL })
+    const phone = await other.newPage()
+    await phone.goto('/vhod')
+    await clerk.signIn({ page: phone, emailAddress: primaryEmail(user) })
+    await phone.goto('/akaunt')
+    await expect(phone.getByRole('tab', { name: 'Профил' })).toBeVisible()
+
+    await page
+      .getByRole('button', { name: 'Излез от другите устройства' })
+      .click()
+    // It asks first, with Откажи focused.
+    await expect(page.getByRole('button', { name: 'Откажи' })).toBeFocused()
+    await page.getByRole('button', { name: 'Да, излез' }).click()
+    await passReverification(page, () =>
+      page.getByText(/^Готово\. Спрях Входа ти на/).waitFor(),
+    )
+
+    await phone.goto('/akaunt')
+    await expect(phone).toHaveURL(/\/vhod\?redirect_url=%2Fakaunt$/)
+    await page.reload()
+    await expect(page.getByRole('tab', { name: 'Профил' })).toBeVisible()
+    await other.close()
+  })
+
   test('Изтрий Акаунта needs ИЗТРИЙ and deletes the user', async ({ page }) => {
     await page.getByRole('tab', { name: 'Изтриване' }).click()
     const button = page.getByRole('button', { name: 'Изтрий Акаунта завинаги' })
     await expect(button).toBeDisabled()
+    // What goes with it, and where to download your data first.
+    const panel = page.getByRole('tabpanel')
+    await expect(panel.getByText(/изтрива се целият бизнес/)).toBeVisible()
+    await expect(
+      panel.getByRole('link', { name: 'онова за клиентите' }),
+    ).toHaveAttribute('href', /\/settings\/data$/)
 
     const confirm = page.getByLabel('Напиши ИЗТРИЙ, за да потвърдиш')
     await confirm.fill('изтри')

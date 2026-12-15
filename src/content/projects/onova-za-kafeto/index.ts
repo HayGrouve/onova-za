@@ -16,7 +16,7 @@ export default defineProject({
   status: 'live',
   topics: ['kafe', 'hrana'],
   years: { from: 2026 },
-  updatedAt: '2026-12-14',
+  updatedAt: '2026-12-15',
   seo: { title: 'Онова за кафето: дневник за мелене на кафе' },
   uiLanguage: 'bg',
   links: {
@@ -24,7 +24,7 @@ export default defineProject({
     github: 'https://github.com/HayGrouve/onova-za-kafeto',
   },
   featured: true,
-  akaunt: { subdomain: 'kafeto' },
+  akaunt: { subdomain: 'kafeto', download: '/settings' },
   hue: 64,
   cover: {
     src: shelf,
