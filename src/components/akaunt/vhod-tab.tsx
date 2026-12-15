@@ -2,7 +2,7 @@
 
 import type { EmailAddressResource, UserResource } from '@clerk/nextjs/types'
 import { EnvelopeSimple } from '@phosphor-icons/react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { GoogleMark } from '@/components/vhod/google-mark'
 import { clerkMessage, wasCancelled } from '@/lib/clerk-errors'
 
+import { ConfirmButton } from './confirm-button'
 import { useSensitive } from './reverification'
 
 // One way in: a box with a hairline, its rows split by the same hairline.
@@ -205,78 +206,22 @@ export function VhodTab({ user }: { user: UserResource }) {
   )
 }
 
-// "Махни" asks once, in the row: what removing it means, then a red
-// "Да, махни" and "Откажи". Focus starts on Откажи, so a double Enter never
-// removes anything; Escape cancels and focus goes back to "Махни".
-function RemoveButton({
-  label,
-  consequence,
-  disabled,
-  onConfirm,
-}: {
+// "Махни" in a row: says what removing it means before it does.
+function RemoveButton(props: {
   label: string
   consequence: string
   disabled: boolean
   onConfirm: () => void
 }) {
-  const [asking, setAsking] = useState(false)
-  const removeRef = useRef<HTMLButtonElement>(null)
-  const cancelRef = useRef<HTMLButtonElement>(null)
-  const refocus = useRef(false)
-
-  useEffect(() => {
-    if (asking) cancelRef.current?.focus()
-    else if (refocus.current) {
-      refocus.current = false
-      removeRef.current?.focus()
-    }
-  }, [asking])
-
-  const cancel = () => {
-    refocus.current = true
-    setAsking(false)
-  }
-
-  if (!asking) {
-    return (
-      <Button
-        ref={removeRef}
-        variant="quiet"
-        size="sm"
-        disabled={disabled}
-        aria-label={label}
-        onClick={() => setAsking(true)}
-      >
-        Махни
-      </Button>
-    )
-  }
-
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="flex basis-full flex-wrap items-center gap-2 py-1 pl-3 sm:pl-0"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') cancel()
-      }}
-    >
-      <p className="w-full text-[0.9375rem] font-semibold">{consequence}</p>
-      <Button
-        variant="danger"
-        size="sm"
-        disabled={disabled}
-        onClick={() => {
-          setAsking(false)
-          onConfirm()
-        }}
-      >
-        Да, махни
-      </Button>
-      <Button ref={cancelRef} variant="quiet" size="sm" onClick={cancel}>
-        Откажи
-      </Button>
-    </div>
+    <ConfirmButton
+      ask="Махни"
+      yes="Да, махни"
+      variant="quiet"
+      size="sm"
+      groupClassName="py-1 pl-3 sm:pl-0"
+      {...props}
+    />
   )
 }
 

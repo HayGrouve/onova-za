@@ -21,6 +21,7 @@ import { formatLegalDate, legalNotices, type LegalChange } from '@/lib/legal'
 import { paths } from '@/lib/paths'
 
 import { DeleteTab } from './delete-tab'
+import { OtherDevices } from './other-devices'
 import { ProfileTab } from './profile-tab'
 import { ProjectsTab } from './projects-tab'
 import { ReverificationProvider } from './reverification'
@@ -200,17 +201,17 @@ function SignedIn({
           </TabsContent>
         ))}
         {/* Изход, with what it does said on it: it is one Акаунт, so you
-            leave every project at once. */}
+            leave every project at once, but only in this browser. */}
         <section
           aria-labelledby="akaunt-izhod"
           className="rounded-card self-start p-4 shadow-[inset_0_0_0_1px_var(--hairline-strong)] md:col-start-1 md:row-start-2"
         >
           <h2 id="akaunt-izhod" className="font-bold">
-            Изход отвсякъде
+            Изход
           </h2>
           <p className="text-muted-foreground mt-1 text-[0.9375rem] leading-normal">
-            Акаунтът е един, така че излизаш от всички проекти на онова за
-            наведнъж.
+            Излизаш от всички проекти на онова за наведнъж, но само на това
+            устройство.
           </p>
           <Button
             variant="secondary"
@@ -223,6 +224,12 @@ function SignedIn({
             <SignOut weight="bold" aria-hidden="true" />
             Изход
           </Button>
+          <h3 className="mt-6 font-bold">Влязъл си и другаде?</h3>
+          <p className="text-muted-foreground mt-1 text-[0.9375rem] leading-normal">
+            Ако си загубил телефон или си влизал на чужд компютър, спри Входа си
+            там оттук.
+          </p>
+          <OtherDevices />
         </section>
       </Tabs>
     </ReverificationProvider>
