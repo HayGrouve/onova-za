@@ -4,7 +4,7 @@ import {
   clerkSetup,
   setupClerkTestingToken,
 } from '@clerk/testing/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Route } from '@playwright/test'
 
 // Вход against the Clerk dev instance. `+clerk_test` emails get no real
 // mail and always take the code 424242. Every user made here is deleted.
@@ -208,4 +208,97 @@ test('an empty email is answered on the page, in our words', async ({
   await expect(alert).not.toHaveText('Напиши имейла си.')
   await expect(alert).not.toBeEmpty()
   await expect(field).toBeFocused()
+})
+
+test('Вход stays out of the history once you are in', async ({ page }) => {
+  const email = newEmail()
+  await createUser(email)
+
+  await page.goto('/za-men')
+  await open(page, '/vhod?redirect_url=%2Fproekti')
+  await sendCode(page, email)
+  await enterCode(page, CODE)
+  await expect(page).toHaveURL(/\/proekti$/)
+
+  // Back goes to the page before Вход, not to a form you are done with.
+  await page.goBack()
+  await expect(page).toHaveURL(/\/za-men$/)
+
+  // The address Google returns to, opened again: straight on.
+  await page.goto('/vhod?redirect_url=%2Fproekti&google=1')
+  await expect(page).toHaveURL(/\/proekti$/)
+})
+
+// What Clerk holds about a sign-in with Google that ended with `code`.
+const googleError = (code: string) => ({
+  object: 'sign_in_attempt',
+  id: 'sia_google',
+  status: 'needs_identifier',
+  first_factor_verification: {
+    status: 'unverified',
+    strategy: 'oauth_google',
+    error: { code, message: code, long_message: code },
+  },
+})
+
+// Google itself is out of reach here, so only Clerk's answer is ours.
+for (const { name, code, text } of [
+  {
+    name: 'a cancelled Google sign-in',
+    code: 'oauth_access_denied',
+    text: /^Отказа достъпа в Google/,
+  },
+  {
+    name: 'a Google error we have no words for',
+    code: 'something_new',
+    text: /^Не успях да те вкарам с Google/,
+  },
+]) {
+  test(`${name} brings you back to the form`, async ({ page }) => {
+    await page.route(/\/v1\/client(\?|$)/, async (route: Route) => {
+      const answer = await route.fetch()
+      const body = await answer.json()
+      body.response = { ...body.response, sign_in: googleError(code) }
+      await route.fulfill({ response: answer, json: body })
+    })
+
+    await page.goto('/vhod?redirect_url=%2Fproekti&google=1')
+    await expect(page.locator('main').getByRole('alert')).toHaveText(text)
+    const google = page.getByRole('button', { name: 'Продължи с Google' })
+    await expect(google).toBeFocused()
+    await expect(page).toHaveURL(/\/vhod\?redirect_url=%2Fproekti$/)
+  })
+}
+
+test('Google opens after a code was already sent', async ({ page }) => {
+  const email = newEmail()
+  await createUser(email)
+
+  await open(page, '/vhod')
+  await sendCode(page, email)
+  await page.getByRole('button', { name: 'Друг имейл' }).click()
+
+  // Clerk is asked for a new sign-in with Google; its answer is ours, so the
+  // test never leaves for Google.
+  let asked = 0
+  await page.route(/\/v1\/client\/sign_ins(\?|$)/, (route) => {
+    if (!route.request().postData()?.includes('oauth_google')) {
+      return route.fallback()
+    }
+    asked++
+    return route.fulfill({
+      status: 422,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        errors: [{ code: 'something_new', message: 'x', long_message: 'x' }],
+      }),
+    })
+  })
+  const google = page.getByRole('button', { name: 'Продължи с Google' })
+  await google.click()
+  await expect(page.locator('main').getByRole('alert')).toHaveText(
+    /^Не успях да те вкарам с Google/,
+  )
+  await expect(google).toBeFocused()
+  expect(asked).toBe(1)
 })

@@ -292,29 +292,49 @@ function Vhod({
     fail(CLERK_FALLBACK, CODE_ID)
   }
 
+  // Clerk goes on with a sign-in that is already open, and one opened with an
+  // email code never leads to Google. So Google starts from a new one, which
+  // Clerk hands over with the next render.
+  const blank = useRef<((fresh: typeof signIn) => void) | null>(null)
+  useEffect(() => {
+    if (!blank.current || signIn.id) return
+    blank.current(signIn)
+    blank.current = null
+  })
+  const newSignIn = async () => {
+    if (!signIn.id) return signIn
+    const handed = new Promise<typeof signIn>((resolve) => {
+      blank.current = resolve
+    })
+    await signIn.reset()
+    return handed
+  }
+
   const google = async () => {
     setError(null)
     setNotice(null)
     if (notReady(GOOGLE_ID)) return
     // Stays set on success: the browser is on its way to Google.
     setDoing('google')
-    const { error } = await signIn.sso({
+    const fresh = await newSignIn()
+    const { error } = await fresh.sso({
       strategy: 'oauth_google',
       // Back on Вход either way: signed in, it sends you on; with a new
       // Google account, HandleSSOCallback creates the Акаунт first.
       redirectUrl: paths.vhod(raw ?? undefined),
       redirectCallbackUrl: vhodWith(raw, { [SSO_PARAM]: '1' }),
     })
-    if (!error) return
+    const { externalVerificationRedirectURL } = fresh.firstFactorVerification
+    if (!error && externalVerificationRedirectURL) return
     setDoing(null)
-    fail(clerkMessage(error, 'vhod'), GOOGLE_ID)
+    fail(clerkMessage(error, 'vhod', GOOGLE_FAILED), GOOGLE_ID)
   }
 
   const googleFailed = (text = GOOGLE_FAILED) => {
     if (leaving.current) return
     if (isSignedIn) return go(target.href)
     setStep('email')
-    setError(text)
+    fail(text, GOOGLE_ID)
     router.replace(paths.vhod(raw ?? undefined))
   }
 
@@ -322,7 +342,7 @@ function Vhod({
     const result = googleReturn(Boolean(isSignedIn), signIn, signUp)
     if (result.then === 'go on') go(target.href)
     if (result.then === 'form') {
-      googleFailed(clerkMessage(result.error, 'vhod'))
+      googleFailed(clerkMessage(result.error, 'vhod', GOOGLE_FAILED))
     }
   }
 

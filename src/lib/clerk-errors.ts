@@ -48,14 +48,18 @@ export function clerkCodes(error: unknown): string[] {
 }
 
 // The first code we have words for wins, the page's own words before the
-// shared ones; otherwise the fallback.
-export function clerkMessage(error: unknown, context?: ClerkContext): string {
+// shared ones; otherwise the fallback, which a page can word itself.
+export function clerkMessage(
+  error: unknown,
+  context?: ClerkContext,
+  fallback = CLERK_FALLBACK,
+): string {
   const own = context ? CLERK_CONTEXT_MESSAGES[context] : {}
   for (const code of clerkCodes(error)) {
     if (Object.hasOwn(own, code)) return own[code]
     if (Object.hasOwn(CLERK_MESSAGES, code)) return CLERK_MESSAGES[code]
   }
-  return CLERK_FALLBACK
+  return fallback
 }
 
 // You closed the "Потвърди, че си ти" step: nothing to report.
