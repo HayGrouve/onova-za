@@ -56,17 +56,24 @@ const isVhod = (pathname: string) =>
 
 const rest = (url: URL) => `${url.pathname}${url.search}${url.hash}`
 
-// A path on this host, checked as it will be navigated: dot segments like
-// `/.//evil.com` resolve to `//evil.com`, which a browser reads as a host.
+/**
+ * Whether `href` is a path that stays on `here`, checked as it will be
+ * navigated: dot segments like `/.//evil.com` resolve to `//evil.com`, which
+ * a browser reads as a host.
+ */
+export function staysHere(href: string, here: string): boolean {
+  if (!href.startsWith('/')) return false
+  try {
+    const url = new URL(href, here)
+    return url.origin === new URL(here).origin && !/^\/[/\\]/.test(url.pathname)
+  } catch {
+    return false
+  }
+}
+
 function local(url: URL): ReturnTo {
   const href = rest(url)
-  if (
-    !href.startsWith('/') ||
-    href.startsWith('//') ||
-    href.startsWith('/\\')
-  ) {
-    return fallback()
-  }
+  if (!staysHere(href, url.origin)) return fallback()
   return isVhod(url.pathname)
     ? fallback()
     : { href, fallback: url.pathname === FALLBACK }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { registry } from '@/content/registry'
 import { akauntProjects } from '@/lib/akaunt'
 import { projectSchema, type ProjectInput } from '@/lib/project-schema'
-import { queryFromHash, returnTo } from '@/lib/vhod'
+import { queryFromHash, returnTo, staysHere } from '@/lib/vhod'
 
 const base = registry[0]
 
@@ -175,6 +175,34 @@ describe('returnTo', () => {
       'not a url',
     ]) {
       expect(href(raw), JSON.stringify(raw)).toBe('/akaunt')
+    }
+  })
+})
+
+describe('staysHere', () => {
+  it('takes paths on this host', () => {
+    for (const path of ['/', '/akaunt', '/proekti?x=//y#//z', '/x/../y']) {
+      expect(staysHere(path, HERE), path).toBe(true)
+    }
+  })
+
+  it('refuses everything that leaves it, dot segments resolved', () => {
+    for (const path of [
+      '//example.com',
+      '/\\example.com',
+      '/\t/example.com',
+      '/.//example.com',
+      '/..//example.com',
+      '/./\\example.com',
+      '/x/..//example.com',
+      '/%2e//example.com',
+      '/%2E%2e//example.com',
+      'https://example.com/',
+      'javascript:alert(1)',
+      'akaunt',
+      '',
+    ]) {
+      expect(staysHere(path, HERE), JSON.stringify(path)).toBe(false)
     }
   })
 })
