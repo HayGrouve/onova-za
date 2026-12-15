@@ -89,6 +89,9 @@ export const projectSchema = z
         // it before Изтрий Акаунта; a project without one gets the mail
         // address there.
         download: z.string().startsWith('/').optional(),
+        // What that download leaves out and Изтрий Акаунта takes for good,
+        // so people save it on their own first.
+        notInDownload: z.string().optional(),
         // What Изтрий Акаунта takes with it here that people would not
         // expect, as one sentence.
         deletes: z.string().optional(),

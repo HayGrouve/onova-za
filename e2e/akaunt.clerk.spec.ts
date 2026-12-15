@@ -137,6 +137,10 @@ test.describe('signed in', () => {
     await passReverification(page, () =>
       page.getByText(/^Готово\. Спрях Входа ти на/).waitFor(),
     )
+    // Focus is back on the button, not lost with the one you pressed.
+    await expect(
+      page.getByRole('button', { name: 'Излез от другите устройства' }),
+    ).toBeFocused()
 
     await phone.goto('/akaunt')
     await expect(phone).toHaveURL(/\/vhod\?redirect_url=%2Fakaunt$/)
@@ -155,6 +159,10 @@ test.describe('signed in', () => {
     await expect(
       panel.getByRole('link', { name: 'онова за клиентите' }),
     ).toHaveAttribute('href', /\/settings\/data$/)
+    // The files are not in that download, and they go with the Акаунт.
+    await expect(
+      panel.getByText(/Файловете и снимките на бизнеса не са вътре/),
+    ).toBeVisible()
 
     const confirm = page.getByLabel('Напиши ИЗТРИЙ, за да потвърдиш')
     await confirm.fill('изтри')

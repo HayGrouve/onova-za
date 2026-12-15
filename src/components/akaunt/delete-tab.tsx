@@ -105,6 +105,9 @@ export function DeleteTab({
                   <a href={p.download} className="link-prose">
                     онова за {p.za}
                   </a>
+                  {p.notInDownload && (
+                    <p className="font-semibold">{p.notInDownload}</p>
+                  )}
                 </li>
               ))}
               {byMail.length > 0 && (

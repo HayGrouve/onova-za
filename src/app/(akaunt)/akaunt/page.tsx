@@ -23,6 +23,7 @@ const projects: PanelProject[] = akauntProjects.map((p) => ({
   hue: p.hue,
   origin: akauntOrigin(p),
   download: p.akaunt.download && `${akauntOrigin(p)}${p.akaunt.download}`,
+  notInDownload: p.akaunt.notInDownload,
   deletes: p.akaunt.deletes,
 }))
 
