@@ -28,6 +28,10 @@ export type LegalChange = { date: string; text: string; material?: true }
 export const privacyChanges: readonly LegalChange[] = [
   {
     date: '2026-12-15',
+    text: 'Допълнен списъкът на бисквитките и на това, което стои в браузъра, с проверките на Clerk и Cloudflare при вход.',
+  },
+  {
+    date: '2026-12-15',
     text: 'Добавен раздел за Онова за имотите и абзац за списъка за къмпинг.',
   },
   {
