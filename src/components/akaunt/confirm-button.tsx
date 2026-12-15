@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button'
 
 // A button that asks once, in place: what pressing it means, then a red
 // "yes" and "Откажи". Focus starts on Откажи, so a double Enter never does
-// anything; Escape cancels and focus goes back to the button.
+// anything; Escape cancels. Focus goes back to the button after a cancel, and
+// after a "yes" once the work is done and the button works again.
 export function ConfirmButton({
   ask,
   yes,
@@ -34,13 +35,18 @@ export function ConfirmButton({
 
   useEffect(() => {
     if (asking) cancelRef.current?.focus()
-    else if (refocus.current) {
-      refocus.current = false
-      askRef.current?.focus()
-    }
   }, [asking])
 
-  const cancel = () => {
+  useEffect(() => {
+    if (asking || disabled || !refocus.current) return
+    refocus.current = false
+    // The button you pressed is gone, so focus is on the page itself. If you
+    // moved on while the work ran, it stays where you put it.
+    const at = document.activeElement
+    if (!at || at === document.body) askRef.current?.focus()
+  }, [asking, disabled])
+
+  const close = () => {
     refocus.current = true
     setAsking(false)
   }
@@ -65,7 +71,7 @@ export function ConfirmButton({
       aria-label={label ?? ask}
       className={`flex basis-full flex-wrap items-center gap-2 ${groupClassName}`}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') cancel()
+        if (e.key === 'Escape') close()
       }}
     >
       <p className="w-full text-[0.9375rem] font-semibold">{consequence}</p>
@@ -74,13 +80,13 @@ export function ConfirmButton({
         size="sm"
         disabled={disabled}
         onClick={() => {
-          setAsking(false)
+          close()
           onConfirm()
         }}
       >
         {yes}
       </Button>
-      <Button ref={cancelRef} variant="quiet" size="sm" onClick={cancel}>
+      <Button ref={cancelRef} variant="quiet" size="sm" onClick={close}>
         Откажи
       </Button>
     </div>
