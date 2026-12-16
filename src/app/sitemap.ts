@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 
 import {
-  effectiveDate,
+  modifiedDate,
   processingChanges,
   privacyChanges,
   termsChanges,
@@ -30,12 +30,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absolute(paths.about()) },
     {
       url: absolute(paths.privacy()),
-      lastModified: effectiveDate(privacyChanges),
+      lastModified: modifiedDate(privacyChanges),
     },
-    { url: absolute(paths.terms()), lastModified: effectiveDate(termsChanges) },
+    { url: absolute(paths.terms()), lastModified: modifiedDate(termsChanges) },
     {
       url: absolute(paths.processing()),
-      lastModified: effectiveDate(processingChanges),
+      lastModified: modifiedDate(processingChanges),
     },
   ]
 }

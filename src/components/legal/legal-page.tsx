@@ -37,6 +37,7 @@ export function LegalPage({
   head?: ReactNode
 }) {
   const since = effectiveDate(changes)
+  const ahead = changes.find((c) => c.announced)?.date
   return (
     <main id="main" className="shell pb-[clamp(3rem,7vw,5rem)]">
       {head}
@@ -47,6 +48,13 @@ export function LegalPage({
         <p className="mt-4 text-xl leading-snug">{lead}</p>
         <p className="text-muted-foreground mt-4 text-[0.9375rem]">
           В сила от <time dateTime={since}>{formatLegalDate(since)}</time>
+          {/* True before and after that day, so the static page never lies. */}
+          {ahead && (
+            <>
+              , с промяна от{' '}
+              <time dateTime={ahead}>{formatLegalDate(ahead)}</time>
+            </>
+          )}
         </p>
       </header>
 

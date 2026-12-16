@@ -19,10 +19,18 @@ export type ProjectAnchor =
 // `material` marks a change people must hear about: /vhod and /akaunt show it
 // as a notice until 30 days after its date (#31, decision 10). The date is
 // the day it takes effect, so a change dated ahead is announced from the
-// release that adds it.
-export type LegalChange = { date: string; text: string; material?: true }
+// release that adds it. Such a change also says when it was `announced`, and
+// the page shows the text before and after it side by side. Once it is in
+// force, drop `announced` and the old text.
+export type LegalChange = {
+  date: string
+  text: string
+  material?: true
+  announced?: string
+}
 
-// "В сила от" is the date of the newest entry. Add a new entry on top for
+// "В сила от" is the date of the newest entry, changes dated ahead left out
+// (the page names their date beside it). Add a new entry on top for
 // every change; material changes also get a notice on /akaunt and /vhod for
 // 30 days (#31, decision 10).
 export const privacyChanges: readonly LegalChange[] = [
@@ -41,6 +49,7 @@ export const privacyChanges: readonly LegalChange[] = [
   {
     date: '2026-12-16',
     text: 'Добавен раздел за Онова за имотите и абзац за списъка за къмпинг.',
+    material: true,
   },
   {
     date: '2026-12-14',
@@ -68,12 +77,23 @@ export const termsChanges: readonly LegalChange[] = [
 // /obrabotvane-na-danni, the processing terms for businesses in Клиентите.
 // Changes there are announced 30 days ahead (#33, decision 20): date them at
 // least 30 days after the release and mark them material.
+export const PROCESSING_FROM = '2027-01-16'
 export const processingChanges: readonly LegalChange[] = [
+  {
+    date: PROCESSING_FROM,
+    announced: '2026-12-16',
+    text: 'Уточнено, че файловете и снимките не са в ZIP файла с данните и се запазват отделно, преди бизнесът да бъде изтрит. Уточнено и кога се изтрива копието на Клиентите в телефона.',
+    material: true,
+  },
   { date: '2026-11-25', text: 'Публикувани.' },
 ]
 
 export const effectiveDate = (changes: readonly LegalChange[]) =>
-  changes[0].date
+  (changes.find((c) => !c.announced) ?? changes[0]).date
+
+// When a page last changed: for a change dated ahead, the day it was added.
+export const modifiedDate = (changes: readonly LegalChange[]) =>
+  changes[0].announced ?? changes[0].date
 
 const pages = ['privacy', 'terms', 'processing'] as const
 export type LegalChanges = Record<
@@ -93,7 +113,6 @@ const NOTICE_DAYS = 30
 const DAY_MS = 24 * 60 * 60 * 1000
 
 // The material changes still inside their 30 days on `now`, newest first.
-// Empty at launch: no change is material yet.
 export function legalNotices(
   now: Date,
   changes: LegalChanges = materialChanges,
@@ -120,3 +139,7 @@ const dateFormat = new Intl.DateTimeFormat('bg', {
 // "6 ноември 2026 г."
 export const formatLegalDate = (iso: string) =>
   dateFormat.format(new Date(`${iso}T00:00:00Z`))
+
+// The last day of the text that a change dated ahead replaces.
+export const dayBefore = (iso: string) =>
+  new Date(Date.parse(`${iso}T00:00:00Z`) - DAY_MS).toISOString().slice(0, 10)

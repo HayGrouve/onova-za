@@ -14,7 +14,7 @@ import { kafetoPrivacy } from '@/content/legal/kafeto'
 import { klientitePrivacy } from '@/content/legal/klientite'
 import { kuhnyataPrivacy } from '@/content/legal/kuhnyata'
 import { smetkataPrivacy } from '@/content/legal/smetkata'
-import { controller, effectiveDate, privacyChanges } from '@/lib/legal'
+import { controller, modifiedDate, privacyChanges } from '@/lib/legal'
 import { paths } from '@/lib/paths'
 import { legalPageGraph, pageMeta } from '@/lib/seo'
 
@@ -451,7 +451,7 @@ export default function PrivacyPage() {
           data={legalPageGraph({
             path: paths.privacy(),
             name: title,
-            dateModified: effectiveDate(privacyChanges),
+            dateModified: modifiedDate(privacyChanges),
           })}
         />
       }

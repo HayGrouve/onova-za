@@ -5,7 +5,16 @@ import { describe, expect, it } from 'vitest'
 
 import { hostedElsewhere } from '../next.config'
 import sitemap from '@/app/sitemap'
-import { formatLegalDate, legalNotices } from '@/lib/legal'
+import {
+  dayBefore,
+  effectiveDate,
+  formatLegalDate,
+  legalNotices,
+  modifiedDate,
+  privacyChanges,
+  processingChanges,
+  termsChanges,
+} from '@/lib/legal'
 
 const read = (path: string) =>
   readFileSync(
@@ -101,7 +110,48 @@ describe('legal pages', () => {
     ])
   })
 
-  it('has no notice at launch', () => {
-    expect(legalNotices(new Date('2026-11-06T12:00:00Z'))).toEqual([])
+  it('tells the text in force from a change dated ahead', () => {
+    const changes = [
+      {
+        date: '2027-05-01',
+        text: 'Нов подизпълнител.',
+        announced: '2027-04-01',
+      },
+      { date: '2026-11-25', text: 'Публикувани.' },
+    ]
+    expect(effectiveDate(changes)).toBe('2026-11-25')
+    expect(modifiedDate(changes)).toBe('2027-04-01')
+    expect(effectiveDate(changes.slice(1))).toBe('2026-11-25')
+    expect(modifiedDate(changes.slice(1))).toBe('2026-11-25')
+    expect(dayBefore('2027-05-01')).toBe('2027-04-30')
+  })
+
+  it('announces the processing terms at least 30 days ahead', () => {
+    for (const { date, announced, material } of processingChanges) {
+      if (!announced) continue
+      expect(material).toBe(true)
+      expect(
+        (Date.parse(date) - Date.parse(announced)) / (24 * 60 * 60 * 1000),
+      ).toBeGreaterThanOrEqual(30)
+    }
+  })
+
+  it('lists every page newest first', () => {
+    for (const changes of [privacyChanges, termsChanges, processingChanges]) {
+      const dates = changes.map((c) => c.date)
+      expect(dates).toEqual(dates.toSorted().toReversed())
+    }
+  })
+
+  it('shows the notices of December 2026 and then none', () => {
+    const on = (iso: string) =>
+      legalNotices(new Date(`${iso}T12:00:00Z`)).map((n) => [n.page, n.date])
+    const processing = ['processing', '2027-01-16']
+    const privacy = ['privacy', '2026-12-16']
+    expect(on('2026-12-16')).toEqual([processing, privacy])
+    expect(on('2027-01-14')).toEqual([processing, privacy])
+    expect(on('2027-01-15')).toEqual([processing])
+    expect(on('2027-02-14')).toEqual([processing])
+    expect(on('2027-02-15')).toEqual([])
   })
 })
