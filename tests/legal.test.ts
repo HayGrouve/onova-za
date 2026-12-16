@@ -10,6 +10,7 @@ import {
   effectiveDate,
   formatLegalDate,
   legalNotices,
+  materialChanges,
   modifiedDate,
   privacyChanges,
   processingChanges,
@@ -143,15 +144,19 @@ describe('legal pages', () => {
     }
   })
 
-  it('shows the notices of December 2026 and then none', () => {
-    const on = (iso: string) =>
-      legalNotices(new Date(`${iso}T12:00:00Z`)).map((n) => [n.page, n.date])
-    const processing = ['processing', '2027-01-16']
-    const privacy = ['privacy', '2026-12-16']
-    expect(on('2026-12-16')).toEqual([processing, privacy])
-    expect(on('2027-01-14')).toEqual([processing, privacy])
-    expect(on('2027-01-15')).toEqual([processing])
-    expect(on('2027-02-14')).toEqual([processing])
-    expect(on('2027-02-15')).toEqual([])
+  it('shows each real material change from its release for 30 days', () => {
+    const day = 24 * 60 * 60 * 1000
+    for (const [page, changes] of Object.entries(materialChanges)) {
+      for (const change of changes) {
+        const from = Date.parse(change.announced ?? change.date)
+        const shown = (time: number) =>
+          legalNotices(new Date(time)).some(
+            (n) => n.page === page && n.text === change.text,
+          )
+        expect(shown(from)).toBe(true)
+        expect(shown(Date.parse(change.date) + 29 * day)).toBe(true)
+        expect(shown(Date.parse(change.date) + 30 * day)).toBe(false)
+      }
+    }
   })
 })
