@@ -3,12 +3,9 @@
 import { useClerk, useUser } from '@clerk/nextjs'
 import type { UserResource } from '@clerk/nextjs/types'
 import { SignOut } from '@phosphor-icons/react'
-import type { Route } from 'next'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
   useEffect,
-  useMemo,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -17,10 +14,10 @@ import {
 import { ClerkStuck, useClerkStuck } from '@/components/clerk-stuck'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { formatLegalDate, legalNotices, type LegalChange } from '@/lib/legal'
 import { paths } from '@/lib/paths'
 
 import { DeleteTab } from './delete-tab'
+import { OtherDevices } from './other-devices'
 import { ProfileTab } from './profile-tab'
 import { ProjectsTab } from './projects-tab'
 import { ReverificationProvider } from './reverification'
@@ -52,15 +49,12 @@ const LAYOUT =
 const CARD =
   'bg-raised shadow-raised rounded-card min-h-[24rem] p-5 sm:p-7 md:row-span-2 md:p-8'
 
-type Props = {
-  projects: PanelProject[]
-  legalChanges: { privacy: LegalChange[]; terms: LegalChange[] }
-}
+type Props = { projects: PanelProject[] }
 
 // Everything below the heading. Clerk decides what shows: a loading line
 // while it loads (and a way out if it never does), Вход for someone signed
 // out, the panel for someone signed in.
-export function AkauntPanel({ projects, legalChanges }: Props) {
+export function AkauntPanel({ projects }: Props) {
   const { isLoaded, isSignedIn, user } = useUser()
   const router = useRouter()
   // Изход and Изтрий Акаунта sign you out on purpose and go to "/" instead
@@ -96,14 +90,7 @@ export function AkauntPanel({ projects, legalChanges }: Props) {
     )
   }
 
-  return (
-    <SignedIn
-      user={user}
-      projects={projects}
-      legalChanges={legalChanges}
-      leave={setLeaving}
-    />
-  )
+  return <SignedIn user={user} projects={projects} leave={setLeaving} />
 }
 
 // The panel's shape before there is a person to show: the rail as quiet
@@ -135,7 +122,6 @@ function subscribeWide(onChange: () => void) {
 function SignedIn({
   user,
   projects,
-  legalChanges,
   leave,
 }: Props & { user: UserResource; leave: (message: string | null) => void }) {
   const { signOut } = useClerk()
@@ -150,10 +136,6 @@ function SignedIn({
     () => window.matchMedia(WIDE).matches,
     () => true,
   )
-  const notices = useMemo(
-    () => legalNotices(new Date(), legalChanges),
-    [legalChanges],
-  )
 
   const choose = (value: string) => {
     if (!isTab(value)) return
@@ -163,9 +145,6 @@ function SignedIn({
 
   return (
     <ReverificationProvider>
-      {notices.map((n) => (
-        <LegalNoticeLine key={`${n.page}-${n.date}`} notice={n} />
-      ))}
       <Tabs
         value={tab}
         onValueChange={choose}
@@ -200,17 +179,17 @@ function SignedIn({
           </TabsContent>
         ))}
         {/* Изход, with what it does said on it: it is one Акаунт, so you
-            leave every project at once. */}
+            leave every project at once, but only in this browser. */}
         <section
           aria-labelledby="akaunt-izhod"
           className="rounded-card self-start p-4 shadow-[inset_0_0_0_1px_var(--hairline-strong)] md:col-start-1 md:row-start-2"
         >
           <h2 id="akaunt-izhod" className="font-bold">
-            Изход отвсякъде
+            Изход
           </h2>
           <p className="text-muted-foreground mt-1 text-[0.9375rem] leading-normal">
-            Акаунтът е един, така че излизаш от всички проекти на онова за
-            наведнъж.
+            Излизаш от всички проекти на онова за наведнъж, но само на това
+            устройство.
           </p>
           <Button
             variant="secondary"
@@ -223,43 +202,14 @@ function SignedIn({
             <SignOut weight="bold" aria-hidden="true" />
             Изход
           </Button>
+          <h3 className="mt-6 font-bold">Влязъл си и другаде?</h3>
+          <p className="text-muted-foreground mt-1 text-[0.9375rem] leading-normal">
+            Ако си загубил телефон или си влизал на чужд компютър, спри Входа си
+            там оттук.
+          </p>
+          <OtherDevices />
         </section>
       </Tabs>
     </ReverificationProvider>
-  )
-}
-
-const PAGES = {
-  privacy: { name: 'Поверителността', href: paths.privacy() },
-  terms: { name: 'Условията', href: paths.terms() },
-} as const
-
-// A material change to the legal pages, for 30 days from its date (#31).
-function LegalNoticeLine({
-  notice,
-}: {
-  notice: ReturnType<typeof legalNotices>[number]
-}) {
-  const page = PAGES[notice.page]
-  return (
-    <aside
-      aria-label={`Промяна в ${page.name}`}
-      className="bg-surface rounded-card mt-6 max-w-[48rem] p-4 shadow-[inset_0_0_0_1px_var(--hairline-strong)] sm:px-5"
-    >
-      <p>
-        <strong>
-          {page.name} се променя{notice.page === 'terms' ? 'т' : ''} от{' '}
-          <time dateTime={notice.date}>{formatLegalDate(notice.date)}</time>.
-        </strong>{' '}
-        {notice.text}{' '}
-        <Link
-          href={`${page.href}#promeni` as Route}
-          prefetch={false}
-          className="link-prose font-semibold"
-        >
-          Виж промените
-        </Link>
-      </p>
-    </aside>
   )
 }

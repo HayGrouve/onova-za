@@ -13,7 +13,7 @@ import { kafetoTerms } from '@/content/legal/kafeto'
 import { klientiteTerms } from '@/content/legal/klientite'
 import { kuhnyataTerms } from '@/content/legal/kuhnyata'
 import { smetkataTerms } from '@/content/legal/smetkata'
-import { controller, effectiveDate, termsChanges } from '@/lib/legal'
+import { controller, modifiedDate, termsChanges } from '@/lib/legal'
 import { paths } from '@/lib/paths'
 import { legalPageGraph, pageMeta } from '@/lib/seo'
 
@@ -191,7 +191,7 @@ export default function TermsPage() {
           data={legalPageGraph({
             path: paths.terms(),
             name: title,
-            dateModified: effectiveDate(termsChanges),
+            dateModified: modifiedDate(termsChanges),
           })}
         />
       }

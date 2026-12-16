@@ -10,7 +10,14 @@ import {
   LegalPage,
   type LegalSection,
 } from '@/components/legal/legal-page'
-import { controller, effectiveDate, processingChanges } from '@/lib/legal'
+import {
+  controller,
+  dayBefore,
+  formatLegalDate,
+  modifiedDate,
+  PROCESSING_FROM,
+  processingChanges,
+} from '@/lib/legal'
 import { paths } from '@/lib/paths'
 import { legalPageGraph, pageMeta } from '@/lib/seo'
 
@@ -199,6 +206,8 @@ const sections: LegalSection[] = [
     title: 'Край и изтриване',
     body: (
       <>
+        {/* Both texts until the change is in force; then only the second. */}
+        <h3>До {formatLegalDate(dayBefore(PROCESSING_FROM))}</h3>
         <p>
           Преди да изтриеш бизнеса, собственикът може да изтегли всичко като ZIP
           файл от Настройки, „Данни“. Когато бизнесът бъде изтрит, изтривам
@@ -209,6 +218,21 @@ const sections: LegalSection[] = [
           него, докато то изтече: най-много 14 дни (ръчните и дневните копия се
           пазят 7 дни, седмичните 14). Копието на днешния ден в телефона на член
           се изтрива при Изход.
+        </p>
+        <h3>От {formatLegalDate(PROCESSING_FROM)}</h3>
+        <p>
+          Преди да изтриеш бизнеса, собственикът може да изтегли данните му като
+          ZIP файл от Настройки, „Данни“. Файловете и снимките не са вътре, а
+          само линкове към тях, които спират, щом бизнесът бъде изтрит. Затова
+          ги отвори и запази отделно преди това. Когато бизнесът бъде изтрит,
+          изтривам данните му и файловете му от базата.
+        </p>
+        <p>
+          Ако Convex има резервно копие на базата, изтритите данни остават в
+          него, докато то изтече: най-много 14 дни (ръчните и дневните копия се
+          пазят 7 дни, седмичните 14). Копието на днешния ден в телефона на член
+          се изтрива при Изход в Клиентите, а след Изход другаде при следващото
+          отваряне на Клиентите с връзка.
         </p>
       </>
     ),
@@ -233,6 +257,10 @@ const sections: LegalSection[] = [
           съгласен с тях, можеш да изтеглиш данните си и да изтриеш бизнеса.
         </p>
         <ChangeList changes={processingChanges} />
+        <p>
+          Текстът преди и след {formatLegalDate(PROCESSING_FROM)} е в{' '}
+          <a href="#kray">„Край и изтриване“</a>.
+        </p>
       </>
     ),
   },
@@ -250,7 +278,7 @@ export default function ProcessingPage() {
           data={legalPageGraph({
             path: paths.processing(),
             name: title,
-            dateModified: effectiveDate(processingChanges),
+            dateModified: modifiedDate(processingChanges),
           })}
         />
       }

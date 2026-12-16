@@ -17,14 +17,19 @@ export default defineProject({
   status: 'live',
   topics: ['hrana', 'dom'],
   years: { from: 2025 },
-  updatedAt: '2026-12-14',
+  updatedAt: '2026-12-16',
   seo: { title: 'Онова за кухнята: рецепти и меню за седмицата' },
   uiLanguage: 'bg',
   links: {
     live: 'https://kuhnyata.onovaza.com',
     github: 'https://github.com/HayGrouve/onova-za-kuhnyata',
   },
-  akaunt: { subdomain: 'kuhnyata' },
+  akaunt: {
+    subdomain: 'kuhnyata',
+    download: '/profile/edit',
+    notInDownload:
+      'Снимките на рецептите не са вътре: има само линкове към тях, а те спират, щом изтриеш Акаунта. Запази преди това всяка снимка, която ти трябва.',
+  },
   featured: true,
   hue: 125,
   cover: {

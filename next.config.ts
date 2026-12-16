@@ -55,6 +55,17 @@ export const renamedRedirects = Object.entries(renamedSlugs).flatMap(
   ],
 )
 
+// Vercel's own address for production 308s to the domain, path and query
+// kept: Вход only works on onovaza.com. Next matches the whole host, so
+// previews (`onova-za-<something>.vercel.app`) stay where they are. It comes
+// last: an app's or a renamed page's address goes by its own rule first.
+export const productionHostRedirect = {
+  source: '/:path*',
+  has: [{ type: 'host' as const, value: 'onova-za\\.vercel\\.app' }],
+  destination: 'https://onovaza.com/:path*',
+  permanent: true,
+}
+
 // One Content Security Policy for every route. Pages stay static, so there
 // is no nonce: Next's inline scripts need 'unsafe-inline'. The Clerk sources
 // are on every page, not only /vhod and /akaunt, because the nav reaches
@@ -178,6 +189,7 @@ const nextConfig: NextConfig = {
     ...renamedRedirects,
     ...movedRedirects,
     ...hostedRedirects,
+    productionHostRedirect,
   ],
   headers: async () => [{ source: '/:path*', headers: securityHeaders }],
 }

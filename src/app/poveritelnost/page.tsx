@@ -9,11 +9,12 @@ import {
   LegalPage,
   type LegalSection,
 } from '@/components/legal/legal-page'
+import { imotitePrivacy } from '@/content/legal/imotite'
 import { kafetoPrivacy } from '@/content/legal/kafeto'
 import { klientitePrivacy } from '@/content/legal/klientite'
 import { kuhnyataPrivacy } from '@/content/legal/kuhnyata'
 import { smetkataPrivacy } from '@/content/legal/smetkata'
-import { controller, effectiveDate, privacyChanges } from '@/lib/legal'
+import { controller, modifiedDate, privacyChanges } from '@/lib/legal'
 import { paths } from '@/lib/paths'
 import { legalPageGraph, pageMeta } from '@/lib/seo'
 
@@ -185,7 +186,8 @@ const sections: LegalSection[] = [
             и имейлите с кода. Пренос: Рамката за защита на данните между ЕС и
             САЩ, със стандартни договорни клаузи като резерва. Clerk ползва свои
             подизпълнители, например Cloudflare за защита от ботове при вход (
-            <a href="https://clerk.com/legal/subprocessors">списък</a>).
+            <a href="https://clerk.com/legal/subprocessors">списък</a>). При
+            всеки опит за вход Clerk прави и своя проверка срещу измами.
           </li>
           <li>
             <strong>Google</strong> (Google LLC, САЩ): входът с Google, ако го
@@ -225,11 +227,12 @@ const sections: LegalSection[] = [
       <ul>
         <li>
           <strong>Акаунтът:</strong> докато не го изтриеш с Изтрий Акаунта. Това
-          изтрива и данните ти във всеки проект.
+          изтрива и данните ти във всеки проект, който го ползва.
         </li>
         <li>
           <strong>Данните в един проект:</strong> докато не ги изтриеш с Изтрий
-          данните в проекта или не изтриеш Акаунта.
+          данните в проекта или не изтриеш Акаунта. За проект без Акаунт виж
+          раздела му.
         </li>
         <li>
           <strong>Техническите логове</strong> при Clerk и Vercel: за кратко,
@@ -248,8 +251,9 @@ const sections: LegalSection[] = [
       <>
         <p>
           Банер за бисквитки няма, защото не е нужен. Единствените бисквитки са
-          на Clerk и са строго необходими за входа: без тях не можеш да влезеш.
-          За такива бисквитки законът не иска съгласие.
+          за входа и са строго необходими: без тези на Clerk не можеш да влезеш,
+          а тези на Cloudflare, през който минава Clerk, пазят входа от ботове и
+          претоварване. За такива бисквитки законът не иска съгласие.
         </p>
         <ul>
           <li>
@@ -263,19 +267,66 @@ const sections: LegalSection[] = [
             <code>__client_uat</code>: кога си влязъл. По него менюто на
             onovaza.com решава дали да покаже „Вход“ или „Акаунт“.
           </li>
+          <li>
+            <code>clerk_active_context</code>: номерът на Входа ти в този
+            браузър, за да знаят всички отворени раздели, че е един и същ. Няма
+            я след Изход или щом затвориш браузъра.
+          </li>
+          <li>
+            <code>__refresh</code>: само в Кухнята и Сметката. С нея сървърът им
+            подновява <code>__session</code>, когато изтече.
+          </li>
+          <li>
+            <code>__clerk_handshake</code> (или{' '}
+            <code>__clerk_handshake_nonce</code>) и{' '}
+            <code>__clerk_redirect_count</code>: пак само в Кухнята и Сметката,
+            когато сървърът им пита Clerk дали още си влязъл. Първата носи
+            отговора. Втората брои пренасочванията, за да не се въртят до
+            безкрай, и изтича след 2 секунди.
+          </li>
+          <li>
+            <code>__cf_bm</code> на clerk.onovaza.com, от Cloudflare: различава
+            хората от ботовете. Изтича след 30 минути без заявка.
+          </li>
+          <li>
+            <code>_cfuvid</code> на clerk.onovaza.com, от Cloudflare: различава
+            хората зад един и същ IP адрес, когато Clerk ограничава броя на
+            заявките.
+          </li>
         </ul>
         <p>
-          Имената може да имат добавка в края, например{' '}
-          <code>__session_abc</code>. Няма рекламни и проследяващи бисквитки.
-          Ако някой проект брои посещения, прави го без бисквитки. Ако някога
-          добавя друга бисквитка, първо ще обновя тази страница.
+          Имената на първите три и на <code>__refresh</code> може да имат
+          добавка в края, например <code>__session_abc</code>. Двете на
+          Cloudflare идват още щом отвориш страницата за вход. Няма рекламни и
+          проследяващи бисквитки. Ако някой проект брои посещения, прави го без
+          бисквитки. Ако някога добавя друга бисквитка, първо ще обновя тази
+          страница.
         </p>
         <p>
-          Освен бисквитките, onovaza.com пази в браузъра ти една буква: първата
-          от името ти (или от имейла), за кръгчето до „Акаунт“ в менюто. Стои в
-          хранилището на браузъра (<code>localStorage</code>) под името{' '}
-          <code>onova-za:initial</code>, не се праща никъде и се трие, когато
-          излезеш.
+          Освен бисквитките, onovaza.com пази и няколко неща в хранилището на
+          браузъра ти (<code>localStorage</code>):
+        </p>
+        <ul>
+          <li>
+            <code>onova-za:initial</code>: една буква, първата от името ти (или
+            от имейла), за кръгчето до „Акаунт“ в менюто. Не се праща никъде и
+            се трие, когато излезеш.
+          </li>
+          <li>
+            <code>__clerk_environment</code>: настройките на входа, еднакви за
+            всички, например че се влиза с имейл или с Google. Нищо за теб.
+          </li>
+          <li>
+            <code>__clerk_protect_pid</code> и <code>__clerk_protect_st</code>:
+            случаен номер на браузъра ти и кратък ключ от проверката на Clerk
+            срещу измами и ботове при вход. Пращат се на Clerk с опита за вход,
+            за да прецени дали е истински.
+          </li>
+        </ul>
+        <p>
+          Тези на Clerk се появяват, щом отвориш страницата за вход или Акаунта,
+          и остават и след Изход. Махаш ги, като изчистиш данните на сайта от
+          настройките на браузъра.
         </p>
         <h3 id="broene-na-poseshteniya">Броене на посещенията</h3>
         <p>
@@ -319,9 +370,9 @@ const sections: LegalSection[] = [
         </ul>
         <p>
           Повечето става сам: от onovaza.com/akaunt и от раздела „Данни“ във
-          всеки проект. За всичко останало пиши на <Email />. Отговарям до един
-          месец. Ако въпросът е сложен, мога да удължа срока с още два месеца,
-          като ти кажа защо.
+          всеки проект с Акаунт. За всичко останало пиши на <Email />. Отговарям
+          до един месец. Ако въпросът е сложен, мога да удължа срока с още два
+          месеца, като ти кажа защо.
         </p>
         <p>
           Можеш да подадеш жалба и до Комисията за защита на личните данни:
@@ -336,10 +387,11 @@ const sections: LegalSection[] = [
     title: 'Задължително ли е',
     body: (
       <p>
-        Не. Акаунт ти трябва само ако искаш някой проект да пази данни за теб.
-        Без Акаунт можеш да разглеждаш onovaza.com и частите от проектите, които
-        не пазят нищо, но не можеш да пазиш данни. За Акаунт трябва имейл: без
-        него няма как да влезеш.
+        Не. Акаунт ти трябва само за проектите, които пазят данните ти в него.
+        Без Акаунт можеш да разглеждаш onovaza.com, да ползваш{' '}
+        <a href="#imotite">Онова за имотите</a> и списъка за къмпинг, и онези
+        части от другите проекти, които не искат Вход. За Акаунт трябва имейл:
+        без него няма как да влезеш.
       </p>
     ),
   },
@@ -355,7 +407,8 @@ const sections: LegalSection[] = [
   },
   // Project sections. Each project's migration plan adds its own section
   // right after this intro, before that project's cutover, with a stable
-  // anchor (`ProjectAnchor`) that its footer or "Данни" screen links to.
+  // anchor (`ProjectAnchor`) that its footer or "Данни" screen links to. A
+  // project without the Акаунт that still stores data gets one too.
   // The text lives in `src/content/legal/<anchor>.tsx`, built with
   // `projectPrivacySection`, which keeps the same headings in the same order
   // for every project (#31, decision 13). Never add an empty section ahead of
@@ -364,17 +417,25 @@ const sections: LegalSection[] = [
     id: 'proektite',
     title: 'Проектите',
     body: (
-      <p>
-        Всеки проект, който ползва Акаунта, добавя тук свой раздел с едни и същи
-        точки: какво пази, защо, къде и при кои доставчици, колко време, как да
-        изтеглиш и изтриеш данните си и какво е специално за него.
-      </p>
+      <>
+        <p>
+          Всеки проект, който пази данни при мен, има тук свой раздел с едни и
+          същи точки: какво пази, защо, къде и при кои доставчици, колко време,
+          как да изтеглиш и изтриеш данните си и какво е специално за него.
+        </p>
+        <p>
+          <strong>Списъкът за къмпинг</strong> (kampinga.onovaza.com) няма
+          раздел, защото не пази нищо при мен. Отметките, езикът и филтърът
+          стоят само в браузъра ти и не се пращат никъде. Vercel е хостингът му.
+        </p>
+      </>
     ),
   },
   smetkataPrivacy,
   klientitePrivacy,
   kuhnyataPrivacy,
   kafetoPrivacy,
+  imotitePrivacy,
   {
     id: 'promeni',
     title: 'Промени',
@@ -403,7 +464,7 @@ export default function PrivacyPage() {
           data={legalPageGraph({
             path: paths.privacy(),
             name: title,
-            dateModified: effectiveDate(privacyChanges),
+            dateModified: modifiedDate(privacyChanges),
           })}
         />
       }

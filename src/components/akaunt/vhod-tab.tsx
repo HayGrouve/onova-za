@@ -2,7 +2,7 @@
 
 import type { EmailAddressResource, UserResource } from '@clerk/nextjs/types'
 import { EnvelopeSimple } from '@phosphor-icons/react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { GoogleMark } from '@/components/vhod/google-mark'
 import { clerkMessage, wasCancelled } from '@/lib/clerk-errors'
 
+import { ConfirmButton } from './confirm-button'
 import { useSensitive } from './reverification'
 
 // One way in: a box with a hairline, its rows split by the same hairline.
@@ -17,6 +18,8 @@ const BOX =
   'rounded-control divide-y divide-(--hairline-strong) shadow-[inset_0_0_0_1px_var(--hairline-strong)]'
 const ROW = 'flex flex-wrap items-center gap-x-3 gap-y-1 py-2 pr-2 pl-4'
 const HEAD = 'flex min-h-11 items-center gap-3 font-bold'
+const GOOGLE_HEAD = 'vhod-google'
+const EMAIL_HEAD = 'vhod-email'
 
 type Adding =
   | { kind: 'closed' }
@@ -49,6 +52,14 @@ export function VhodTab({ user }: { user: UserResource }) {
   const destroy = useSensitive((resource: { destroy: () => Promise<void> }) =>
     resource.destroy(),
   )
+  // What you pressed goes away with the row, so focus goes to its heading.
+  const remove = async (
+    resource: { destroy: () => Promise<void> },
+    heading: typeof GOOGLE_HEAD | typeof EMAIL_HEAD,
+  ) => {
+    await destroy(resource)
+    document.getElementById(heading)?.focus()
+  }
   const makePrimary = useSensitive((id: string) =>
     user.update({ primaryEmailAddressId: id }),
   )
@@ -73,8 +84,8 @@ export function VhodTab({ user }: { user: UserResource }) {
         Влизаш с Google или с код по имейл. И двата пътя водят до същия Акаунт.
       </p>
 
-      <section aria-labelledby="vhod-google">
-        <h3 id="vhod-google" className={HEAD}>
+      <section aria-labelledby={GOOGLE_HEAD}>
+        <h3 id={GOOGLE_HEAD} tabIndex={-1} className={HEAD}>
           <GoogleMark className="size-5 shrink-0" />
           Google
         </h3>
@@ -94,7 +105,7 @@ export function VhodTab({ user }: { user: UserResource }) {
                 disabled={busy}
                 onConfirm={() =>
                   run(async () => {
-                    await destroy(google)
+                    await remove(google, GOOGLE_HEAD)
                     return 'Махнах Google. Влизаш с код по имейл.'
                   })
                 }
@@ -121,8 +132,8 @@ export function VhodTab({ user }: { user: UserResource }) {
         </div>
       </section>
 
-      <section aria-labelledby="vhod-email">
-        <h3 id="vhod-email" className={HEAD}>
+      <section aria-labelledby={EMAIL_HEAD}>
+        <h3 id={EMAIL_HEAD} tabIndex={-1} className={HEAD}>
           <EnvelopeSimple
             weight="bold"
             aria-hidden="true"
@@ -169,7 +180,7 @@ export function VhodTab({ user }: { user: UserResource }) {
                       disabled={busy}
                       onConfirm={() =>
                         run(async () => {
-                          await destroy(address)
+                          await remove(address, EMAIL_HEAD)
                           return `Махнах ${email}.`
                         })
                       }
@@ -205,78 +216,22 @@ export function VhodTab({ user }: { user: UserResource }) {
   )
 }
 
-// "Махни" asks once, in the row: what removing it means, then a red
-// "Да, махни" and "Откажи". Focus starts on Откажи, so a double Enter never
-// removes anything; Escape cancels and focus goes back to "Махни".
-function RemoveButton({
-  label,
-  consequence,
-  disabled,
-  onConfirm,
-}: {
+// "Махни" in a row: says what removing it means before it does.
+function RemoveButton(props: {
   label: string
   consequence: string
   disabled: boolean
   onConfirm: () => void
 }) {
-  const [asking, setAsking] = useState(false)
-  const removeRef = useRef<HTMLButtonElement>(null)
-  const cancelRef = useRef<HTMLButtonElement>(null)
-  const refocus = useRef(false)
-
-  useEffect(() => {
-    if (asking) cancelRef.current?.focus()
-    else if (refocus.current) {
-      refocus.current = false
-      removeRef.current?.focus()
-    }
-  }, [asking])
-
-  const cancel = () => {
-    refocus.current = true
-    setAsking(false)
-  }
-
-  if (!asking) {
-    return (
-      <Button
-        ref={removeRef}
-        variant="quiet"
-        size="sm"
-        disabled={disabled}
-        aria-label={label}
-        onClick={() => setAsking(true)}
-      >
-        Махни
-      </Button>
-    )
-  }
-
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="flex basis-full flex-wrap items-center gap-2 py-1 pl-3 sm:pl-0"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') cancel()
-      }}
-    >
-      <p className="w-full text-[0.9375rem] font-semibold">{consequence}</p>
-      <Button
-        variant="danger"
-        size="sm"
-        disabled={disabled}
-        onClick={() => {
-          setAsking(false)
-          onConfirm()
-        }}
-      >
-        Да, махни
-      </Button>
-      <Button ref={cancelRef} variant="quiet" size="sm" onClick={cancel}>
-        Откажи
-      </Button>
-    </div>
+    <ConfirmButton
+      ask="Махни"
+      yes="Да, махни"
+      variant="quiet"
+      size="sm"
+      groupClassName="py-1 pl-3 sm:pl-0"
+      {...props}
+    />
   )
 }
 

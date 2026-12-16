@@ -1,8 +1,9 @@
 name: Uptime
 
-# Once a day against production: Вход shows Clerk's sign-in form, and
-# clerk.onovaza.com and every project subdomain answer 200. A failed run is
-# the alert: GitHub emails the owner.
+# Once a day against production: Вход shows Clerk's sign-in form,
+# clerk.onovaza.com and every project subdomain answer 200, and every Акаунт
+# project still listens for deleted accounts. A failed run is the alert:
+# GitHub emails the owner.
 on:
   schedule:
     - cron: '17 5 * * *'

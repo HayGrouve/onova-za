@@ -3,8 +3,19 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
+import { hostedElsewhere } from '../next.config'
 import sitemap from '@/app/sitemap'
-import { formatLegalDate, legalNotices } from '@/lib/legal'
+import {
+  dayBefore,
+  effectiveDate,
+  formatLegalDate,
+  legalNotices,
+  materialChanges,
+  modifiedDate,
+  privacyChanges,
+  processingChanges,
+  termsChanges,
+} from '@/lib/legal'
 
 const read = (path: string) =>
   readFileSync(
@@ -38,11 +49,45 @@ describe('legal pages', () => {
     }
   })
 
+  // Every own project on its own subdomain is covered: a section when it
+  // stores data, a word in "Проектите" when it does not.
+  it('covers the projects without the Акаунт too', () => {
+    const privacy = read('app/poveritelnost/page.tsx')
+    expect(read('content/legal/imotite.tsx')).toContain("id: 'imotite'")
+    expect(privacy).toContain('imotitePrivacy,')
+    expect(privacy).toContain('kampinga.onovaza.com')
+    expect(hostedElsewhere).toEqual(['imotite', 'kampinga'])
+  })
+
   it('formats the effective date in Bulgarian', () => {
     expect(formatLegalDate('2026-11-06')).toBe('6 ноември 2026 г.')
   })
 
-  it('shows a material change on /akaunt for 30 days', () => {
+  it('announces a change dated ahead, the processing terms included', () => {
+    const ahead = {
+      date: '2027-05-01',
+      text: 'Нов подизпълнител.',
+      material: true as const,
+    }
+    const changes = { privacy: [], terms: [], processing: [ahead] }
+    const notice = { ...ahead, page: 'processing' }
+    for (const iso of ['2027-04-01', '2027-05-01', '2027-05-30']) {
+      expect(legalNotices(new Date(`${iso}T12:00:00Z`), changes)).toEqual([
+        notice,
+      ])
+    }
+    expect(legalNotices(new Date('2027-05-31T00:00:00Z'), changes)).toEqual([])
+  })
+
+  it('shows them on the pages the policy names', () => {
+    for (const page of ['vhod', 'akaunt']) {
+      expect(read(`app/(akaunt)/${page}/page.tsx`)).toContain(
+        '<LegalNotices changes={materialChanges} />',
+      )
+    }
+  })
+
+  it('shows a material change for 30 days', () => {
     const changes = {
       privacy: [
         {
@@ -54,6 +99,7 @@ describe('legal pages', () => {
         { date: '2026-11-06', text: 'Публикувана.' },
       ],
       terms: [{ date: '2026-11-06', text: 'Публикувани.' }],
+      processing: [{ date: '2026-11-25', text: 'Публикувани.' }],
     }
     const on = (iso: string) =>
       legalNotices(new Date(`${iso}T12:00:00Z`), changes).map((n) => n.date)
@@ -65,7 +111,52 @@ describe('legal pages', () => {
     ])
   })
 
-  it('has no notice at launch', () => {
-    expect(legalNotices(new Date('2026-11-06T12:00:00Z'))).toEqual([])
+  it('tells the text in force from a change dated ahead', () => {
+    const changes = [
+      {
+        date: '2027-05-01',
+        text: 'Нов подизпълнител.',
+        announced: '2027-04-01',
+      },
+      { date: '2026-11-25', text: 'Публикувани.' },
+    ]
+    expect(effectiveDate(changes)).toBe('2026-11-25')
+    expect(modifiedDate(changes)).toBe('2027-04-01')
+    expect(effectiveDate(changes.slice(1))).toBe('2026-11-25')
+    expect(modifiedDate(changes.slice(1))).toBe('2026-11-25')
+    expect(dayBefore('2027-05-01')).toBe('2027-04-30')
+  })
+
+  it('announces the processing terms at least 30 days ahead', () => {
+    for (const { date, announced, material } of processingChanges) {
+      if (!announced) continue
+      expect(material).toBe(true)
+      expect(
+        (Date.parse(date) - Date.parse(announced)) / (24 * 60 * 60 * 1000),
+      ).toBeGreaterThanOrEqual(30)
+    }
+  })
+
+  it('lists every page newest first', () => {
+    for (const changes of [privacyChanges, termsChanges, processingChanges]) {
+      const dates = changes.map((c) => c.date)
+      expect(dates).toEqual(dates.toSorted().toReversed())
+    }
+  })
+
+  it('shows each real material change from its release for 30 days', () => {
+    const day = 24 * 60 * 60 * 1000
+    for (const [page, changes] of Object.entries(materialChanges)) {
+      for (const change of changes) {
+        const from = Date.parse(change.announced ?? change.date)
+        const shown = (time: number) =>
+          legalNotices(new Date(time)).some(
+            (n) => n.page === page && n.text === change.text,
+          )
+        expect(shown(from)).toBe(true)
+        expect(shown(Date.parse(change.date) + 29 * day)).toBe(true)
+        expect(shown(Date.parse(change.date) + 30 * day)).toBe(false)
+      }
+    }
   })
 })

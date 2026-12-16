@@ -51,7 +51,7 @@ The one way into your Акаунт, on the hub's `/vhod`. A new email creates th
 _Avoid_: регистрация, sign-up, логин
 
 **Изход** (sign-out):
-Leaving your Акаунт. It signs you out of every онова за project at once.
+Leaving your Акаунт. It signs you out of every онова за project at once, in this browser. Other devices stay in until you end them from `/akaunt` ("Излез от другите устройства").
 _Avoid_: logout
 
 **Изтрий данните** (remove project data):

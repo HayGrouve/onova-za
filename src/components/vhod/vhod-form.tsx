@@ -21,10 +21,12 @@ import { accent } from '@/lib/accent'
 import { akauntOrigin, usesAkaunt } from '@/lib/akaunt-origin'
 import { CLERK_FALLBACK, clerkCodes, clerkMessage } from '@/lib/clerk-errors'
 import { domain } from '@/lib/domain'
+import { googleReturn } from '@/lib/google-return'
 import { paths } from '@/lib/paths'
 import {
   queryFromHash,
   returnTo,
+  staysHere,
   type ReturnTo,
   type VhodProject,
 } from '@/lib/vhod'
@@ -38,6 +40,9 @@ import { GoogleMark } from './google-mark'
 
 // Marks the return from Google on Вход itself, so Вход needs no second page.
 const SSO_PARAM = 'google'
+
+const GOOGLE_FAILED =
+  'Не успях да те вкарам с Google. Опитай пак или влез с имейл.'
 
 // A project as Вход shows it: what the redirect needs, plus its hue.
 type ShownProject = VhodProject & { hue: number }
@@ -150,15 +155,16 @@ function Vhod({
     }
   }
 
+  // Вход never stays behind in the history: Back from where it sends you
+  // goes to the page you came from, not to a form you are done with.
   const go = (href: string) => {
     leaving.current = true
     setStep('done')
-    if (/^https?:/.test(href)) window.location.assign(href)
+    if (/^https?:/.test(href)) window.location.replace(href)
     // returnTo() already refuses `//host`; this keeps it out of the router
     // whatever Clerk's decorateUrl hands back.
-    else if (href.startsWith('/') && !/^\/[/\\]/.test(href)) {
-      router.replace(href as Route)
-    } else router.replace(paths.akaunt())
+    else if (staysHere(href, location.origin)) router.replace(href as Route)
+    else router.replace(paths.akaunt())
   }
 
   // Already signed in: straight on, no form. The return from Google handles
@@ -169,6 +175,19 @@ function Vhod({
   useEffect(() => {
     if (isLoaded && isSignedIn) goOn()
   }, [isLoaded, isSignedIn])
+
+  // The browser can bring this page back from memory just as you left it,
+  // still "on the way". A fresh load knows whether you are in.
+  const restored = useEffectEvent((persisted: boolean) => {
+    if (persisted && (step === 'done' || doing === 'google')) {
+      window.location.reload()
+    }
+  })
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => restored(e.persisted)
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
+  }, [])
 
   // Clerk may wrap the URL to refresh its cookie first (Safari).
   const navigate = ({
@@ -273,29 +292,58 @@ function Vhod({
     fail(CLERK_FALLBACK, CODE_ID)
   }
 
+  // Clerk goes on with a sign-in that is already open, and one opened with an
+  // email code never leads to Google. So Google starts from a new one, which
+  // Clerk hands over with the next render.
+  const blank = useRef<((fresh: typeof signIn) => void) | null>(null)
+  useEffect(() => {
+    if (!blank.current || signIn.id) return
+    blank.current(signIn)
+    blank.current = null
+  })
+  const newSignIn = async () => {
+    if (!signIn.id) return signIn
+    const handed = new Promise<typeof signIn>((resolve) => {
+      blank.current = resolve
+    })
+    await signIn.reset()
+    return handed
+  }
+
   const google = async () => {
     setError(null)
     setNotice(null)
     if (notReady(GOOGLE_ID)) return
     // Stays set on success: the browser is on its way to Google.
     setDoing('google')
-    const { error } = await signIn.sso({
+    const fresh = await newSignIn()
+    const { error } = await fresh.sso({
       strategy: 'oauth_google',
       // Back on Вход either way: signed in, it sends you on; with a new
       // Google account, HandleSSOCallback creates the Акаунт first.
       redirectUrl: paths.vhod(raw ?? undefined),
       redirectCallbackUrl: vhodWith(raw, { [SSO_PARAM]: '1' }),
     })
-    if (!error) return
+    const { externalVerificationRedirectURL } = fresh.firstFactorVerification
+    if (!error && externalVerificationRedirectURL) return
     setDoing(null)
-    fail(clerkMessage(error, 'vhod'), GOOGLE_ID)
+    fail(clerkMessage(error, 'vhod', GOOGLE_FAILED), GOOGLE_ID)
   }
 
-  const googleFailed = () => {
+  const googleFailed = (text = GOOGLE_FAILED) => {
     if (leaving.current) return
+    if (isSignedIn) return go(target.href)
     setStep('email')
-    setError('Не успях да те вкарам с Google. Опитай пак или влез с имейл.')
+    fail(text, GOOGLE_ID)
     router.replace(paths.vhod(raw ?? undefined))
+  }
+
+  const googleBack = () => {
+    const result = googleReturn(Boolean(isSignedIn), signIn, signUp)
+    if (result.then === 'go on') go(target.href)
+    if (result.then === 'form') {
+      googleFailed(clerkMessage(result.error, 'vhod', GOOGLE_FAILED))
+    }
   }
 
   const changeEmail = () => {
@@ -387,11 +435,15 @@ function Vhod({
             />
           )}
           {!stuck && step === 'google' && (
-            <GoogleReturn onFail={googleFailed}>
+            <GoogleReturn
+              ready={isLoaded}
+              onReady={googleBack}
+              onFail={() => googleFailed()}
+            >
               <HandleSSOCallback
                 navigateToApp={navigate}
-                navigateToSignIn={googleFailed}
-                navigateToSignUp={googleFailed}
+                navigateToSignIn={() => googleFailed()}
+                navigateToSignUp={() => googleFailed()}
               />
             </GoogleReturn>
           )}
@@ -641,21 +693,33 @@ function ErrorLine({ error }: { error: string | null }) {
 }
 
 // Back from Google. Clerk finishes the sign-in, or creates the Акаунт when
-// the Google account is new; if nothing happens (you cancelled at Google),
-// the form comes back with an error.
+// the Google account is new; if nothing happens, the form comes back with an
+// error. A refusal Clerk reports brings it back at once (`googleReturn`).
 function GoogleReturn({
+  ready,
+  onReady,
   onFail,
   children,
 }: {
+  ready: boolean
+  onReady: () => void
   onFail: () => void
   children: ReactNode
 }) {
-  const failed = useRef(onFail)
+  const handlers = useRef({ onReady, onFail })
   useEffect(() => {
-    failed.current = onFail
+    handlers.current = { onReady, onFail }
   })
+  // Once, as soon as Clerk knows what came back: after that its callback may
+  // be at work, and what it holds changes underway.
+  const told = useRef(false)
   useEffect(() => {
-    const timer = setTimeout(() => failed.current(), 15_000)
+    if (!ready || told.current) return
+    told.current = true
+    handlers.current.onReady()
+  }, [ready])
+  useEffect(() => {
+    const timer = setTimeout(() => handlers.current.onFail(), 15_000)
     return () => clearTimeout(timer)
   }, [])
   return (

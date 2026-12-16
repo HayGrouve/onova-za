@@ -77,6 +77,11 @@ describe('Clerk errors', () => {
       CLERK_MESSAGES.form_code_incorrect,
     )
     expect(clerkMessage(apiError('something_new'), 'vhod')).toBe(CLERK_FALLBACK)
+    const own = 'Не стана с Google.'
+    expect(clerkMessage(apiError('something_new'), 'vhod', own)).toBe(own)
+    expect(clerkMessage(apiError('oauth_access_denied'), 'vhod', own)).toBe(
+      CLERK_MESSAGES.oauth_access_denied,
+    )
     expect(clerkMessage(apiError('constructor'), 'vhod')).toBe(CLERK_FALLBACK)
   })
 

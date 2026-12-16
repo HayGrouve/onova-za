@@ -19,12 +19,19 @@ export default defineProject({
   topics: ['biznes', 'pari'],
   featured: true,
   years: { from: 2026 },
-  updatedAt: '2026-12-14',
+  updatedAt: '2026-12-16',
   seo: { title: 'Онова за клиентите: клиенти, поръчки и пари' },
   links: {
     live: 'https://klientite.onovaza.com',
   },
-  akaunt: { subdomain: 'klientite' },
+  akaunt: {
+    subdomain: 'klientite',
+    download: '/settings/data',
+    notInDownload:
+      'Файловете и снимките на бизнеса не са вътре: има само линкове към тях, а те спират, щом бизнесът се изтрие. Отвори и запази всеки, който ти трябва, преди да изтриеш Акаунта.',
+    deletes:
+      'Ако в онова за клиентите водиш бизнес сам, изтрива се целият бизнес: клиентите му, поръчките, плащанията и файловете. От бизнес с други хора само излизаш и той остава за тях.',
+  },
   hue: 245,
   cover: {
     src: today,
