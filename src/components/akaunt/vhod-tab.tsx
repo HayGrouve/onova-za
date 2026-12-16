@@ -18,6 +18,8 @@ const BOX =
   'rounded-control divide-y divide-(--hairline-strong) shadow-[inset_0_0_0_1px_var(--hairline-strong)]'
 const ROW = 'flex flex-wrap items-center gap-x-3 gap-y-1 py-2 pr-2 pl-4'
 const HEAD = 'flex min-h-11 items-center gap-3 font-bold'
+const GOOGLE_HEAD = 'vhod-google'
+const EMAIL_HEAD = 'vhod-email'
 
 type Adding =
   | { kind: 'closed' }
@@ -50,6 +52,14 @@ export function VhodTab({ user }: { user: UserResource }) {
   const destroy = useSensitive((resource: { destroy: () => Promise<void> }) =>
     resource.destroy(),
   )
+  // What you pressed goes away with the row, so focus goes to its heading.
+  const remove = async (
+    resource: { destroy: () => Promise<void> },
+    heading: typeof GOOGLE_HEAD | typeof EMAIL_HEAD,
+  ) => {
+    await destroy(resource)
+    document.getElementById(heading)?.focus()
+  }
   const makePrimary = useSensitive((id: string) =>
     user.update({ primaryEmailAddressId: id }),
   )
@@ -74,8 +84,8 @@ export function VhodTab({ user }: { user: UserResource }) {
         Влизаш с Google или с код по имейл. И двата пътя водят до същия Акаунт.
       </p>
 
-      <section aria-labelledby="vhod-google">
-        <h3 id="vhod-google" className={HEAD}>
+      <section aria-labelledby={GOOGLE_HEAD}>
+        <h3 id={GOOGLE_HEAD} tabIndex={-1} className={HEAD}>
           <GoogleMark className="size-5 shrink-0" />
           Google
         </h3>
@@ -95,7 +105,7 @@ export function VhodTab({ user }: { user: UserResource }) {
                 disabled={busy}
                 onConfirm={() =>
                   run(async () => {
-                    await destroy(google)
+                    await remove(google, GOOGLE_HEAD)
                     return 'Махнах Google. Влизаш с код по имейл.'
                   })
                 }
@@ -122,8 +132,8 @@ export function VhodTab({ user }: { user: UserResource }) {
         </div>
       </section>
 
-      <section aria-labelledby="vhod-email">
-        <h3 id="vhod-email" className={HEAD}>
+      <section aria-labelledby={EMAIL_HEAD}>
+        <h3 id={EMAIL_HEAD} tabIndex={-1} className={HEAD}>
           <EnvelopeSimple
             weight="bold"
             aria-hidden="true"
@@ -170,7 +180,7 @@ export function VhodTab({ user }: { user: UserResource }) {
                       disabled={busy}
                       onConfirm={() =>
                         run(async () => {
-                          await destroy(address)
+                          await remove(address, EMAIL_HEAD)
                           return `Махнах ${email}.`
                         })
                       }

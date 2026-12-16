@@ -101,6 +101,10 @@ test.describe('signed in', () => {
     await passReverification(page, () =>
       page.getByText(`Махнах ${extra}.`).waitFor(),
     )
+    // The row is gone with its button, so focus is on the section's heading.
+    await expect(
+      page.getByRole('heading', { name: 'Код по имейл' }),
+    ).toBeFocused()
     await expect(
       page.getByRole('listitem').filter({ hasText: extra }),
     ).toHaveCount(0)
