@@ -135,4 +135,10 @@ describe('project schema', () => {
       false,
     )
   })
+
+  it('rejects an unknown project icon', () => {
+    expect(
+      projectSchema.safeParse({ ...valid, icon: 'not-a-real-icon' }).success,
+    ).toBe(false)
+  })
 })

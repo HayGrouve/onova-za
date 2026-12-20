@@ -1,0 +1,42 @@
+/* A project's icon: one squircle tile for every project, in the project's
+   own wash, with its glyph in the tint.
+
+   In light the tile is the wash itself. In dark the wash is a hair above
+   the sheet it sits on and warm hues run together, so the tile alone takes
+   a lighter, fuller one. The tint on the tile is at least 4.7:1 in light
+   and 6.2:1 in dark for every allowed hue (tests/project-icon.test.ts). */
+
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--project-icon-size, 3.5rem);
+  aspect-ratio: 1;
+  border-radius: var(--r-well);
+  background: light-dark(var(--wash), oklch(0.29 0.045 var(--h)));
+  color: var(--tint);
+  /* The edge, a 1px highlight under the top edge, and in light a soft
+     shadow. Dark gets the sheen and no shadow. */
+  box-shadow:
+    inset 0 0 0 1px light-dark(var(--wash-edge), oklch(0.37 0.055 var(--h))),
+    inset 0 2px 0
+      light-dark(
+        color-mix(in oklab, var(--raised) 72%, transparent),
+        var(--sheen)
+      ),
+    0 1px 2px var(--shadow-c);
+}
+
+.tile svg {
+  width: 50%;
+  height: 50%;
+}
+
+/* A true squircle where the browser can draw one. The curve eats into the
+   corner, so it takes the next radius up to look the same size. */
+@supports (corner-shape: squircle) {
+  .tile {
+    border-radius: var(--r-card);
+    corner-shape: squircle;
+  }
+}

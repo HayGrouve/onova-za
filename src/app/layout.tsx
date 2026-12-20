@@ -1,9 +1,12 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 
+import { AppDrawer } from '@/components/app-drawer/app-drawer'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { drawerGroups } from '@/lib/app-drawer'
 import { fontVariables } from '@/lib/fonts'
+import { projects } from '@/lib/projects'
 import { SITE_URL, site } from '@/lib/site'
 
 import './globals.css'
@@ -26,9 +29,15 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image' },
   formatDetection: { telephone: false },
+  appleWebApp: {
+    capable: true,
+    title: site.name,
+    statusBarStyle: 'default',
+  },
 }
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f5f7f9' },
     { media: '(prefers-color-scheme: dark)', color: '#0d1013' },
@@ -54,6 +63,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />
+        {/* Every project, one tap away: the tab at the bottom of the page
+            and the drawer it pulls up. Installed on a phone, the hub starts
+            in it. */}
+        <AppDrawer groups={drawerGroups(projects)} />
         {onVercel && <Analytics />}
       </body>
     </html>

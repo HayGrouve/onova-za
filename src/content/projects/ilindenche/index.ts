@@ -21,6 +21,7 @@ export default defineProject({
   updatedAt: '2026-12-20',
   seo: { title: 'ДГ № 52 „Илинденче“: новият сайт на градината' },
   hue: 95,
+  icon: 'flower',
   cover: {
     src: cover,
     frame: 'browser',

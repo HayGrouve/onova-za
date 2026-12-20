@@ -87,7 +87,20 @@ One system, in `src/components/ui/button.tsx`. Use `<Button>` or, for links, `cl
 - **Header** (`site-header.tsx`): sticky, opaque, 56px (`--header-h`). Wordmark, Проекти, За мен, then the Акаунт slot: "Вход" signed out, a disc with your initial and "Акаунт" signed in. The slot keeps one width in both states. The current section is a filled pill plus `aria-current`. One line at 360px, every target 44px. The hairline appears on scroll through a CSS scroll timeline; no scroll listeners anywhere.
 - Because it is sticky: `html` has `scroll-padding-top`, so anchors and focus land below it (WCAG 2.4.11). A sticky sidebar uses the `sticky-below-header` utility (for example `lg:sticky-below-header`), never `top-6`. A sticky bottom bar must add matching `scroll-padding-bottom`.
 - **Footer** (`site-footer.tsx`): the site map. The "онова за" dictionary line, every project from the registry, Всички проекти, За мен, Вход or Акаунт, the three legal pages, then email, GitHub, LinkedIn in that fixed order. Do not repeat the definition right above it on a page. A page that defines the name itself (`/za-men`) marks that element with `data-definition`, and the footer leaves its line out there.
-- Layers: `--z-header` 40, `--z-dialog` 50, `--z-skip` 60. Nothing else gets a z-index above 1.
+- Layers: `--z-drawer-trigger` 35, `--z-header` 40, `--z-dialog` 50, `--z-skip` 60. Nothing else gets a z-index above 1.
+
+## App drawer
+
+`src/components/app-drawer/`. Every project one tap away, on every page, and what the installed hub starts in. Mounted once in the root layout, outside header, main and footer. Its data is `drawerGroups(projects)` (`src/lib/app-drawer.ts`): Мои, then За клиенти.
+
+- **The tab**: the lip of the drawer on the bottom edge, a grab bar and "Приложения". It looks 36px tall (`--drawer-trigger-h`) and takes a 44px touch; `--drawer-trigger-bottom` is what a phone's home bar adds under it. Tap it or pull it up. Raised, never floating: `--shadow-raised`.
+- Because it covers the bottom edge: `html` has `scroll-padding-bottom` from the same two tokens, and the footer's bottom padding ends its last line above the tab. Anything new at the bottom edge uses them too.
+- **One thing at the bottom edge.** `StickyCta` (`project/sticky-cta.tsx`, phones only) marks itself `data-sticky-cta` and, while up, `data-shown`. The tab steps down out of view for as long as both are there. A new bottom bar does the same or the two will stack.
+- **The sheet**: a Radix dialog on `--z-dialog`, opaque `--raised` with `--shadow-float` over `--scrim`. Flush with the bottom on a phone with `--r-panel` top corners, a floating `--r-panel` panel from 40rem. Four icons across, the за-фраза under each. The mark, the group titles and the first icon of a row share one left edge; the close control ends on the right edge of the last icon.
+- Drag it down by the handle, the header or the grid (while the grid is at its top) to close it. Whatever follows a finger moves through `style`, never through state.
+- **`ProjectIcon`** (`project-icon.tsx`): the one icon tile for a project, a squircle in the project's wash with its Phosphor glyph in `--tint`. In dark the tile alone takes a lighter, fuller wash (L 0.29, C 0.045) so hues stay apart on the sheet; `tests/project-icon.test.ts` holds the glyph to 4.5:1 for every allowed hue. A new icon name goes in `src/lib/project-icons.ts` and in the map here; the typecheck fails until both have it.
+- A live project opens where it lives, in a new tab. One that is not goes to its page, and carries a small corner mark that says why (for the computer, or not out yet); the word is in the link's name.
+- **Launcher**: `/?drawer=1` (the manifest's `start_url`) or an installed hub opens the drawer as the page starts, fills the phone, and swaps the X for "Към сайта". There is always exactly one way out in the header. The query is cleaned off the URL; `sessionStorage` keeps a reload from opening it again.
 
 ## Bulgarian text
 
@@ -106,10 +119,11 @@ Fast and rare. Nothing over 400ms. Tokens: `--dur-press` 120ms, `--dur-hover` 16
 
 ### View transition names
 
-| Name           | On                                                        |
-| -------------- | --------------------------------------------------------- |
-| `cover-<slug>` | the hue well of a `ProjectCard`, and that project's cover |
-| `site-header`  | the header, so a morphing cover passes under it           |
+| Name                 | On                                                        |
+| -------------------- | --------------------------------------------------------- |
+| `cover-<slug>`       | the hue well of a `ProjectCard`, and that project's cover |
+| `site-header`        | the header, so a morphing cover passes under it           |
+| `app-drawer-trigger` | the app drawer's tab, for the same reason                 |
 
 To pair a project page cover with its card, wrap the cover panel (the wash panel, not the bare image) in:
 
@@ -125,4 +139,4 @@ The home page shows a project on the stage and on its card. `<CoverOwner>` (`pro
 
 1. Light and dark, 1440 and 390 wide, plus one look at 360.
 2. One radius family, one button system, washes not slabs, the за-фраза biggest.
-3. `pnpm run ci:preflight`, then `pnpm exec playwright test e2e/smoke.spec.ts e2e/redirects.spec.ts`.
+3. `pnpm run ci:preflight`, then `pnpm exec playwright test e2e/smoke.spec.ts e2e/redirects.spec.ts e2e/app-drawer.spec.ts`.

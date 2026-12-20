@@ -1,0 +1,403 @@
+/* The app drawer: a tab at the bottom of every page that pulls up a phone
+   style drawer of every project, an icon and its за-фраза each. Opaque
+   surfaces over the scrim, never glass. */
+
+/* ------------------------------------------------------------ the trigger */
+
+/* The lip of the drawer, showing above the bottom edge of every page: tap
+   it or pull it up. Centred without a transform, so translate stays free
+   for the press and the pull. */
+.trigger {
+  /* What hangs below the edge, so the tab can rise without showing a gap. */
+  --tail: 1.25rem;
+
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(-1 * var(--tail));
+  z-index: var(--z-drawer-trigger);
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.3125rem;
+  width: max-content;
+  height: calc(
+    var(--drawer-trigger-h) + var(--drawer-trigger-bottom) + var(--tail)
+  );
+  margin-inline: auto;
+  padding: 0.4375rem 1.25rem 0;
+  border: 0;
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  background: var(--raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow-raised);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  hyphens: manual;
+  cursor: pointer;
+  user-select: none;
+  /* A finger that starts here pulls the drawer, it does not scroll the page. */
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* It looks 36px tall and takes a 44px touch, like a small button. */
+.trigger::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem 0 0;
+}
+
+/* The grab bar of a phone's bottom sheet. */
+.grab {
+  width: 1.75rem;
+  height: 0.1875rem;
+  border-radius: var(--r-pill);
+  background: color-mix(in oklab, var(--foreground) 24%, transparent);
+}
+
+@media (hover: hover) {
+  .trigger:hover {
+    translate: 0 -3px;
+  }
+  .trigger:hover .grab {
+    background: color-mix(in oklab, var(--foreground) 42%, transparent);
+  }
+}
+/* The press of every button: 1px down. */
+.trigger:active {
+  translate: 0 1px;
+}
+
+/* The open drawer stands where the tab was. */
+.trigger[data-open] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* A project page on a phone pins its own action to the bottom edge
+   (project/sticky-cta.tsx). While that bar is up the tab steps down out of
+   its way, so there is one thing at the edge and never two. */
+@media (max-width: 47.99rem) {
+  :global(body:has([data-sticky-cta][data-shown])) .trigger {
+    translate: 0 calc(100% + var(--drawer-trigger-bottom) + 1rem);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media print {
+  .trigger {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------- the sheet */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  background: var(--scrim);
+}
+
+/* On a phone: the full width, flush with the bottom edge. From a tablet up:
+   a panel that floats a little above it. */
+.sheet {
+  /* One line down the left: the mark, the group titles and the first icon
+     of every row all start on it. */
+  --pad: 1rem;
+  --col-gap: 0.25rem;
+  --project-icon-size: clamp(3.25rem, 15.5cqi, 4rem);
+  --col: calc((100cqi - 2 * var(--pad) - 3 * var(--col-gap)) / 4);
+  --line: calc(var(--pad) + (var(--col) - var(--project-icon-size)) / 2);
+
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--z-dialog);
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 32rem;
+  max-height: calc(100dvh - 2.5rem);
+  margin-inline: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: var(--r-panel) var(--r-panel) 0 0;
+  background: var(--raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow-float);
+  /* Focus lands on the sheet itself when it opens; it is not a control. */
+  outline: none;
+}
+
+@media (max-width: 39.99rem) {
+  /* Clear of a notch when the phone lies on its side. */
+  .sheet {
+    padding-inline: env(safe-area-inset-left, 0px)
+      env(safe-area-inset-right, 0px);
+  }
+  /* Started as the launcher, it fills the phone like a phone's own app
+     drawer, with the site a strip above it. */
+  .sheet[data-launcher] {
+    min-height: calc(100dvh - 2.5rem);
+  }
+}
+
+@media (min-width: 40rem) {
+  .sheet {
+    bottom: 1rem;
+    max-height: calc(100dvh - 2rem);
+    padding-bottom: 0;
+    border-radius: var(--r-panel);
+  }
+}
+
+/* The handle and the header: drag here to pull the sheet down. */
+.grip {
+  flex: none;
+  padding: 0.5rem var(--line) 0.25rem;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.sheet[data-dragging] .grip {
+  cursor: grabbing;
+}
+
+.handle {
+  display: block;
+  width: 2.25rem;
+  height: 0.25rem;
+  margin: 0 auto 0.375rem;
+  border-radius: var(--r-pill);
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+/* The wordmark, as in the header: every icon below finishes the phrase. */
+.mark {
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  hyphens: manual;
+}
+
+/* The X has no edge of its own, so the glyph is what lines up: its right
+   side on the right side of the last icon in a row. The glyph is 1.125rem
+   in a 2.75rem circle. */
+.close {
+  flex: none;
+  margin-right: calc((1.125rem - 2.75rem) / 2);
+}
+
+/* It takes whatever height is left, so a swipe down closes the sheet from
+   anywhere below the header. */
+.body {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  min-height: 0;
+  padding: 0.5rem var(--pad) 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  user-select: none;
+}
+
+.groupTitle {
+  margin: 0 0 0.375rem calc(var(--line) - var(--pad));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+}
+
+/* Four across, like a phone. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem var(--col-gap);
+}
+
+.app {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.4375rem;
+  height: 100%;
+  padding: 0.5rem 0.125rem 0.4375rem;
+  border-radius: var(--r-control);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.iconWrap {
+  position: relative;
+  display: block;
+}
+
+/* The за-фраза: never hyphenated, two lines at most in practice. */
+.label {
+  max-width: 100%;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  hyphens: manual;
+  overflow-wrap: anywhere;
+}
+
+/* On the corner of a project that does not open from here: it runs on a
+   computer, or it is not out yet. Its link goes to the project's page. */
+.badge {
+  position: absolute;
+  right: -0.375rem;
+  bottom: -0.375rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--hairline-strong);
+}
+.badge svg {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+@media (hover: hover) {
+  .app:hover {
+    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+  .app:hover .iconWrap {
+    translate: 0 -2px;
+  }
+}
+/* The press of every button: 1px down. */
+.app:active .iconWrap {
+  translate: 0 1px;
+}
+
+/* A 320px phone: the longest single word still fits its column. */
+@media (max-width: 21.5rem) {
+  .sheet {
+    --pad: 0.5rem;
+    --col-gap: 0.125rem;
+  }
+  .app {
+    padding-inline: 0;
+  }
+  .label {
+    font-size: 0.75rem;
+  }
+}
+
+/* Let taps pass through to the page and tab while the sheet animates out. */
+.scrim[data-state='closed'],
+.sheet[data-state='closed'] {
+  pointer-events: none;
+}
+
+/* ----------------------------------------------------------------- motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  .trigger {
+    transition:
+      opacity var(--dur-hover) var(--ease-out),
+      translate var(--dur-hover) var(--ease-out);
+  }
+  /* Gone only once it has faded, or stepped down. */
+  .trigger[data-open] {
+    transition:
+      opacity var(--dur-hover) var(--ease-out),
+      visibility 0s var(--dur-hover);
+  }
+  @media (max-width: 47.99rem) {
+    :global(body:has([data-sticky-cta][data-shown])) .trigger {
+      transition:
+        opacity var(--dur-move) var(--ease-out),
+        translate var(--dur-move) var(--ease-out),
+        visibility 0s var(--dur-move);
+    }
+  }
+  .trigger:active {
+    transition-duration: var(--dur-press);
+  }
+  /* Under a finger it follows at once. */
+  .trigger[data-dragging] {
+    transition: none;
+  }
+  .grab {
+    transition: background-color var(--dur-hover) var(--ease-out);
+  }
+
+  .scrim[data-state='open'] {
+    animation: scrim-in var(--dur-hover) var(--ease-out);
+  }
+  .scrim[data-state='closed'] {
+    animation: scrim-out var(--dur-move) var(--ease-out) forwards;
+  }
+  .sheet[data-state='open'] {
+    animation: sheet-in var(--dur-move) var(--ease-out);
+  }
+  .sheet[data-state='closed'] {
+    animation: sheet-out var(--dur-move) var(--ease-out) forwards;
+  }
+  /* Let go before the threshold: the sheet eases back up. */
+  .sheet[data-settling] {
+    transition: translate var(--dur-move) var(--ease-out);
+  }
+  .scrim[data-settling] {
+    transition: opacity var(--dur-move) var(--ease-out);
+  }
+
+  .app {
+    transition: background-color var(--dur-hover) var(--ease-out);
+  }
+  .iconWrap {
+    transition: translate var(--dur-hover) var(--ease-out);
+  }
+  .app:active .iconWrap {
+    transition-duration: var(--dur-press);
+  }
+}
+
+/* One end of each is left out on purpose: the sheet rises to wherever it
+   rests and leaves from wherever a drag let go of it. */
+@keyframes sheet-in {
+  from {
+    translate: 0 calc(100% + 1rem);
+  }
+}
+@keyframes sheet-out {
+  to {
+    translate: 0 calc(100% + 1rem);
+  }
+}
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes scrim-out {
+  to {
+    opacity: 0;
+  }
+}

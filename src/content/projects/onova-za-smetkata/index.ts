@@ -26,6 +26,7 @@ export default defineProject({
   featured: true,
   akaunt: { subdomain: 'smetkata' },
   hue: 38,
+  icon: 'receipt',
   cover: {
     src: claim,
     frame: 'phone',

@@ -23,6 +23,7 @@ export default defineProject({
     live: 'https://www.a-el-key.com',
   },
   hue: 215,
+  icon: 'armchair',
   cover: {
     src: cover,
     frame: 'browser',

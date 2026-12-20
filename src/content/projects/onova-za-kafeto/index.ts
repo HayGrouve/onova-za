@@ -26,6 +26,7 @@ export default defineProject({
   featured: true,
   akaunt: { subdomain: 'kafeto', download: '/settings' },
   hue: 64,
+  icon: 'coffee',
   cover: {
     src: shelf,
     frame: 'phone',

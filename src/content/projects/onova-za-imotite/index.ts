@@ -23,6 +23,7 @@ export default defineProject({
     github: 'https://github.com/HayGrouve/onova-za-imotite',
   },
   hue: 350,
+  icon: 'buildings',
   cover: {
     src: cover,
     frame: 'browser',
