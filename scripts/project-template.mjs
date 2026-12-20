@@ -38,6 +38,8 @@ export default defineProject({
   updatedAt: '${today}',
   links: {},
   hue: ${hue},
+  // Allowed icon keys live in src/lib/project-icons.ts.
+  icon: 'squares-four',
   // cover: {
   //   src: cover,
   //   frame: 'browser',

@@ -16,13 +16,14 @@ export default defineProject({
   status: 'live',
   topics: ['dom', 'pari'],
   years: { from: 2026 },
-  updatedAt: '2026-12-20',
+  updatedAt: '2026-12-21',
   seo: { title: 'Онова за имотите: обявите от imot.bg на карта' },
   links: {
     live: 'https://imotite.onovaza.com',
     github: 'https://github.com/HayGrouve/onova-za-imotite',
   },
   hue: 350,
+  icon: 'buildings',
   cover: {
     src: cover,
     frame: 'browser',

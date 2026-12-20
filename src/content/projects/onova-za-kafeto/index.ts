@@ -16,7 +16,7 @@ export default defineProject({
   status: 'live',
   topics: ['kafe', 'hrana'],
   years: { from: 2026 },
-  updatedAt: '2026-12-20',
+  updatedAt: '2026-12-21',
   seo: { title: 'Онова за кафето: дневник за мелене на кафе' },
   uiLanguage: 'bg',
   links: {
@@ -26,6 +26,7 @@ export default defineProject({
   featured: true,
   akaunt: { subdomain: 'kafeto', download: '/settings' },
   hue: 64,
+  icon: 'coffee',
   cover: {
     src: shelf,
     frame: 'phone',

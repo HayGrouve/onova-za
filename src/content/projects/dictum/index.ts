@@ -12,7 +12,7 @@ export default defineProject({
   status: 'live',
   topics: ['kod'],
   years: { from: 2026 },
-  updatedAt: '2026-12-20',
+  updatedAt: '2026-12-21',
   seo: { title: 'Dictum: диктовка на гласа в текст за Windows' },
   uiLanguage: 'en',
   links: {
@@ -20,6 +20,7 @@ export default defineProject({
     github: 'https://github.com/HayGrouve/dictum',
   },
   hue: 190,
+  icon: 'microphone',
   body: {
     about:
       'За онези дълги писма и бележки, които е по-бързо да кажеш, отколкото да начукаш на клавиатурата. Dictum работи във всяка програма и сам слага точки и запетаи. Гласът ти не напуска компютъра и не се пази никъде, дори за най-личните неща.',

@@ -18,7 +18,7 @@ export default defineProject({
   topics: ['biznes', 'pari'],
   featured: true,
   years: { from: 2026 },
-  updatedAt: '2026-12-20',
+  updatedAt: '2026-12-21',
   seo: { title: 'Онова за клиентите: клиенти, поръчки и пари' },
   links: {
     live: 'https://klientite.onovaza.com',
@@ -32,6 +32,7 @@ export default defineProject({
       'Ако в онова за клиентите водиш бизнес сам, изтрива се целият бизнес: клиентите му, поръчките, плащанията и файловете. От бизнес с други хора само излизаш и той остава за тях.',
   },
   hue: 245,
+  icon: 'users-three',
   cover: {
     src: today,
     frame: 'phone',

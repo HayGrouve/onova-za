@@ -63,6 +63,9 @@ export function StickyCta({ children }: { children: ReactNode }) {
     <div
       ref={bar}
       className={styles.sticky}
+      // The app drawer's tab steps out of the way while this bar is up
+      // (app-drawer.module.css looks for these two).
+      data-sticky-cta=""
       data-shown={shown ? '' : undefined}
       inert={!shown}
     >

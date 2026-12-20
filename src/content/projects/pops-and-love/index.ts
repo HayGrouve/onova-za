@@ -18,12 +18,13 @@ export default defineProject({
   status: 'live',
   topics: ['hrana', 'biznes'],
   years: { from: 2026 },
-  updatedAt: '2026-12-20',
+  updatedAt: '2026-12-21',
   seo: { title: 'Pops and Love: сайт за кейк попс по поръчка' },
   links: {
     live: 'https://popsandlove.com',
   },
   hue: 321,
+  icon: 'cake',
   cover: {
     src: cover,
     frame: 'browser',

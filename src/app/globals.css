@@ -80,11 +80,17 @@
   --fill-ink: light-dark(#101419, #0d1013);
 
   /* Layers, lowest first. Nothing else gets a z-index above 1. */
+  --z-drawer-trigger: 35;
   --z-header: 40;
   --z-dialog: 50;
   --z-skip: 60;
 
   --header-h: 3.5rem;
+
+  /* The app drawer's tab sits on the bottom edge of every page: how much of
+     it shows, and what a phone's home bar adds under that. */
+  --drawer-trigger-h: 2.25rem;
+  --drawer-trigger-bottom: env(safe-area-inset-bottom, 0px);
 
   /* Motion: fast and rare. Nothing runs longer than 400ms. */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -205,6 +211,10 @@
     /* The header is sticky, so anchors and focused elements stop below it
        (WCAG 2.4.11, technique C43). */
     scroll-padding-top: calc(var(--header-h) + 1rem);
+    /* The same at the bottom, for the app drawer's tab. */
+    scroll-padding-bottom: calc(
+      var(--drawer-trigger-h) + var(--drawer-trigger-bottom) + 0.75rem
+    );
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
@@ -251,12 +261,18 @@
   }
 }
 
-/* The page column. One width for every page. */
+/* The page column. One width for every page. The page draws under a
+   phone's notch (viewport-fit: cover), so on its side the gutter grows to
+   clear it. */
 @utility shell {
   width: 100%;
   max-width: 80rem;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  padding-inline: max(
+      clamp(1.25rem, 4vw, 2.5rem),
+      env(safe-area-inset-left, 0px)
+    )
+    max(clamp(1.25rem, 4vw, 2.5rem), env(safe-area-inset-right, 0px));
 }
 
 /* Quiet text link: underline on hover and focus only. */

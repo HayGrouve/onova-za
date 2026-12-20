@@ -137,7 +137,7 @@ export async function siteOgImage(projects: readonly Project[]) {
 }
 
 // The mark: "за", the brand's own preposition, in the display face.
-export async function markImage(px: number, pad: number) {
+export async function markImage(px: number, pad: number, scale = 0.78) {
   const fonts = await fontsPromise
   return new ImageResponse(
     <div
@@ -150,7 +150,7 @@ export async function markImage(px: number, pad: number) {
         background: INK,
         color: PAPER,
         fontFamily: 'Display',
-        fontSize: px * 0.78,
+        fontSize: Math.round(px * scale),
         lineHeight: 1,
         paddingBottom: pad,
       }}
