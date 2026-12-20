@@ -17,7 +17,7 @@ export default defineProject({
   status: 'live',
   topics: ['dom', 'biznes'],
   years: { from: 2025 },
-  updatedAt: '2026-12-20',
+  updatedAt: '2026-12-21',
   seo: { title: 'Мебели Андрей Какрински: каталог на мебели' },
   links: {
     live: 'https://www.a-el-key.com',

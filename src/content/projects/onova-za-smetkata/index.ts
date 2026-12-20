@@ -17,7 +17,7 @@ export default defineProject({
   status: 'live',
   topics: ['pari', 'hrana'],
   years: { from: 2026 },
-  updatedAt: '2026-12-20',
+  updatedAt: '2026-12-21',
   seo: { title: 'Онова за сметката: разделяне на сметка по артикули' },
   links: {
     live: 'https://smetkata.onovaza.com',

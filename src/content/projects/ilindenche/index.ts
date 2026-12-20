@@ -18,7 +18,7 @@ export default defineProject({
   status: 'building',
   topics: ['hrana'],
   years: { from: 2026 },
-  updatedAt: '2026-12-20',
+  updatedAt: '2026-12-21',
   seo: { title: 'ДГ № 52 „Илинденче“: новият сайт на градината' },
   hue: 95,
   icon: 'flower',

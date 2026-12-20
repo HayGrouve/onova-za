@@ -17,7 +17,7 @@ export default defineProject({
   status: 'live',
   topics: ['pochivka'],
   years: { from: 2022 },
-  updatedAt: '2026-12-20',
+  updatedAt: '2026-12-21',
   seo: { title: 'Списък за къмпинг: какво да вземем с палатка' },
   links: {
     live: 'https://kampinga.onovaza.com',
