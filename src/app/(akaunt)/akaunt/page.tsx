@@ -11,7 +11,7 @@ import { pageMeta } from '@/lib/seo'
 export const metadata: Metadata = pageMeta({
   path: paths.akaunt(),
   title: 'Акаунт',
-  description: 'Профилът ти, начините за Вход, проектите и Изход.',
+  description: 'Името ти, начините за Вход, проектите и Изход.',
   noindex: true,
 })
 

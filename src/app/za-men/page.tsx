@@ -17,7 +17,7 @@ export const metadata: Metadata = pageMeta({
   path: paths.about(),
   title: `За мен: ${site.author.name}, уеб разработчик`,
   description:
-    'Цветомир Цеков, уеб разработчик от София. Защо проектите ми се казват „онова за“ и как да ми пишеш.',
+    'Цветомир Цеков, уеб разработчик от София. Защо кръщавам проектите си „онова за“ и как да се свържеш с мен.',
 })
 
 // The newest project update doubles as the page's own "last modified".
@@ -103,8 +103,8 @@ export default function AboutPage() {
           >
             {/* A за-фраза or a name inside running text is never hyphenated. */}
             <p>
-              Взех израза буквално. Тук всеки проект се казва по това, за което
-              е
+              Взех израза буквално. Вместо да измислям помпозни имена, кръщавам
+              проектите по работата им
               {examples.map((p, i) => (
                 <Fragment key={p.slug}>
                   {i === 0 ? ': ' : ', '}
@@ -115,15 +115,15 @@ export default function AboutPage() {
             </p>
             {named && (
               <p>
-                Някои си имат и собствено име.{' '}
+                Някои все пак си имат собствено име.{' '}
                 <span className="hyphens-manual">{named.name}</span> например
-                тук е{' '}
+                тук минава като{' '}
                 <span className="hyphens-manual">„онова за {named.za}“</span>.
               </p>
             )}
             <p>
-              Всеки е описан с това, което прави за теб, а не с технологиите зад
-              него.
+              Няма списъци с технологии и сложни думи. Важното е за какво ти
+              върши работа.
             </p>
           </div>
         </section>
@@ -199,7 +199,7 @@ export default function AboutPage() {
                 ))}
                 .
                 {withAkaunt &&
-                  ' Тези с Вход ползват един общ Акаунт: влизаш веднъж и си вътре във всички.'}
+                  ' За тези с Вход ти трябва само един Акаунт: влизаш веднъж и си вътре навсякъде.'}
               </p>
             </div>
             <p>
@@ -233,9 +233,10 @@ export default function AboutPage() {
         </h2>
         <p className={`mt-3 ${prose}`}>
           I&apos;m {author.latinName}, a web developer in Sofia. I build small
-          web apps and websites, and I name each one by what it&apos;s for:{' '}
-          <span lang="bg">онова за</span> means “the thing for”. The site is in
-          Bulgarian, but I&apos;m happy to talk in English. Email me at{' '}
+          apps and sites and name them after what they do:{' '}
+          <span lang="bg">онова за</span> is Bulgarian for “that thing for”. The
+          site is in Bulgarian, and I&apos;m happy to chat in English. Write to
+          me at{' '}
           <a href={`mailto:${author.email}`} className="link-prose">
             {author.email}
           </a>{' '}

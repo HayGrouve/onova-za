@@ -507,8 +507,7 @@ function Vhod({
             ))}
           </ul>
           <p className="text-muted-foreground mt-5 text-[0.9375rem] leading-normal">
-            Всеки проект пази своите данни отделно. С един Изход излизаш от
-            всички.
+            Всеки проект си пази данните отделно. Един Изход те вади от всички.
           </p>
         </aside>
       )}
@@ -553,7 +552,7 @@ function EmailStep({
       />
       <ErrorLine error={error} />
       <p id="vhod-hint" className="text-muted-foreground text-sm">
-        Ако имейлът е нов, правя ти Акаунт в същата стъпка.
+        Нов имейл? Направо ти правя Акаунт, без отделни стъпки.
       </p>
       <Button
         type="submit"

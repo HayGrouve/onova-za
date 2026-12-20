@@ -123,7 +123,7 @@ export function ProfileTab({ user }: { user: UserResource }) {
             </p>
           ) : (
             <p id="akaunt-name-hint" className="text-muted-foreground text-sm">
-              Така те виждат проектите. Може и празно.
+              Така се показваш в проектите. Можеш да го оставиш и празно.
             </p>
           )}
           <div className="mt-2 flex gap-2">

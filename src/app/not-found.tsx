@@ -25,7 +25,7 @@ export default function NotFound() {
         Няма такава страница.
       </h1>
       <p className="mt-4 max-w-[34rem] text-lg">
-        Адресът е стар или е сбъркан. Ето откъде да продължиш.
+        Или линкът е стар, или някъде има сбъркана буква.
       </p>
       <div className="mt-7 flex flex-wrap gap-2">
         <Link href={paths.home()} className={buttonVariants({ size: 'lg' })}>

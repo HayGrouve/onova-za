@@ -24,7 +24,7 @@ export default function GlobalError({ retry }: { retry: () => void }) {
             Нещо се счупи.
           </h1>
           <p style={{ fontSize: '1.125rem', margin: '1rem 0 1.5rem' }}>
-            Сайтът не се зареди както трябва. Опитай пак след малко.
+            Сайтът не можа да зареди. Опитай пак след малко.
           </p>
           <button
             type="button"

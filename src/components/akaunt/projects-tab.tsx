@@ -17,7 +17,7 @@ export function ProjectsTab({ projects }: { projects: PanelProject[] }) {
   }
   return (
     <div className="flex max-w-[40rem] flex-col gap-5">
-      <p>Същият Акаунт работи във всеки от тях.</p>
+      <p>Един Акаунт ти отваря всички тези.</p>
       <AkauntProjects
         projects={projects}
         action={(p) => (

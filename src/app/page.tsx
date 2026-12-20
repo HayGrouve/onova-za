@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMeta({
   title: `${site.name}: малки приложения и сайтове от ${site.author.name}`,
   absoluteTitle: true,
   description:
-    'Всичко, което правя, на едно място: приложения за дребни всекидневни проблеми и сайтове за хора с малък бизнес.',
+    'Малки приложения за всеки ден и сайтове по поръчка от Цветомир Цеков. Всяко е за нещо конкретно.',
 })
 
 const SHELVES_ID = 'proekti'

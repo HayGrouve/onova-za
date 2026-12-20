@@ -32,7 +32,7 @@ export default function ErrorPage({
         Нещо се счупи.
       </h1>
       <p className="mt-4 max-w-[34rem] text-lg">
-        Страницата не се зареди както трябва. Опитай пак след малко.
+        Страницата не можа да зареди. Опитай пак след малко.
       </p>
       <div className="mt-7 flex flex-wrap gap-2">
         <button
