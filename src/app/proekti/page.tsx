@@ -13,7 +13,7 @@ import { collectionGraph, pageMeta } from '@/lib/seo'
 
 // The page says in its lede what it promises in search results.
 const DESCRIPTION =
-  'Всички приложения и сайтове на едно място: какво прави всяко, дали работи и от кога е.'
+  'Всичко правено дотук, подредено на редове: за какво е, дали работи и откога е.'
 
 export const metadata: Metadata = pageMeta({
   path: paths.projects(),

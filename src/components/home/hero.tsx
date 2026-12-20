@@ -43,15 +43,15 @@ export function Hero({
             <span className="sr-only">малките полезни неща</span>
           </h1>
           <p className={styles.lede}>
-            Малки приложения и сайтове. Всяко е за едно нещо и се казва по това,
-            за което е.
+            Малки приложения и сайтове. Не помниш как се казват, но знаеш за
+            какво са.
           </p>
           <div className={styles.actions}>
             <a
               href={`#${shelvesId}`}
               className={buttonVariants({ size: 'lg' })}
             >
-              Разгледай проектите
+              Виж проектите
             </a>
           </div>
         </div>

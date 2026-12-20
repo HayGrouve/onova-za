@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description:
-    'Всичко, което правя, на едно място: приложения за всекидневни дребни проблеми и сайтове за хора с малък бизнес.',
+    'Малки приложения за всеки ден и сайтове по поръчка от Цветомир Цеков. Всяко е за нещо конкретно.',
   applicationName: site.name,
   authors: [{ name: site.author.name, url: `${SITE_URL}/za-men` }],
   creator: site.author.name,

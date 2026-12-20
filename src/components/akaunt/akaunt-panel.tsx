@@ -188,8 +188,7 @@ function SignedIn({
             Изход
           </h2>
           <p className="text-muted-foreground mt-1 text-[0.9375rem] leading-normal">
-            Излизаш от всички проекти на онова за наведнъж, но само на това
-            устройство.
+            Излизаш от всички проекти наведнъж, само в този браузър.
           </p>
           <Button
             variant="secondary"
@@ -204,8 +203,8 @@ function SignedIn({
           </Button>
           <h3 className="mt-6 font-bold">Влязъл си и другаде?</h3>
           <p className="text-muted-foreground mt-1 text-[0.9375rem] leading-normal">
-            Ако си загубил телефон или си влизал на чужд компютър, спри Входа си
-            там оттук.
+            Изгубил си телефон или си влизал от чужд компютър? Излез оттам с
+            един бутон.
           </p>
           <OtherDevices />
         </section>

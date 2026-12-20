@@ -119,7 +119,7 @@ export function SiteFooter() {
         </div>
 
         <p className={styles.maker}>
-          {author.name}, уеб разработчик, {author.city}
+          Прави го {author.name}, в {author.city}.
         </p>
       </div>
     </footer>

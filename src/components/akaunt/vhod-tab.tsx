@@ -81,7 +81,7 @@ export function VhodTab({ user }: { user: UserResource }) {
   return (
     <div className="flex max-w-[40rem] flex-col gap-7">
       <p>
-        Влизаш с Google или с код по имейл. И двата пътя водят до същия Акаунт.
+        Влизаш с Google или с код по имейл, и двете те водят в същия Акаунт.
       </p>
 
       <section aria-labelledby={GOOGLE_HEAD}>

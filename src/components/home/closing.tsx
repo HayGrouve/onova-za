@@ -20,8 +20,9 @@ export function Closing({ onlyOwn }: { onlyOwn: boolean }) {
           Кой прави това?
         </h2>
         <p className={styles.maker}>
-          Аз, <Name>{site.author.name}</Name>, уеб разработчик от{' '}
-          {site.author.city}.{onlyOwn && ' Всичко тук е мое.'}
+          Аз, <Name>{site.author.name}</Name>, от {site.author.city}. Правя
+          малки неща в мрежата, които сам бих ползвал.
+          {onlyOwn && ' Всичко тук е мое.'}
         </p>
       </div>
       <p className={styles.links}>
