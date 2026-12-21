@@ -1,3 +1,4 @@
+import { clampChroma, wcagContrast } from 'culori'
 import { describe, expect, it } from 'vitest'
 
 import manifest from '@/app/manifest'
@@ -111,5 +112,27 @@ describe('manifest', () => {
         }),
       ]),
     )
+  })
+})
+
+// The sheet is lit from behind in its projects' hues
+// (app-drawer.module.css, --cloud). Painted at full strength, with nothing
+// of the sheet showing through, the light is still a wash: the group titles
+// on it, in --muted-foreground, keep 4.5:1 for every hue a project can have.
+// The same colours as globals.css and the stylesheet.
+describe('the light behind the sheet', () => {
+  const cloud = (l: number, c: number, h: number) =>
+    clampChroma({ mode: 'oklch' as const, l, c, h }, 'oklch')
+  const allowedHues = Array.from({ length: 360 }, (_, h) => h).filter(
+    (h) => h < 270 || h > 320,
+  )
+
+  it('keeps the quiet text readable for every hue, light and dark', () => {
+    const failing = allowedHues.filter((h) => {
+      const light = wcagContrast('#54585f', cloud(0.9, 0.085, h))
+      const dark = wcagContrast('#a0a5ac', cloud(0.32, 0.09, h))
+      return light < 4.5 || dark < 4.5
+    })
+    expect(failing).toEqual([])
   })
 })
