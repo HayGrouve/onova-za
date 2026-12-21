@@ -92,7 +92,8 @@
   --drawer-trigger-h: 2.25rem;
   --drawer-trigger-bottom: env(safe-area-inset-bottom, 0px);
 
-  /* Motion: fast and rare. Nothing runs longer than 400ms. */
+  /* Motion: fast and rare. Nothing runs longer than 400ms, outside the app
+     drawer, which keeps its own time (app-drawer.module.css). */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-press: 120ms;
   --dur-hover: 160ms;

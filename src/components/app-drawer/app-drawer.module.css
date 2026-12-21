@@ -1,6 +1,61 @@
 /* The app drawer: a tab at the bottom of every page that pulls up a phone
    style drawer of every project, an icon and its за-фраза each. Opaque
-   surfaces over the scrim, never glass. */
+   surfaces over the scrim, never glass.
+
+   It is the one place on the site that plays. The sheet is lit from behind
+   by the colours of the projects on it, the icons arrive one after another,
+   and the mark in its header, "онова за", is finished by whichever project
+   you point at. docs/design-system.md says what that licence covers. */
+
+/* The hue of the light under the pointer, as a number, so it can ease from
+   one project's colour to the next. */
+@property --spot-h {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 250;
+}
+
+/* Every project's colour in a row: the grab bar of the tab and the handle
+   of the sheet are made of them. --drawer-hues comes from the component, one
+   stop a project, in the order they stand on the sheet. */
+.trigger,
+.sheet {
+  --hue-l: 0.74;
+  --hue-c: 0.14;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .trigger,
+  .sheet {
+    --spring: linear(
+      0,
+      0.009,
+      0.035 2.1%,
+      0.141 4.4%,
+      0.723 12.9%,
+      0.938 16.7%,
+      1.017,
+      1.077,
+      1.121,
+      1.149 24.3%,
+      1.159,
+      1.163,
+      1.161,
+      1.154 29.9%,
+      1.129 32.8%,
+      1.051 39.6%,
+      1.017 43.1%,
+      0.991,
+      0.977 51%,
+      0.974 53.8%,
+      0.975 57.1%,
+      0.997 69.8%,
+      1.003 76.9%,
+      1.004 83.8%,
+      1
+    );
+  }
+}
 
 /* ------------------------------------------------------------ the trigger */
 
@@ -48,20 +103,22 @@
   inset: -0.5rem 0 0;
 }
 
-/* The grab bar of a phone's bottom sheet. */
+/* The grab bar of a phone's bottom sheet, in the colours of what the
+   drawer holds. */
 .grab {
-  width: 1.75rem;
-  height: 0.1875rem;
+  width: 2.25rem;
+  height: 0.25rem;
   border-radius: var(--r-pill);
-  background: color-mix(in oklab, var(--foreground) 24%, transparent);
+  background: linear-gradient(90deg, var(--drawer-hues)) 0 0 / 200% 100%;
 }
 
 @media (hover: hover) {
   .trigger:hover {
-    translate: 0 -3px;
+    translate: 0 -4px;
   }
   .trigger:hover .grab {
-    background: color-mix(in oklab, var(--foreground) 42%, transparent);
+    scale: 1.3 1;
+    background-position: 100% 0;
   }
 }
 /* The press of every button: 1px down. */
@@ -133,6 +190,80 @@
   outline: none;
 }
 
+/* ---------------------------------------------------------- the light
+   Behind everything on the sheet: three soft clouds in the colours of three
+   of its projects, drifting, and one more that sits under the pointer in
+   the colour of the project it is on. All of it is paint on an opaque
+   sheet. At full strength it is still a wash: the quiet text on it keeps
+   4.5:1 for every hue (tests/app-drawer.test.ts). */
+.light {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Declared where --h is, so each takes its own hue. */
+.cloud,
+.spot {
+  --cloud: light-dark(
+    oklch(0.9 0.085 var(--h) / 0.7),
+    oklch(0.32 0.09 var(--h) / 0.9)
+  );
+}
+
+.cloud {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--cloud), transparent);
+}
+.cloud:nth-child(1) {
+  top: -34cqi;
+  left: -38cqi;
+  width: 105cqi;
+}
+.cloud:nth-child(2) {
+  top: 34cqi;
+  right: -52cqi;
+  width: 115cqi;
+}
+.cloud:nth-child(3) {
+  bottom: -46cqi;
+  left: -24cqi;
+  width: 125cqi;
+}
+
+/* The one under the pointer. --mx and --my are set by the component as the
+   pointer moves; --spot-h is the hue of the project it is on. */
+.spot {
+  --h: var(--spot-h);
+
+  position: absolute;
+  top: -11rem;
+  left: -11rem;
+  width: 22rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--cloud), transparent);
+  translate: var(--mx, 50cqi) var(--my, 8rem);
+  opacity: 0;
+}
+.sheet[data-pointed] .spot {
+  opacity: 1;
+}
+
+/* A project opens: its colour spreads over the sheet from its icon and is
+   gone. Placed, sized and run by the component. */
+.burst {
+  position: absolute;
+  border-radius: 50%;
+  background: light-dark(oklch(0.86 0.11 var(--h)), oklch(0.4 0.11 var(--h)));
+  opacity: 0;
+}
+
 @media (max-width: 39.99rem) {
   /* Clear of a notch when the phone lies on its side. */
   .sheet {
@@ -143,6 +274,15 @@
      drawer, with the site a strip above it. */
   .sheet[data-launcher] {
     min-height: calc(100dvh - 2.5rem);
+  }
+  /* More of the sheet below the edge of the phone, so the little bounce it
+     arrives with never shows the page under it. */
+  .sheet::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 3rem;
+    background: var(--raised);
   }
 }
 
@@ -157,6 +297,8 @@
 
 /* The handle and the header: drag here to pull the sheet down. */
 .grip {
+  position: relative;
+  z-index: 1;
   flex: none;
   padding: 0.5rem var(--line) 0.25rem;
   touch-action: none;
@@ -173,7 +315,7 @@
   height: 0.25rem;
   margin: 0 auto 0.375rem;
   border-radius: var(--r-pill);
-  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  background: linear-gradient(90deg, var(--drawer-hues)) 0 0 / 200% 100%;
 }
 
 .head {
@@ -184,8 +326,14 @@
   min-height: 2.75rem;
 }
 
-/* The wordmark, as in the header: every icon below finishes the phrase. */
-.mark {
+/* The wordmark, as in the header, and after it the blank that every icon
+   below can fill: point at one and the phrase is whole, in its colour. */
+.phrase {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.26em;
+  min-width: 0;
   font-family: var(--font-display), var(--font-text), sans-serif;
   font-size: 1.75rem;
   font-weight: 800;
@@ -193,6 +341,31 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
   hyphens: manual;
+}
+.mark {
+  flex: none;
+  font: inherit;
+  letter-spacing: inherit;
+}
+/* What is left of the line. A за-фраза too long for it is scaled down to
+   fit by the component, never cut. */
+.blank {
+  flex: 1;
+  min-width: 0;
+}
+.rule {
+  display: inline-block;
+  width: 2.25em;
+  height: 0.1em;
+  border-radius: var(--r-pill);
+  background: var(--hairline-strong);
+  /* Down onto the line the words stand on. */
+  translate: 0 0.08em;
+}
+.noun {
+  display: inline-block;
+  transform-origin: 0 82%;
+  color: var(--tint);
 }
 
 /* The X has no edge of its own, so the glyph is what lines up: its right
@@ -206,6 +379,8 @@
 /* It takes whatever height is left, so a swipe down closes the sheet from
    anywhere below the header. */
 .body {
+  position: relative;
+  z-index: 1;
   flex: 1;
   display: grid;
   align-content: start;
@@ -282,17 +457,23 @@
   height: 0.8125rem;
 }
 
-@media (hover: hover) {
-  .app:hover {
-    background: color-mix(in oklab, var(--foreground) 5%, transparent);
-  }
-  .app:hover .iconWrap {
-    translate: 0 -2px;
-  }
+/* The one you point at steps forward and the rest step back: by a mouse
+   over it, a finger on it, or the keyboard's focus. */
+.app[data-pointed] {
+  --project-icon-lift: 1;
 }
-/* The press of every button: 1px down. */
+.app[data-pointed] .iconWrap {
+  translate: 0 -0.25rem;
+  scale: 1.08;
+}
+.sheet[data-pointed] .app:not([data-pointed]) .iconWrap {
+  scale: 0.94;
+  opacity: 0.5;
+}
+/* A press squeezes it. */
 .app:active .iconWrap {
-  translate: 0 1px;
+  translate: 0 0;
+  scale: 0.9;
 }
 
 /* A 320px phone: the longest single word still fits its column. */
@@ -345,7 +526,9 @@
     transition: none;
   }
   .grab {
-    transition: background-color var(--dur-hover) var(--ease-out);
+    transition:
+      scale var(--dur-move) var(--spring),
+      background-position 600ms var(--ease-out);
   }
 
   .scrim[data-state='open'] {
@@ -354,8 +537,9 @@
   .scrim[data-state='closed'] {
     animation: scrim-out var(--dur-move) var(--ease-out) forwards;
   }
+  /* It arrives with a little bounce: a hair past where it rests, and back. */
   .sheet[data-state='open'] {
-    animation: sheet-in var(--dur-move) var(--ease-out);
+    animation: sheet-in 460ms cubic-bezier(0.22, 1.1, 0.36, 1);
   }
   .sheet[data-state='closed'] {
     animation: sheet-out var(--dur-move) var(--ease-out) forwards;
@@ -368,14 +552,60 @@
     transition: opacity var(--dur-move) var(--ease-out);
   }
 
-  .app {
-    transition: background-color var(--dur-hover) var(--ease-out);
+  /* The icons and the names of their groups arrive one after another, in
+     the order they stand (--i, from the component). */
+  .sheet[data-state='open'] :is(.cell, .groupTitle) {
+    animation: arrive 560ms var(--spring) backwards;
+    animation-delay: calc(70ms + var(--i) * 34ms);
   }
+  .sheet[data-state='open'] .groupTitle {
+    animation-name: appear;
+    animation-timing-function: var(--ease-out);
+  }
+
   .iconWrap {
-    transition: translate var(--dur-hover) var(--ease-out);
+    transition:
+      translate 420ms var(--spring),
+      scale 420ms var(--spring),
+      opacity var(--dur-move) var(--ease-out);
   }
   .app:active .iconWrap {
     transition-duration: var(--dur-press);
+    transition-timing-function: var(--ease-out);
+  }
+
+  /* The clouds drift, each at its own pace, and never come round to the
+     same picture twice in a minute. */
+  .cloud {
+    animation: drift 19s ease-in-out infinite alternate;
+  }
+  .cloud:nth-child(2) {
+    animation-duration: 26s;
+    animation-direction: alternate-reverse;
+  }
+  .cloud:nth-child(3) {
+    animation-duration: 23s;
+    animation-delay: -9s;
+  }
+  /* The light trails the pointer by a moment and takes its time to change
+     colour. */
+  .spot {
+    transition:
+      opacity var(--dur-move) var(--ease-out),
+      translate 220ms var(--ease-out),
+      --spot-h 360ms var(--ease-out);
+  }
+  /* The colours run along the handle while the sheet is up. */
+  .sheet[data-state='open'] .handle {
+    animation: run 7s ease-in-out infinite alternate;
+  }
+
+  /* The за-фраза comes up into the blank. */
+  .noun {
+    animation: fill-in 380ms var(--spring);
+  }
+  .rule {
+    animation: appear var(--dur-hover) var(--ease-out);
   }
 }
 
@@ -399,5 +629,38 @@
 @keyframes scrim-out {
   to {
     opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+    scale: 0.6;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes drift {
+  from {
+    translate: -7cqi -4cqi;
+    scale: 0.92;
+  }
+  to {
+    translate: 9cqi 7cqi;
+    scale: 1.12;
+  }
+}
+@keyframes run {
+  to {
+    background-position: 100% 0;
+  }
+}
+@keyframes fill-in {
+  from {
+    opacity: 0;
+    translate: 0 0.4em;
   }
 }

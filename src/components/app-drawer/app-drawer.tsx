@@ -10,16 +10,19 @@ import {
 import Link from 'next/link'
 import { Dialog } from 'radix-ui'
 import {
+  type CSSProperties,
   type MouseEvent,
   type PointerEvent,
   type RefObject,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
 } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { accent } from '@/lib/accent'
 import {
   DRAWER_QUERY_PARAM,
   type DrawerGroup,
@@ -422,6 +425,107 @@ function useSheetDrag(
   return { reset, settled, grip, grid, watchTouch }
 }
 
+// --------------------------------------------------------------------- light
+// The sheet is lit from behind in the colours of its projects, and the
+// project you point at lights its own corner of it. Where the light sits
+// and what it does on a launch go through style, like a drag.
+
+// How long a finger's choice stays on the sheet after it lifts (ms).
+const LINGER_MS = 900
+
+// The middle of a project's icon, measured from the sheet's top left corner.
+function iconCentre(sheet: HTMLElement, app: HTMLElement) {
+  const from = sheet.getBoundingClientRect()
+  const icon = (
+    app.querySelector('[data-accent]') ?? app
+  ).getBoundingClientRect()
+  return {
+    x: icon.left + icon.width / 2 - from.left,
+    y: icon.top + icon.height / 2 - from.top,
+    width: from.width,
+    height: from.height,
+  }
+}
+
+function useLight(sheetRef: RefObject<HTMLDivElement | null>) {
+  const lightRef = useRef<HTMLDivElement>(null)
+  const burstRef = useRef<HTMLSpanElement>(null)
+  // The project being pointed at: by a mouse over it, a finger on it or the
+  // keyboard's focus. It finishes the phrase in the header.
+  const [pointed, setPointed] = useState<DrawerItem | null>(null)
+  const linger = useRef<number | undefined>(undefined)
+
+  useEffect(() => () => window.clearTimeout(linger.current), [])
+
+  function aim(x: number, y: number) {
+    const light = lightRef.current
+    if (!light) return
+    light.style.setProperty('--mx', `${x}px`)
+    light.style.setProperty('--my', `${y}px`)
+  }
+
+  return {
+    lightRef,
+    burstRef,
+    pointed,
+    // `at` is the project's link when the light should move to its icon: a
+    // finger or the keyboard. A mouse carries the light itself (follow).
+    point(item: DrawerItem, at?: HTMLElement) {
+      window.clearTimeout(linger.current)
+      lightRef.current?.style.setProperty('--spot-h', String(item.hue))
+      const sheet = sheetRef.current
+      if (at && sheet) {
+        const { x, y } = iconCentre(sheet, at)
+        aim(x, y)
+      }
+      setPointed(item)
+    },
+    unpoint(after = 0) {
+      window.clearTimeout(linger.current)
+      if (after === 0) setPointed(null)
+      else linger.current = window.setTimeout(() => setPointed(null), after)
+    },
+    follow(e: PointerEvent<HTMLDivElement>) {
+      if (e.pointerType !== 'mouse') return
+      const from = e.currentTarget.getBoundingClientRect()
+      aim(e.clientX - from.left, e.clientY - from.top)
+    },
+    // A project opens: its colour spreads over the sheet from its icon.
+    burst(item: DrawerItem, app: HTMLElement) {
+      const sheet = sheetRef.current
+      const ring = burstRef.current
+      if (!sheet || !ring || calm()) return
+      const { x, y, width, height } = iconCentre(sheet, app)
+      // Far enough to reach the furthest corner.
+      const r = Math.hypot(Math.max(x, width - x), Math.max(y, height - y))
+      ring.style.setProperty('--h', String(item.hue))
+      ring.style.left = `${x - r}px`
+      ring.style.top = `${y - r}px`
+      ring.style.width = ring.style.height = `${2 * r}px`
+      ring.animate(
+        [
+          { scale: 0.04, opacity: 0.9 },
+          { scale: 1, opacity: 0 },
+        ],
+        { duration: 680, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+      )
+    },
+  }
+}
+
+// One stop a project, in the order they stand on the sheet. The lightness
+// and chroma are the stylesheet's (--hue-l, --hue-c).
+const hueStops = (hues: readonly number[]) =>
+  // A gradient needs two stops, even for one project.
+  (hues.length === 1 ? [hues[0], hues[0]] : hues)
+    .map((h) => `oklch(var(--hue-l) var(--hue-c) ${h})`)
+    .join(', ')
+
+// Three of the projects lend their colour to the clouds behind the sheet:
+// the first, and the ones a third and two thirds of the way down the list.
+const cloudHues = (hues: readonly number[]) =>
+  [0, 1, 2].map((n) => hues[Math.floor((n * hues.length) / 3)])
+
 // ------------------------------------------------------------------ drawer
 
 export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
@@ -439,13 +543,23 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
     scrimRef,
     () => setAsked(false),
   )
+  const { lightRef, burstRef, pointed, point, unpoint, follow, burst } =
+    useLight(sheetRef)
 
   function openDrawer() {
     closingForNav.current = false
     reset()
+    unpoint()
     setAsked(true)
   }
   const pull = usePull(openDrawer)
+
+  const hues = groups.flatMap((group) => group.items.map((item) => item.hue))
+  const drawerHues = { '--drawer-hues': hueStops(hues) } as CSSProperties
+  // Where each group starts in the count of every project on the sheet.
+  const starts = groups.map((_, g) =>
+    groups.slice(0, g).reduce((n, group) => n + group.items.length, 0),
+  )
 
   useEffect(() => {
     if (readLaunch().open) {
@@ -478,7 +592,7 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
         // Its own layer in a view transition, like the header, so a morphing
         // cover passes under it. Set here because a CSS module would rename
         // it.
-        style={{ viewTransitionName: 'app-drawer-trigger' }}
+        style={{ viewTransitionName: 'app-drawer-trigger', ...drawerHues }}
         aria-haspopup="dialog"
         aria-expanded={open}
         data-open={open ? '' : undefined}
@@ -494,6 +608,8 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
           ref={sheetRef}
           className={styles.sheet}
           data-launcher={launched.launcher ? '' : undefined}
+          data-pointed={pointed ? '' : undefined}
+          style={drawerHues}
           tabIndex={-1}
           // The title names it; there is nothing more to describe.
           aria-describedby={undefined}
@@ -514,14 +630,30 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
           onTransitionEnd={(e) => {
             if (e.target === e.currentTarget) settled()
           }}
+          onPointerMove={follow}
         >
+          <div ref={lightRef} className={styles.light} aria-hidden="true">
+            {cloudHues(hues).map((hue, n) => (
+              <span
+                key={n}
+                className={styles.cloud}
+                style={{ '--h': hue } as CSSProperties}
+              />
+            ))}
+            <span className={styles.spot} />
+            <span ref={burstRef} className={styles.burst} />
+          </div>
+
           <div className={styles.grip} {...grip}>
             <span className={styles.handle} aria-hidden="true" />
             <div className={styles.head}>
-              <Dialog.Title className={styles.mark}>
-                <span className="sr-only">Приложенията на </span>
-                онова за
-              </Dialog.Title>
+              <div className={styles.phrase}>
+                <Dialog.Title className={styles.mark}>
+                  <span className="sr-only">Приложенията на </span>
+                  онова за
+                </Dialog.Title>
+                <Blank item={pointed} />
+              </div>
               {/* One way out, named for where you are: from the launcher
                   it leads to the site, on the site it closes the drawer. */}
               <Dialog.Close asChild>
@@ -545,20 +677,33 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
           </div>
 
           <div ref={watchTouch} className={styles.body} {...grid}>
-            {groups.map((group) => (
+            {groups.map((group, g) => (
               <section
                 key={group.id}
                 aria-labelledby={`app-drawer-${group.id}`}
               >
-                <h3 id={`app-drawer-${group.id}`} className={styles.groupTitle}>
+                <h3
+                  id={`app-drawer-${group.id}`}
+                  className={styles.groupTitle}
+                  style={{ '--i': starts[g] } as CSSProperties}
+                >
                   {group.title}
                 </h3>
                 <ul className={styles.grid}>
-                  {group.items.map((item) => (
-                    <li key={item.slug}>
+                  {group.items.map((item, n) => (
+                    <li
+                      key={item.slug}
+                      className={styles.cell}
+                      style={{ '--i': starts[g] + n } as CSSProperties}
+                    >
                       <App
                         item={item}
-                        onNavigate={() => {
+                        pointed={pointed?.slug === item.slug}
+                        onPoint={(at) => point(item, at)}
+                        onUnpoint={unpoint}
+                        onOpen={(app) => {
+                          burst(item, app)
+                          if (item.external) return
                           closingForNav.current = true
                           setAsked(false)
                         }}
@@ -575,16 +720,77 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
   )
 }
 
+// The blank after "онова за" in the header: a rule until a project is
+// pointed at, then that project's за-фраза in its colour. For the eye only;
+// every link says its whole phrase in its own name.
+function Blank({ item }: { item: DrawerItem | null }) {
+  const ref = useRef<HTMLSpanElement>(null)
+
+  // A за-фраза too long for what the header has left is scaled to fit it.
+  useLayoutEffect(() => {
+    const blank = ref.current
+    const noun = blank?.firstElementChild
+    if (!blank || !item || !(noun instanceof HTMLElement)) return
+    const room = blank.clientWidth
+    const needs = noun.offsetWidth
+    noun.style.scale = needs > room && needs > 0 ? String(room / needs) : ''
+  }, [item])
+
+  return (
+    <span ref={ref} className={styles.blank} aria-hidden="true">
+      {item ? (
+        <span key={item.slug} className={styles.noun} {...accent(item.hue)}>
+          {item.za}
+        </span>
+      ) : (
+        <span className={styles.rule} />
+      )}
+    </span>
+  )
+}
+
 // One project: its icon and, under it, its за-фраза. What is live opens
 // where it lives, in a new tab, so the drawer stays ready behind it. What is
 // not goes to its page here and closes the drawer.
 function App({
   item,
-  onNavigate,
+  pointed,
+  onPoint,
+  onUnpoint,
+  onOpen,
 }: {
   item: DrawerItem
-  onNavigate: () => void
+  pointed: boolean
+  // With the link itself when the light should move to its icon.
+  onPoint: (at?: HTMLElement) => void
+  onUnpoint: (after?: number) => void
+  onOpen: (app: HTMLElement) => void
 }) {
+  // A mouse points by being over it, a finger by pressing it (and the
+  // choice lingers a moment after it lifts), the keyboard by its focus.
+  const pointing = {
+    'data-pointed': pointed ? '' : undefined,
+    onPointerEnter: (e: PointerEvent<HTMLAnchorElement>) => {
+      if (e.pointerType === 'mouse') onPoint()
+    },
+    onPointerLeave: (e: PointerEvent<HTMLAnchorElement>) => {
+      if (e.pointerType === 'mouse') onUnpoint()
+    },
+    onPointerDown: (e: PointerEvent<HTMLAnchorElement>) => {
+      if (e.pointerType !== 'mouse') onPoint(e.currentTarget)
+    },
+    onPointerUp: (e: PointerEvent<HTMLAnchorElement>) => {
+      if (e.pointerType !== 'mouse') onUnpoint(LINGER_MS)
+    },
+    onPointerCancel: (e: PointerEvent<HTMLAnchorElement>) => {
+      if (e.pointerType !== 'mouse') onUnpoint(LINGER_MS)
+    },
+    onFocus: (e: { currentTarget: HTMLAnchorElement }) => {
+      if (e.currentTarget.matches(':focus-visible')) onPoint(e.currentTarget)
+    },
+    onBlur: () => onUnpoint(),
+    onClick: (e: MouseEvent<HTMLAnchorElement>) => onOpen(e.currentTarget),
+  }
   const inside = (
     <>
       <span className={styles.iconWrap}>
@@ -605,6 +811,7 @@ function App({
         aria-label={item.actionLabel}
         className={styles.app}
         draggable={false}
+        {...pointing}
       >
         {inside}
       </a>
@@ -616,7 +823,7 @@ function App({
       aria-label={item.actionLabel}
       className={styles.app}
       draggable={false}
-      onClick={onNavigate}
+      {...pointing}
     >
       {inside}
     </Link>

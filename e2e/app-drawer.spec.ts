@@ -10,10 +10,17 @@ import { projectSlugs } from './pages'
 const trigger = (page: Page) => page.locator('button[aria-haspopup="dialog"]')
 const drawer = (page: Page) => page.getByRole('dialog')
 
-// The sheet has stopped moving: risen, or eased back after a short drag.
+// The sheet has stopped moving: risen, or eased back after a short drag,
+// with every icon arrived on it. The light behind it drifts for as long as
+// it is open, so what never ends is not waited for.
 const atRest = (page: Page) =>
   drawer(page).evaluate((el) =>
-    Promise.all(el.getAnimations().map((a) => a.finished)),
+    Promise.all(
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    ),
   )
 
 async function openDrawer(page: Page) {
@@ -64,6 +71,58 @@ test('a live project opens where it lives, in a new tab', async ({ page }) => {
   await expect(link).toHaveAttribute('target', '_blank')
   await expect(link).toHaveAttribute('rel', /noopener/)
   await expect(link).toHaveText('сметката')
+})
+
+test('the project you point at finishes the phrase in the header', async ({
+  page,
+  isMobile,
+}) => {
+  await openDrawer(page)
+  const sheet = drawer(page)
+  // For the eye only: the blank after "онова за".
+  const blank = sheet.locator('[aria-hidden="true"]').filter({
+    has: page.locator(':scope > span:only-child'),
+  })
+  await expect(blank).toHaveText('')
+  await expect(sheet).not.toHaveAttribute('data-pointed')
+
+  // The keyboard points with its focus.
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  const first = sheet.getByRole('link').first()
+  await expect(first).toBeFocused()
+  await expect(blank).toHaveText('сметката')
+  await expect(first).toHaveAttribute('data-pointed', '')
+  // The title is still the whole name of the dialog, and no more.
+  await expect(sheet).toHaveAccessibleName('Приложенията на онова за')
+
+  // A mouse points by being over a project, and stops when it leaves.
+  if (isMobile) return
+  const kitchen = sheet.getByRole('link', { name: 'Отвори онова за кухнята' })
+  await kitchen.hover()
+  await expect(blank).toHaveText('кухнята')
+  await expect(kitchen).toHaveAttribute('data-pointed', '')
+  await expect(first).not.toHaveAttribute('data-pointed')
+  await sheet.getByRole('heading', { level: 3 }).first().hover()
+  await expect(kitchen).not.toHaveAttribute('data-pointed')
+})
+
+test('a long за-фраза is fitted to the header, never cut', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/?drawer=1')
+  const sheet = drawer(page)
+  await expect(sheet).toBeVisible()
+  await atRest(page)
+  await sheet
+    .getByRole('link', { name: /Повече за онова за детската градина/ })
+    .focus()
+  const noun = sheet.locator('[aria-hidden="true"] > [data-accent]')
+  await expect(noun).toHaveText('детската градина')
+  await atRest(page)
+  // It ends before the one button in the header begins.
+  const right = (await noun.boundingBox()) ?? { x: 0, width: 999 }
+  const button = await sheet.getByRole('button').boundingBox()
+  expect(right.x + right.width).toBeLessThanOrEqual((button?.x ?? 0) + 0.5)
 })
 
 test('a project that is not live goes to its page and closes the drawer', async ({
