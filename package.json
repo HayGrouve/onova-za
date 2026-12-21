@@ -23,7 +23,7 @@
     "prepare": "simple-git-hooks"
   },
   "dependencies": {
-    "@clerk/nextjs": "^7.15.0",
+    "@clerk/nextjs": "^7.15.2",
     "@phosphor-icons/react": "^2.1.10",
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
@@ -39,7 +39,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
-    "@clerk/testing": "^2.3.19",
+    "@clerk/testing": "^2.3.21",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4",
     "@types/culori": "^4.0.1",
