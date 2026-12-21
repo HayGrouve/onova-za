@@ -11,17 +11,19 @@ const trigger = (page: Page) => page.locator('button[aria-haspopup="dialog"]')
 const drawer = (page: Page) => page.getByRole('dialog')
 
 // The sheet has stopped moving: risen, or eased back after a short drag,
-// with every icon arrived on it. The light behind it drifts for as long as
-// it is open, so what never ends is not waited for.
+// with every icon arrived on it. Asked again until nothing is left: an icon
+// that slides out from under a still pointer drops its transition for a new
+// one, and a dropped one never finishes.
 const atRest = (page: Page) =>
-  drawer(page).evaluate((el) =>
-    Promise.all(
-      el
+  drawer(page).evaluate(async (el) => {
+    for (;;) {
+      const moving = el
         .getAnimations({ subtree: true })
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished),
-    ),
-  )
+        .filter((a) => a.playState !== 'finished')
+      if (moving.length === 0) return
+      await Promise.allSettled(moving.map((a) => a.finished))
+    }
+  })
 
 async function openDrawer(page: Page) {
   await page.goto('/')

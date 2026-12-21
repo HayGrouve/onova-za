@@ -91,6 +91,10 @@
      it shows, and what a phone's home bar adds under that. */
   --drawer-trigger-h: 2.25rem;
   --drawer-trigger-bottom: env(safe-area-inset-bottom, 0px);
+  /* What the drawer's glass does to the page behind it. Here, not in its
+     stylesheet, because a view transition needs it too (see the end of
+     this file). tests/app-drawer.test.ts reads it. */
+  --drawer-frost: blur(1.5rem) saturate(1.5);
 
   /* Motion: fast and rare. Nothing runs longer than 400ms, outside the app
      drawer, which keeps its own time (app-drawer.module.css). */
@@ -514,6 +518,26 @@
 /* Clicks pass through the overlay so a fast second click is never lost. */
 ::view-transition {
   pointer-events: none;
+}
+
+/* The app drawer's tab is glass (app-drawer.module.css), and the picture a
+   transition takes of it does not carry the blur of what is behind. So its
+   group frosts the page itself for as long as the transition runs: the same
+   frost, the same corners. */
+@supports (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  ::view-transition-group(app-drawer-trigger) {
+    border-radius: var(--r-card) var(--r-card) 0 0;
+    -webkit-backdrop-filter: var(--drawer-frost);
+    backdrop-filter: var(--drawer-frost);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  ::view-transition-group(app-drawer-trigger) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 @keyframes page-fade {

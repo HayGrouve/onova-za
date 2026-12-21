@@ -426,9 +426,9 @@ function useSheetDrag(
 }
 
 // --------------------------------------------------------------------- light
-// The sheet is lit from behind in the colours of its projects, and the
-// project you point at lights its own corner of it. Where the light sits
-// and what it does on a launch go through style, like a drag.
+// The project you point at lights its own corner of the glass, in its own
+// colour. Where the glow sits and what it does on a launch go through style,
+// like a drag.
 
 // How long a finger's choice stays on the sheet after it lifts (ms).
 const LINGER_MS = 900
@@ -513,19 +513,6 @@ function useLight(sheetRef: RefObject<HTMLDivElement | null>) {
   }
 }
 
-// One stop a project, in the order they stand on the sheet. The lightness
-// and chroma are the stylesheet's (--hue-l, --hue-c).
-const hueStops = (hues: readonly number[]) =>
-  // A gradient needs two stops, even for one project.
-  (hues.length === 1 ? [hues[0], hues[0]] : hues)
-    .map((h) => `oklch(var(--hue-l) var(--hue-c) ${h})`)
-    .join(', ')
-
-// Three of the projects lend their colour to the clouds behind the sheet:
-// the first, and the ones a third and two thirds of the way down the list.
-const cloudHues = (hues: readonly number[]) =>
-  [0, 1, 2].map((n) => hues[Math.floor((n * hues.length) / 3)])
-
 // ------------------------------------------------------------------ drawer
 
 export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
@@ -554,8 +541,6 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
   }
   const pull = usePull(openDrawer)
 
-  const hues = groups.flatMap((group) => group.items.map((item) => item.hue))
-  const drawerHues = { '--drawer-hues': hueStops(hues) } as CSSProperties
   // Where each group starts in the count of every project on the sheet.
   const starts = groups.map((_, g) =>
     groups.slice(0, g).reduce((n, group) => n + group.items.length, 0),
@@ -592,7 +577,7 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
         // Its own layer in a view transition, like the header, so a morphing
         // cover passes under it. Set here because a CSS module would rename
         // it.
-        style={{ viewTransitionName: 'app-drawer-trigger', ...drawerHues }}
+        style={{ viewTransitionName: 'app-drawer-trigger' }}
         aria-haspopup="dialog"
         aria-expanded={open}
         data-open={open ? '' : undefined}
@@ -609,7 +594,6 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
           className={styles.sheet}
           data-launcher={launched.launcher ? '' : undefined}
           data-pointed={pointed ? '' : undefined}
-          style={drawerHues}
           tabIndex={-1}
           // The title names it; there is nothing more to describe.
           aria-describedby={undefined}
@@ -633,13 +617,6 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
           onPointerMove={follow}
         >
           <div ref={lightRef} className={styles.light} aria-hidden="true">
-            {cloudHues(hues).map((hue, n) => (
-              <span
-                key={n}
-                className={styles.cloud}
-                style={{ '--h': hue } as CSSProperties}
-              />
-            ))}
             <span className={styles.spot} />
             <span ref={burstRef} className={styles.burst} />
           </div>

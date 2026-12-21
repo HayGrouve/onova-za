@@ -1,11 +1,11 @@
 /* The app drawer: a tab at the bottom of every page that pulls up a phone
-   style drawer of every project, an icon and its за-фраза each. Opaque
-   surfaces over the scrim, never glass.
+   style drawer of every project, an icon and its за-фраза each.
 
-   It is the one place on the site that plays. The sheet is lit from behind
-   by the colours of the projects on it, the icons arrive one after another,
-   and the mark in its header, "онова за", is finished by whichever project
-   you point at. docs/design-system.md says what that licence covers. */
+   It is the one place on the site that plays, and the one thing on it made
+   of glass. The sheet and its tab are frosted: the page shows through them,
+   blurred. The icons arrive one after another, and the mark in the header,
+   "онова за", is finished by whichever project you point at.
+   docs/design-system.md says what that licence covers. */
 
 /* The hue of the light under the pointer, as a number, so it can ease from
    one project's colour to the next. */
@@ -15,14 +15,35 @@
   initial-value: 250;
 }
 
-/* Every project's colour in a row: the grab bar of the tab and the handle
-   of the sheet are made of them. --drawer-hues comes from the component, one
-   stop a project, in the order they stand on the sheet. */
+/* The glass. Each surface is --raised with some of it taken away, and what
+   is behind comes through --drawer-frost (globals.css). The numbers are held by
+   tests/app-drawer.test.ts, which reads them from this file: whatever a page
+   puts behind the glass, black to white, the text on it keeps 4.5:1. Change
+   one and run it. */
 .trigger,
 .sheet {
-  --hue-l: 0.74;
-  --hue-c: 0.14;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sheet-glass: light-dark(
+    color-mix(in srgb, var(--raised) 60%, transparent),
+    color-mix(in srgb, var(--raised) 56%, transparent)
+  );
+  /* More frost behind the header, laid on the sheet's own: the за-фраза
+     that fills the blank is coloured, and colour needs more under it. */
+  --head-glass: light-dark(
+    color-mix(in srgb, var(--raised) 50%, transparent),
+    color-mix(in srgb, var(--raised) 30%, transparent)
+  );
+  --tab-glass: light-dark(
+    color-mix(in srgb, var(--raised) 66%, transparent),
+    color-mix(in srgb, var(--raised) 74%, transparent)
+  );
+  /* The edge a pane of glass catches the light on: bright along the top,
+     faint all the way round. */
+  --rim:
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.16)),
+    inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06));
+  /* The grab bar of the tab and the handle of the sheet. */
+  --grabber: color-mix(in oklab, var(--foreground) 30%, transparent);
 }
 @supports (transition-timing-function: linear(0, 1)) {
   .trigger,
@@ -103,13 +124,12 @@
   inset: -0.5rem 0 0;
 }
 
-/* The grab bar of a phone's bottom sheet, in the colours of what the
-   drawer holds. */
+/* The grab bar of a phone's bottom sheet. */
 .grab {
   width: 2.25rem;
   height: 0.25rem;
   border-radius: var(--r-pill);
-  background: linear-gradient(90deg, var(--drawer-hues)) 0 0 / 200% 100%;
+  background: var(--grabber);
 }
 
 @media (hover: hover) {
@@ -118,7 +138,7 @@
   }
   .trigger:hover .grab {
     scale: 1.3 1;
-    background-position: 100% 0;
+    background: color-mix(in oklab, var(--foreground) 55%, transparent);
   }
 }
 /* The press of every button: 1px down. */
@@ -152,7 +172,11 @@
 
 /* -------------------------------------------------------------- the sheet */
 
+/* Thinner than the scrim under a dialog: the glass needs something of the
+   page left to show. */
 .scrim {
+  --drawer-scrim: light-dark(rgb(16 20 25 / 0.3), rgb(2 3 4 / 0.5));
+
   position: fixed;
   inset: 0;
   z-index: var(--z-dialog);
@@ -191,11 +215,10 @@
 }
 
 /* ---------------------------------------------------------- the light
-   Behind everything on the sheet: three soft clouds in the colours of three
-   of its projects, drifting, and one more that sits under the pointer in
-   the colour of the project it is on. All of it is paint on an opaque
-   sheet. At full strength it is still a wash: the quiet text on it keeps
-   4.5:1 for every hue (tests/app-drawer.test.ts). */
+   In the glass, behind everything on the sheet: the shine across its top
+   corner, the grain of the frost, and a glow that sits under the pointer in
+   the colour of the project it is on. The glow at full strength is still a
+   wash: text keeps 4.5:1 on it for every hue (tests/app-drawer.test.ts). */
 .light {
   position: absolute;
   inset: 0;
@@ -203,43 +226,31 @@
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
+  /* Light theme only: on dark glass a shine would lift what light text
+     stands on. */
+  background: linear-gradient(
+    155deg,
+    light-dark(rgb(255 255 255 / 0.55), transparent),
+    transparent 42%
+  );
+}
+/* The grain: fine grey specks, the same in both themes. */
+.light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 2.4 0 0 0 -.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.09;
 }
 
-/* Declared where --h is, so each takes its own hue. */
-.cloud,
+/* The glow under the pointer. --mx and --my are set by the component as
+   the pointer moves; --spot-h is the hue of the project it is on. */
 .spot {
-  --cloud: light-dark(
+  --h: var(--spot-h);
+  --glow: light-dark(
     oklch(0.9 0.085 var(--h) / 0.7),
     oklch(0.32 0.09 var(--h) / 0.9)
   );
-}
-
-.cloud {
-  position: absolute;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--cloud), transparent);
-}
-.cloud:nth-child(1) {
-  top: -34cqi;
-  left: -38cqi;
-  width: 105cqi;
-}
-.cloud:nth-child(2) {
-  top: 34cqi;
-  right: -52cqi;
-  width: 115cqi;
-}
-.cloud:nth-child(3) {
-  bottom: -46cqi;
-  left: -24cqi;
-  width: 125cqi;
-}
-
-/* The one under the pointer. --mx and --my are set by the component as the
-   pointer moves; --spot-h is the hue of the project it is on. */
-.spot {
-  --h: var(--spot-h);
 
   position: absolute;
   top: -11rem;
@@ -247,7 +258,7 @@
   width: 22rem;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--cloud), transparent);
+  background: radial-gradient(closest-side, var(--glow), transparent);
   translate: var(--mx, 50cqi) var(--my, 8rem);
   opacity: 0;
 }
@@ -276,13 +287,13 @@
     min-height: calc(100dvh - 2.5rem);
   }
   /* More of the sheet below the edge of the phone, so the little bounce it
-     arrives with never shows the page under it. */
+     arrives with never shows the bare page under it. */
   .sheet::after {
     content: '';
     position: absolute;
     inset: 100% 0 auto;
     height: 3rem;
-    background: var(--raised);
+    background: inherit;
   }
 }
 
@@ -292,6 +303,58 @@
     max-height: calc(100dvh - 2rem);
     padding-bottom: 0;
     border-radius: var(--r-panel);
+  }
+}
+
+/* ---------------------------------------------------------- the glass
+   Both surfaces are plain --raised until the browser can blur what is behind
+   them, and stay so for anyone who asked for less transparency. */
+@supports (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .trigger {
+    background: var(--tab-glass);
+    -webkit-backdrop-filter: var(--drawer-frost);
+    backdrop-filter: var(--drawer-frost);
+    box-shadow: var(--rim), var(--shadow-raised);
+  }
+  .sheet {
+    background: var(--sheet-glass);
+    -webkit-backdrop-filter: var(--drawer-frost);
+    backdrop-filter: var(--drawer-frost);
+    box-shadow: var(--rim), var(--shadow-float);
+  }
+  .scrim {
+    background: var(--drawer-scrim);
+  }
+  /* Thick behind the header, and thinning out just under it. */
+  .grip::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -2.5rem;
+    z-index: -1;
+    border-radius: var(--r-panel) var(--r-panel) 0 0;
+    background: linear-gradient(
+      to bottom,
+      var(--head-glass) calc(100% - 2.5rem),
+      transparent
+    );
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .trigger,
+  .sheet {
+    background: var(--raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .scrim {
+    background: var(--scrim);
+  }
+  .light,
+  .grip::before {
+    display: none;
   }
 }
 
@@ -315,7 +378,7 @@
   height: 0.25rem;
   margin: 0 auto 0.375rem;
   border-radius: var(--r-pill);
-  background: linear-gradient(90deg, var(--drawer-hues)) 0 0 / 200% 100%;
+  background: var(--grabber);
 }
 
 .head {
@@ -397,7 +460,9 @@
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.25rem;
-  color: var(--muted-foreground);
+  /* Full ink, not the quiet one: on glass there is no telling how dark the
+     page behind will be. */
+  color: var(--foreground);
 }
 
 /* Four across, like a phone. */
@@ -528,7 +593,7 @@
   .grab {
     transition:
       scale var(--dur-move) var(--spring),
-      background-position 600ms var(--ease-out);
+      background-color var(--dur-hover) var(--ease-out);
   }
 
   .scrim[data-state='open'] {
@@ -574,20 +639,7 @@
     transition-timing-function: var(--ease-out);
   }
 
-  /* The clouds drift, each at its own pace, and never come round to the
-     same picture twice in a minute. */
-  .cloud {
-    animation: drift 19s ease-in-out infinite alternate;
-  }
-  .cloud:nth-child(2) {
-    animation-duration: 26s;
-    animation-direction: alternate-reverse;
-  }
-  .cloud:nth-child(3) {
-    animation-duration: 23s;
-    animation-delay: -9s;
-  }
-  /* The light trails the pointer by a moment and takes its time to change
+  /* The glow trails the pointer by a moment and takes its time to change
      colour. */
   .spot {
     transition:
@@ -595,11 +647,6 @@
       translate 220ms var(--ease-out),
       --spot-h 360ms var(--ease-out);
   }
-  /* The colours run along the handle while the sheet is up. */
-  .sheet[data-state='open'] .handle {
-    animation: run 7s ease-in-out infinite alternate;
-  }
-
   /* The за-фраза comes up into the blank. */
   .noun {
     animation: fill-in 380ms var(--spring);
@@ -641,21 +688,6 @@
 @keyframes appear {
   from {
     opacity: 0;
-  }
-}
-@keyframes drift {
-  from {
-    translate: -7cqi -4cqi;
-    scale: 0.92;
-  }
-  to {
-    translate: 9cqi 7cqi;
-    scale: 1.12;
-  }
-}
-@keyframes run {
-  to {
-    background-position: 100% 0;
   }
 }
 @keyframes fill-in {
