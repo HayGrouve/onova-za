@@ -4,7 +4,7 @@ The one look for every page: soft surfaces, pill buttons, calm hue washes. Token
 
 **Never changes:** the за-фраза is the biggest text on every card and page; Sofia Sans and Sofia Sans Extra Condensed (`font-display`); one OKLCH hue per project; cool greys; Bulgarian "ти" copy with no em or en dashes; URLs, nav labels and JSON-LD.
 
-**Gone, do not bring back:** the 2px `--radius`, clipped corners, full-bleed `--fill` slabs, square buttons, `backdrop-blur`, a hamburger.
+**Gone, do not bring back:** the 2px `--radius`, clipped corners, full-bleed `--fill` slabs, square buttons, `backdrop-blur` (the app drawer is the one thing made of glass, see "App drawer"), a hamburger.
 
 ## Surfaces
 
@@ -15,7 +15,7 @@ The one look for every page: soft surfaces, pill buttons, calm hue washes. Token
 | sunken | `--surface`    | `bg-surface`    | quiet bands, code, a browser bar, the footer (mixed) |
 
 - A raised thing gets `box-shadow: var(--shadow-raised)` (`shadow-raised`): a hairline plus a soft ink-tinted shadow in light. In dark the shadow is transparent and a lighter surface, the hairline and a 1px top sheen do the lifting. Never add a dark-mode drop shadow.
-- Floating layers (dialogs) use `--shadow-float` over `--scrim`. Opaque, never blurred.
+- Floating layers (dialogs) use `--shadow-float` over `--scrim`. Opaque, never blurred. The app drawer is the one exception.
 - Lines: `--hairline` and `--hairline-strong` (ink at 9% and 16%) for edges of surfaces, `--border` for rules, `--control-line` for the edge of an input (3:1, must be seen).
 - Use a card only when lifting it says something. Group with space or one hairline first.
 
@@ -93,14 +93,14 @@ One system, in `src/components/ui/button.tsx`. Use `<Button>` or, for links, `cl
 
 `src/components/app-drawer/`. Every project one tap away, on every page, and what the installed hub starts in. Mounted once in the root layout, outside header, main and footer. Its data is `drawerGroups(projects)` (`src/lib/app-drawer.ts`): Мои, then За клиенти.
 
-- **The one place that plays.** Everywhere else motion is fast and rare. The drawer is a launcher, opened for a second at a time, and it is allowed to be lively: light behind the sheet, a springy entrance, a loop that drifts. The licence stops at the sheet and its tab; nothing of it goes on a page.
-- **The tab**: the lip of the drawer on the bottom edge, a grab bar and "Приложения". The grab bar is every project's colour in a row (`--drawer-hues`, built from the data), and so is the sheet's handle. It looks 36px tall (`--drawer-trigger-h`) and takes a 44px touch; `--drawer-trigger-bottom` is what a phone's home bar adds under it. Tap it or pull it up. Raised, never floating: `--shadow-raised`.
+- **The one place that plays, and the one thing made of glass.** Everywhere else motion is fast and rare and surfaces are opaque. The drawer is a launcher, opened for a second at a time, and it is allowed to be lively: frosted glass, a springy entrance, a glow under the pointer. The licence stops at the sheet and its tab; nothing of it goes on a page. No rainbow: the only colour on it is the icons and the one project you point at.
+- **The tab**: the lip of the drawer on the bottom edge, a grab bar and "Приложения". Frosted like the sheet (`--tab-glass`), with a neutral grab bar (`--grabber`, the sheet's handle too). It looks 36px tall (`--drawer-trigger-h`) and takes a 44px touch; `--drawer-trigger-bottom` is what a phone's home bar adds under it. Tap it or pull it up. Raised, never floating: `--shadow-raised`.
 - Because it covers the bottom edge: `html` has `scroll-padding-bottom` from the same two tokens, and the footer's bottom padding ends its last line above the tab. Anything new at the bottom edge uses them too.
 - **One thing at the bottom edge.** `StickyCta` (`project/sticky-cta.tsx`, phones only) marks itself `data-sticky-cta` and, while up, `data-shown`. The tab steps down out of view for as long as both are there. A new bottom bar does the same or the two will stack.
-- **The sheet**: a Radix dialog on `--z-dialog`, opaque `--raised` with `--shadow-float` over `--scrim`. Flush with the bottom on a phone with `--r-panel` top corners, a floating `--r-panel` panel from 40rem. Four icons across, the за-фраза under each. The mark, the group titles and the first icon of a row share one left edge; the close control ends on the right edge of the last icon.
-- **The light** (`.light`): three soft clouds in the hues of three of the projects, drifting behind everything, and one more under the pointer in the hue of the project it is on. Paint on an opaque sheet, never blur and never glass. At full strength it is still a wash: `--muted-foreground` keeps 4.5:1 on it for every hue (`tests/app-drawer.test.ts`). Keep new light at those lightnesses or lighter (L 0.9 light, L 0.32 dark).
+- **The sheet**: a Radix dialog on `--z-dialog`, frosted glass with `--shadow-float` over a scrim thinner than a dialog's (`--drawer-scrim`). Flush with the bottom on a phone with `--r-panel` top corners, a floating `--r-panel` panel from 40rem. Four icons across, the за-фраза under each. The mark, the group titles and the first icon of a row share one left edge; the close control ends on the right edge of the last icon.
+- **The glass**: each surface is `--raised` with some of it taken away (`--sheet-glass`, `--tab-glass`, and `--head-glass` laid on top behind the header) over `backdrop-filter: var(--frost)`, with a bright rim (`--rim`). `.light` adds a shine across the top corner, a fine grain, and a glow under the pointer in the hue of the project it is on. Text on glass is `--foreground`, never `--muted-foreground`: there is no telling how dark the page behind is. `tests/app-drawer.test.ts` reads the amounts from the stylesheet and puts every colour a page can show behind them: text keeps 4.5:1 and the coloured за-фраза in the header 3:1. Change an amount and run it. Without `backdrop-filter`, or with `prefers-reduced-transparency: reduce`, both surfaces are plain opaque `--raised`.
 - **The blank**: the header reads "онова за" and a rule. Point at a project (a mouse over it, a finger on it, the keyboard's focus) and its за-фраза fills the blank in its `--tint`, the icon steps forward and the rest step back. For the eye only (`aria-hidden`): each link already says its whole phrase. A за-фраза too long for the header is scaled to fit, never cut.
-- **Arriving and leaving**: the sheet rises with a small bounce, the icons arrive one after another (`--i`), and a project that opens spreads its colour over the sheet from its icon. All of it sits inside `prefers-reduced-motion: no-preference`; with motion reduced the sheet, the light and the icons simply stand there.
+- **Arriving and leaving**: the sheet rises with a small bounce, the icons arrive one after another (`--i`), and a project that opens spreads its colour over the sheet from its icon. All of it sits inside `prefers-reduced-motion: no-preference`; with motion reduced the sheet and the icons simply stand there.
 - Drag it down by the handle, the header or the grid (while the grid is at its top) to close it. Whatever follows a finger moves through `style`, never through state.
 - **`ProjectIcon`** (`project-icon.tsx`): the one icon tile for a project, a squircle lit in the project's hue like an icon on a phone: light on its top left corner, shade towards the bottom right, a little of its own colour cast under it, and its Phosphor glyph in a deep ink of the same hue. Dark keeps the same tile a step dimmer. `tests/project-icon.test.ts` holds the glyph to 4.5:1 on the tile's darkest corner for every allowed hue. Whatever holds it can set `--project-icon-size`, and raise `--project-icon-lift` from 0 to 1 to lift it. A new icon name goes in `src/lib/project-icons.ts` and in the map here; the typecheck fails until both have it.
 - A live project opens where it lives, in a new tab. One that is not goes to its page, and carries a small corner mark that says why (for the computer, or not out yet); the word is in the link's name.
@@ -117,7 +117,7 @@ One system, in `src/components/ui/button.tsx`. Use `<Button>` or, for links, `cl
 
 Fast and rare. Nothing over 400ms. Tokens: `--dur-press` 120ms, `--dur-hover` 160ms, `--dur-move` 340ms, `--ease-out`.
 
-The app drawer is the one exception, see "App drawer": it has its own spring (`--spring`), longer entrances and the only looping decoration on the site.
+The app drawer is the one exception, see "App drawer": it has its own spring (`--spring`) and longer entrances.
 
 - Put every `transition` and `animation` inside `@media (prefers-reduced-motion: no-preference)`. The global reduce block is the safety net, not the plan.
 - Animate `transform` and `opacity` (and colour on hover). No scroll reveals, no parallax, no looping decoration.
