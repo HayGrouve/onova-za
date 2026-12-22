@@ -30,7 +30,8 @@ export default defineProject({
   pitch: 'TODO: какво прави, в едно изречение.',
   description:
     'TODO: едно или две изречения за търсачките и за споделяне: какво е, за кого е и защо е полезно.',
-  // For the English page, /en: "the thing for ___" and one plain sentence.
+  // For the English page, /en: "the thing for ___" in lowercase, and one plain
+  // sentence. Work for a client also has client: its name in Latin letters.
   en: {
     za: 'todo',
     line: 'TODO: what it does, in one plain English sentence.',
@@ -45,8 +46,8 @@ export default defineProject({
   hue: ${hue},
   // Allowed icon keys live in src/lib/project-icons.ts.
   icon: 'squares-four',
-  // Its painted shape on the Табло: draw one in src/lib/silhouettes.ts and
-  // name it here. The box is the one for a thing with no shape yet.
+  // TODO: its painted shape on the Табло. Draw one in src/lib/silhouettes.ts
+  // and name it here. The box only holds the place: the build refuses it.
   silhouette: 'box',
   // cover: {
   //   src: cover,
@@ -57,8 +58,8 @@ export default defineProject({
     about: 'TODO: какво е и какъв проблем решава. Между 20 и 70 думи, с твоите думи.',
   },
   // Work for a client tells a story instead of body, and only what its site
-  // or repo shows. Set owner: 'client' and client: { name }, delete body and
-  // uncomment this.
+  // or repo shows. Set owner: 'client', client: { name } and en.client, delete
+  // body and uncomment this. Until the site is live, "can" says "ще".
   // story: {
   //   task: 'TODO: какво трябваше да се направи и за кого.',
   //   done: [
