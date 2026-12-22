@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { boardRows, heroProjects } from '@/lib/board'
-import { mailto, siteRequestMailto } from '@/lib/contact'
+import { englishMailto, mailto, siteRequestMailto } from '@/lib/contact'
 import { baseOf } from '@/lib/hanging'
 import type { Project } from '@/lib/project-schema'
 import { projects } from '@/lib/projects'
@@ -150,18 +150,41 @@ describe('stretch', () => {
   })
 })
 
-describe('Искам сайт', () => {
-  it('opens an email to me with a subject and a few questions', () => {
-    const [address, query] = siteRequestMailto.split('?')
+describe('the letters to me', () => {
+  // The visitor signs them, so they are begun in the visitor's voice: lines
+  // to finish, not questions put to me.
+  it.each([
+    {
+      href: siteRequestMailto,
+      subject: 'Искам сайт',
+      lines: [
+        'Здравей, Цветомир!',
+        'Занимавам се с:',
+        'На сайта хората трябва да могат да:',
+        'Сегашният ми сайт или страница:',
+        'Трябва ми до (ако има срок):',
+      ],
+    },
+    {
+      href: englishMailto,
+      subject: 'Hello from your site',
+      lines: [
+        'Hi Tsvetomir,',
+        'Who I am and what I need:',
+        'A site or job post to look at:',
+      ],
+    },
+  ])('$subject', ({ href, subject, lines }) => {
+    const [address, query] = href.split('?')
     expect(address).toBe(mailto)
     expect(address).toBe(`mailto:${site.author.email}`)
     // Percent-encoded all through: a mail app reads "+" as a plus, and line
     // breaks in a body are CRLF (RFC 6068).
     expect(query).not.toMatch(/[+\s]/)
     const params = new URLSearchParams(query)
-    expect(params.get('subject')).toBe('Искам сайт')
+    expect(params.get('subject')).toBe(subject)
     const body = params.get('body') ?? ''
-    expect(body.match(/\?/g)?.length).toBeGreaterThanOrEqual(3)
+    expect(body.split('\r\n').filter(Boolean)).toEqual(lines)
     expect(body.replaceAll('\r\n', '')).not.toMatch(/[\r\n]/)
   })
 })

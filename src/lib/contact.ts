@@ -1,23 +1,21 @@
 import { site } from './site'
 
-// "Искам сайт" opens a letter with the questions already in it, so the first
-// answer can say something useful. Nothing is promised in it.
+// "Искам сайт" opens a letter that is already begun, so the first answer can
+// say something useful. It is the client's own letter: every line is a
+// sentence of theirs to finish, never a question put to me. Nothing is
+// promised in it.
 const SUBJECT = 'Искам сайт'
 
 const BODY = [
   'Здравей, Цветомир!',
   '',
-  'С какво се занимаваш?',
+  'Занимавам се с:',
   '',
+  'На сайта хората трябва да могат да:',
   '',
-  'Какво трябва да може човек на сайта ти?',
+  'Сегашният ми сайт или страница:',
   '',
-  '',
-  'Имаш ли вече сайт или страница? Прати линк.',
-  '',
-  '',
-  'До кога ти трябва, ако има срок?',
-  '',
+  'Трябва ми до (ако има срок):',
   '',
 ]
 
@@ -27,11 +25,9 @@ const ENGLISH_SUBJECT = 'Hello from your site'
 const ENGLISH_BODY = [
   'Hi Tsvetomir,',
   '',
-  'Who are you, and what do you need?',
+  'Who I am and what I need:',
   '',
-  '',
-  'Is there a site or a job post I should look at? Paste the link.',
-  '',
+  'A site or job post to look at:',
   '',
 ]
 
