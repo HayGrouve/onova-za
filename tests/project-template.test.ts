@@ -8,7 +8,7 @@ import { projectSchema } from '@/lib/project-schema'
 import { SILHOUETTE_NAMES } from '@/lib/silhouettes'
 
 import { huesIn, pickHue } from '../scripts/pick-hue.mjs'
-import { projectTemplate } from '../scripts/project-template.mjs'
+import { projectTemplate, register } from '../scripts/project-template.mjs'
 
 // What pnpm new:project writes (scripts/new-project.mjs).
 const scaffold = (sources: string[] = []) =>
@@ -84,6 +84,7 @@ describe('pnpm new:project', () => {
         'Пробно описание за търсачките, достатъчно дълго, за да мине през проверката на схемата.',
       en: { za: 'the new thing', line: 'It remembers the new thing for you.' },
       silhouette: 'cup',
+      search: ['новото', 'something new'],
       body: { about: 'дума '.repeat(25) },
     }
     expect(refused(done)).toBeUndefined()
@@ -111,6 +112,29 @@ describe('pnpm new:project', () => {
     expect(hue).toBe(pickHue(registry.map((p) => p.hue)))
     // The next run reads it back, so the next project stands apart too.
     expect(huesIn([source])).toEqual([hue])
+  })
+
+  it('stands first in the registry, on top of the own work', () => {
+    const file = readFileSync(
+      new URL('../src/content/registry.ts', import.meta.url),
+      'utf8',
+    )
+    const slugsOf = (text: string) => {
+      const from = new Map(
+        [...text.matchAll(/import (\w+) from '\.\/projects\/(.+)'/g)].map(
+          ([, ident, slug]) => [ident, slug],
+        ),
+      )
+      const list = /registry = \[([^\]]*)\]/.exec(text)?.[1] ?? ''
+      return [...list.matchAll(/\w+/g)].map(([ident]) => from.get(ident))
+    }
+    const before = slugsOf(file)
+    expect(before).toEqual(registry.map((p) => p.slug))
+    expect(slugsOf(register(file, 'novo-neshto'))).toEqual([
+      'novo-neshto',
+      ...before,
+    ])
+    expect(() => register('nothing here', 'novo-neshto')).toThrow()
   })
 
   it('writes no em or en dashes', () => {

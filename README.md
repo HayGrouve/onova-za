@@ -21,7 +21,12 @@ pnpm test:e2e       # Playwright smoke + axe (run pnpm test:e2e:install once)
 pnpm new:project onova-za-kuhnyata "кухнята"
 ```
 
-1. Take the screenshots with `pnpm capture` and save them next to the new `index.ts`, the first as `cover.webp`, then uncomment the `cover` import and block (they start commented so the build reports the fields, not a missing file; no screenshot worth showing, leave the cover out):
+This writes `src/content/projects/<slug>/index.ts` and puts the project first in `src/content/registry.ts`. Then, in this order:
+
+1. **Words.** In the new file replace every `TODO` and the `todo` in `en.za`: `name`, `pitch`, `description`, `en.line`, `search` (what people would type to find it in the app drawer, Bulgarian and English, only what it really does) and `body.about` (20 to 70 words). `src/lib/project-schema.ts` explains each field.
+2. **Facts.** The scaffold guesses an own app that is still being built. Set `type`, `status`, `topics`, `years` and `links` to what is true. A download also needs `files`. When `{name}: {pitch}` is longer than 51 characters, write a shorter `seo.title`: what people would search for.
+3. **Shape.** Draw its Контур in `src/lib/silhouettes.ts` (`docs/design-system.md`, "A new shape") and name it in `silhouette`. It stands on the bottom edge of its box. The build refuses `box`, the shape it starts on. The icon in the app drawer is made from the same shape; look at it there, and only if it sits badly on its tile give it a frame in `src/components/app-drawer/glyph.ts`.
+4. **Screenshots.** Take them with `pnpm capture`, save them next to the new `index.ts`, the first as `cover.webp`, and uncomment the `cover` import and block. Nothing worth showing: delete both.
 
    ```bash
    pnpm capture https://kuhnyata.onovaza.com src/content/projects/onova-za-kuhnyata/cover.webp --frame browser
@@ -33,12 +38,15 @@ pnpm new:project onova-za-kuhnyata "кухнята"
 
    The pages never serve these files as they are: `next dev` and `next build` first make each one in up to nine widths (`scripts/screenshots.mjs`, 0.1s a file, only what is new). Nothing to run, nothing to commit. A shot added while `next dev` runs shows whole until you start it again.
 
-2. Replace every `TODO` and fill in the fields. The schema explains each one; `pnpm build` fails with the slug and field until everything is valid (alt text, word counts, hue band, client block, no `TODO` or `todo` left, a shape of its own instead of `box`). `en` is its line on the English page. Work for a client also needs `client`, `en.client` and a `story` instead of `body`; a download needs `files`.
-3. The scaffold sets `hue` (OKLCH degrees, anything outside 270 to 320) to the allowed hue farthest from every other project's (`scripts/pick-hue.mjs`). Change it if you like: a test checks that every allowed hue keeps contrast in both themes, so any value is safe.
-4. Set `seo.title` (about 50 characters, what people would search for) if the default `{name}: {pitch}` is longer.
-5. That's it: the project appears on the homepage, the index, related projects, the sitemap, structured data and gets its own OG image.
+5. **Work for a client** only: `owner: 'client'`, `client`, `en.client`, and the commented `story` instead of `body`. In `src/content/registry.ts` move its line down to the client work, live before building.
+6. **On a subdomain of onovaza.com** only: add its name in `next.config.ts`, to `moved` if it uses the Акаунт (then set `akaunt` too) and to `hostedElsewhere` if not. On `/poveritelnost` it gets a section of its own if it keeps anything about people (`src/content/legal/`, with its terms on `/usloviya`), or its address in "Проектите" if it does not.
+7. **Check.** `pnpm build` names the slug and every field that is not ready; `pnpm ci:preflight` runs that and the tests. Then look at the home page, the project's page and the app drawer, light and dark.
 
-Four fields decide how it hangs on the home page: `silhouette` is its painted outline (it starts on `box`, which the build refuses; draw its own in `src/lib/silhouettes.ts`, see `docs/design-system.md`), `cover` puts a screen on it and `cover.frame` says how much room it takes (a client's can hang a phone capture on a phone instead: `hangsOnPhone: true` on one of its `screens`), and `owner` decides between За клиенти and Приложения. The rest is `src/lib/board.ts`. The order in `src/content/registry.ts` is the order everywhere.
+Nothing else: the project is on the home page, the index, in related projects, the app drawer, the sitemap and the structured data, and it has its own OG image.
+
+`hue` (OKLCH degrees, anything outside 270 to 320) is the allowed one farthest from every other project's (`scripts/pick-hue.mjs`), and every allowed hue keeps its contrast, so change it only if you like.
+
+How it hangs on the home page comes from the data: `silhouette` is its painted outline, `cover` puts a screen on it, `cover.frame` says how much room it takes (a client's can hang a phone capture on a phone instead: `hangsOnPhone: true` on one of its `screens`), and `owner` decides between За клиенти and Приложения. The rest is `src/lib/board.ts`. The order in `src/content/registry.ts` is the order everywhere.
 
 Slugs use the official Bulgarian transliteration (`kuhnyata`, not `kuhnqta`); a product's own Latin name wins (`dictum`).
 

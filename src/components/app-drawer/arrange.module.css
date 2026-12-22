@@ -150,20 +150,33 @@
     display: inline;
   }
 }
-.tools {
+.tools,
+.moves {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.5rem;
   min-width: 0;
 }
+/* Beside the tools it may take two lines, but a word is never broken: when
+   the longest does not fit, the tools go under it. */
 .chosen {
   flex: 1;
-  min-width: 0;
+  min-width: min-content;
   font-family: var(--font-display), var(--font-text), sans-serif;
   font-size: 1rem;
   font-weight: 800;
   line-height: 1.1;
   hyphens: manual;
+  overflow-wrap: normal;
+}
+/* On a small phone the name always has the line, so the tools do not jump
+   from one project to the next. */
+@media (max-width: 24.3125rem) {
+  .chosen {
+    flex-basis: 100%;
+  }
 }
 .tool {
   flex: none;

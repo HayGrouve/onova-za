@@ -47,8 +47,9 @@ export default defineProject({
   // TODO: its painted shape on the Табло. Draw one in src/lib/silhouettes.ts
   // and name it here. The box only holds the place: the build refuses it.
   silhouette: 'box',
-  // More words that find it in the app drawer, in Bulgarian and in English.
-  // search: ['TODO: дума', 'TODO: word'],
+  // Words people would type in the app drawer to find it, in Bulgarian and in
+  // English. Only what it really does.
+  search: ['TODO: дума', 'TODO: word'],
   // cover: {
   //   src: cover,
   //   frame: 'browser',
@@ -76,4 +77,22 @@ export default defineProject({
 })
 `
   return { hue, source }
+}
+
+/**
+ * The registry with the new project in it. The scaffold makes an own project
+ * (owner: 'own'), and the newest own work stands on top, so it goes first.
+ * @param {string} registry src/content/registry.ts
+ * @param {string} slug
+ */
+export function register(registry, slug) {
+  const ident = slug.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())
+  const list = /\nexport const registry = \[\n/
+  if (!list.test(registry))
+    throw new Error('No list in src/content/registry.ts')
+  return registry.replace(
+    list,
+    (start) =>
+      `import ${ident} from './projects/${slug}'\n${start}  ${ident},\n`,
+  )
 }

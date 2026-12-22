@@ -51,7 +51,7 @@ export function Shelves({
   bodyRef: Ref<HTMLDivElement>
   // The sheet's own gestures over the grid.
   grid: ComponentProps<'div'>
-  // The way into Подреди, on the line of the first group's name.
+  // The way into Подреди, on the line of a group's name.
   arrange: ReactNode
   onPoint: (item: DrawerItem, place: string, at?: HTMLElement) => void
   onUnpoint: (after?: number) => void
@@ -65,6 +65,9 @@ export function Shelves({
       .filter((section) => section.id !== 'recent')
       .reduce((n, section) => n + section.items.length, 0),
   )
+  // Подреди stands on the first group it can arrange: beside "Последно
+  // отваряни" it would read as a way to arrange those.
+  const first = sections.findIndex((section) => section.id !== 'recent')
   // Those are copies of what is on the sheet anyway, so they do not hold it
   // back: first only their words, in their places, and the icons and the
   // links right after, before the sheet is up.
@@ -78,11 +81,15 @@ export function Shelves({
           aria-labelledby={`app-drawer-${section.id}`}
           data-section={section.id}
         >
-          <div className={styles.groupHead} style={arrival(starts[s])}>
+          <div
+            className={styles.groupHead}
+            style={arrival(starts[s])}
+            data-tools={s === first && !typed ? '' : undefined}
+          >
             <h3 id={`app-drawer-${section.id}`} className={styles.groupTitle}>
               {section.title}
             </h3>
-            {s === 0 && !typed && arrange}
+            {s === first && !typed && arrange}
           </div>
           {section.items.length === 0 ? (
             <p className={styles.none}>

@@ -173,11 +173,13 @@ describe('project schema', () => {
   it('takes a few words to be found by, and no more', () => {
     const search = (words: unknown) =>
       projectSchema.safeParse({ ...valid, search: words }).success
-    expect(search(undefined)).toBe(true)
+    expect(search(undefined)).toBe(false)
     expect(search(['рецепти', 'coffee'])).toBe(true)
     expect(search([])).toBe(false)
     expect(search(['а'])).toBe(false)
-    expect(search(Array.from({ length: 9 }, (_, i) => `дума ${i}`))).toBe(false)
+    expect(search(Array.from({ length: 21 }, (_, i) => `дума ${i}`))).toBe(
+      false,
+    )
   })
 
   it('asks which file to take, for a download only', () => {

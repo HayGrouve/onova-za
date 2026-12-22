@@ -30,8 +30,17 @@ describe('project icon', () => {
     for (const name of Object.keys(SILHOUETTES) as SilhouetteName[]) {
       const { d, viewBox } = glyph(name)
       const shape = SILHOUETTES[name]
-      // The outline is the board's own, whatever is cut out of it.
-      expect(d.split('Z')[0], name).toBe(shape.d.split('Z')[0])
+      // The board's own path, or one drawn again for this size that stays in
+      // the same box.
+      if (d !== shape.d) {
+        expect(['receipt', 'cakepops'], name).toContain(name)
+        for (const [, px, py] of d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)) {
+          expect(Number(px), name).toBeGreaterThanOrEqual(0)
+          expect(Number(px), name).toBeLessThanOrEqual(shape.w)
+          expect(Number(py), name).toBeGreaterThanOrEqual(0)
+          expect(Number(py), name).toBeLessThanOrEqual(shape.h)
+        }
+      }
       const [x, y, side] = viewBox.split(' ').map(Number)
       expect(x, name).toBeLessThan(0)
       expect(y, name).toBeLessThan(0)

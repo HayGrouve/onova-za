@@ -73,7 +73,7 @@ test('the project you point at finishes the phrase in the header', async ({
   for (let i = 0; i < 4; i++) await page.keyboard.press('Tab')
   const first = sheet.getByRole('link').first()
   await expect(first).toBeFocused()
-  await expect(blank).toHaveText('сметката')
+  await expect(blank).toHaveText(await first.innerText())
   await expect(first).toHaveAttribute('data-pointed', '')
   // The title is still the whole name of the dialog, and no more.
   await expect(sheet).toHaveAccessibleName('Приложенията на онова за')
@@ -274,6 +274,7 @@ test("a phone's Back asks the open drawer first", async ({ page }) => {
 
 test('on /en the tab speaks English, and the sheet says it does not', async ({
   page,
+  hasTouch,
 }) => {
   await page.goto('/en')
   await expect(trigger(page)).toHaveAccessibleName('Apps (in Bulgarian)')
@@ -287,6 +288,10 @@ test('on /en the tab speaks English, and the sheet says it does not', async ({
   const note = drawer(page).getByText('This list is in Bulgarian')
   await expect(note).toBeVisible()
   await expect(note).toHaveAttribute('lang', 'en')
+  // A finger cannot start a search, so it is not told about one.
+  await expect(drawer(page).getByText('Search it in English')).toBeVisible({
+    visible: !hasTouch,
+  })
   expect(
     await drawer(page)
       .getByRole('link')

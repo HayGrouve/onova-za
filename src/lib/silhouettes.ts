@@ -7,8 +7,9 @@
 // top edge and its width in the shape's own units, and its tilt in degrees.
 // It covers less than half of the shape and may stick out of it.
 //
-// A new shape: draw it about 250 units tall, add it here, name it in the
-// project's `silhouette`. Look at it at 200px and at 64px with no label.
+// A new shape: draw it about 250 units tall, its lowest point at the bottom of
+// its box, because it stands on the edge of a plate. Add it here, name it in
+// the project's `silhouette`. Look at it at 200px and at 64px with no label.
 
 type Spot = { x: number; y: number; w: number; tilt: number }
 
