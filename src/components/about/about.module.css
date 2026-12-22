@@ -54,6 +54,7 @@
   margin-top: 0.25rem;
   font-size: 1.125rem;
   line-height: 1.4;
+  text-wrap: balance;
   hyphens: manual;
 }
 .actions {
@@ -105,8 +106,7 @@
   text-decoration-thickness: 4px;
 }
 
-.lead,
-.leadTall {
+.lead {
   margin-top: 0.5rem;
 }
 .lead .proofHang {
@@ -128,21 +128,16 @@
 
 @media (max-width: 63.99rem) {
   /* The words beside the hanging, and the sides alternate. */
-  .leadTall,
-  .proofs > li,
-  .workList > li {
+  .proofs > li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
     align-items: center;
     gap: clamp(0.875rem, 4vw, 3rem);
   }
-  .proofs > li:nth-child(even) > :first-child,
-  .workList > li:nth-child(even) > :first-child {
+  .proofs > li:nth-child(even) > :first-child {
     order: 1;
   }
-  .leadTall .proofText,
-  .proofs .proofText,
-  .workList .proofText {
+  .proofs .proofText {
     margin-top: 0;
   }
 }
@@ -168,8 +163,7 @@
   .actions {
     margin-top: 1.875rem;
   }
-  .lead,
-  .leadTall {
+  .lead {
     margin-top: 0;
   }
   .lead .proofHang {
@@ -194,20 +188,17 @@
     gap: clamp(2rem, 4vw, 4rem);
     margin-top: 0;
   }
-
-  .leadTall {
-    display: grid;
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    align-items: end;
-    gap: 1.25rem;
-  }
 }
 
 /* ------------------------------------------------ the dictionary entry */
 
-.entry {
+/* The words and the shapes behind them. What follows the entry starts below
+   this box, so the shapes never reach it. */
+.entryTop {
   position: relative;
   isolation: isolate;
+}
+.entry {
   padding-block: clamp(2.5rem, 7vw, 6rem) clamp(2rem, 5vw, 4rem);
 }
 .term {
@@ -260,38 +251,37 @@
   fill: var(--contour);
 }
 .opener {
-  top: 4.5rem;
+  /* Turned, it reaches a little past its own box. */
+  bottom: 0.75rem;
   right: -2.25rem;
-  width: 9rem;
+  width: 8.5rem;
   rotate: 16deg;
 }
 .cap {
   display: none;
 }
 
-/* Every project, by its shape and its за-фраза. They run on like words, each
-   as wide as its own shape and name. */
+/* Every project, by its shape and its за-фраза, in a fixed grid: the word
+   beside its shape on a phone, under it where there is room. */
 .rack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.125rem 1rem;
-  margin-top: 1.5rem;
-}
-.rack li {
-  max-width: 7rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.75rem;
 }
 .rack a {
   display: grid;
-  gap: 0.5rem;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.625rem;
   font-weight: 700;
   line-height: 1.2;
   hyphens: manual;
 }
-.rack a {
-  justify-items: start;
-}
 .rack svg {
-  height: 3.5rem;
+  justify-self: center;
+  max-width: 100%;
+  height: 3rem;
 }
 .rack a:hover span {
   text-decoration: underline;
@@ -299,16 +289,39 @@
   text-underline-offset: 0.25em;
 }
 
+@media (max-width: 22.49rem) {
+  .rack a {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.5rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .rack {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+  }
+  .rack a {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 0.5rem;
+  }
+  .rack svg {
+    justify-self: start;
+    height: 3.5rem;
+  }
+}
+
 @media (min-width: 64rem) {
   .opener {
-    top: 0.75rem;
     right: 6vw;
     width: min(16.5vw, 14rem);
     rotate: 14deg;
   }
   .cap {
     display: block;
-    top: 21rem;
+    top: 15rem;
     right: 29vw;
     width: min(8vw, 7rem);
   }
@@ -323,7 +336,7 @@
 
 @media (min-width: 80rem) {
   .rack {
-    justify-content: space-between;
+    grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
   }
   .rack svg {
     height: 4.5rem;
@@ -400,15 +413,6 @@
 
 /* ------------------------------------------------- only on the English one */
 
-.work {
-  padding-bottom: clamp(2rem, 5vw, 4rem);
-}
-.workList {
-  display: grid;
-  gap: 1.5rem;
-  margin-top: 1rem;
-}
-
 .appsLede {
   max-width: 34rem;
   margin-top: 0.625rem;
@@ -443,7 +447,15 @@
 .ending {
   position: relative;
   isolation: isolate;
+  display: grid;
+  gap: 2.25rem;
   padding-block: clamp(2rem, 4.5vw, 4rem);
+}
+.howShort > p {
+  max-width: 28rem;
+  margin-top: 0.75rem;
+  font-size: 1.125rem;
+  line-height: 1.45;
 }
 .box {
   position: absolute;
@@ -463,30 +475,16 @@
 }
 
 @media (min-width: 64rem) {
-  /* The first is the largest, and the heading stands in the room above the
-     others. */
-  .work {
-    display: grid;
-    grid-template-columns: minmax(0, 14fr) minmax(0, 10fr) minmax(0, 10fr);
-    column-gap: clamp(2rem, 4vw, 4rem);
-  }
-  .work > .heading {
-    grid-area: 1 / 2 / 2 / 4;
-    align-self: start;
-    font-size: clamp(2.5rem, 5vw, 4.5rem);
-  }
-  .workList {
-    grid-area: 1 / 1 / 2 / 4;
-    grid-template-columns: subgrid;
-    align-items: end;
-    margin-top: 0;
-  }
   .apps > li {
     grid-template-columns: 7.5rem minmax(0, 1fr);
     gap: 1.75rem;
   }
   .apps svg {
     height: 7rem;
+  }
+  .ending {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(0, 3fr);
+    gap: clamp(2rem, 4vw, 4rem);
   }
   .box {
     right: 2.5rem;

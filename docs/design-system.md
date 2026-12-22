@@ -99,6 +99,7 @@ Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project 
 - `<Html>` (`components/language.tsx`) sets `lang` on the document from the path. Anything Bulgarian on `/en` carries `lang="bg"`; a test looks for what does not.
 - `/en` says about a project only what is in its own `en`: what it is the thing for, one honest line, and the client's name in Latin letters.
 - `PaintedName`: a name on two lines of one width, solved on the server. `Proof`: a hanging with words under it. `Entry`: "онова за" as a dictionary has it, beside the shape of the thing its example asks for. That shape is never named and is no project's, so it is not in `lib/silhouettes.ts`.
+- Each has its own `opengraph-image.tsx`, with his name. The letters behind “Искам сайт” and “Write to me” (`lib/contact.ts`) are the visitor's own: stems to finish, never questions put to him.
 - No portrait and nothing instead of one. The name, the work and the first person do it.
 
 ## Вход, Акаунт and the legal pages

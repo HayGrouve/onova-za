@@ -14,7 +14,7 @@ export default defineProject({
     'Сайтът на Pops and Love за ръчни кейк попс по поръчка: шест вкуса, кутия от 6 до 24 броя с цената пред теб и поръчка с едно съобщение.',
   en: {
     za: 'cake pops',
-    line: 'You fill a box with cake pops, watch the price as you go, and send the order on Viber.',
+    line: 'You fill a box with cake pops, see the price and order on Viber. In Bulgarian and English.',
     client: 'Pops and Love',
   },
   owner: 'client',

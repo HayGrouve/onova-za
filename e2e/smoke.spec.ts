@@ -229,6 +229,75 @@ test('За мен and the English page are a pair', async ({ page }) => {
   expect(await page.evaluate(() => 'stayed' in window)).toBe(true)
 })
 
+// Both name me, so neither is the site's own card.
+test('За мен and the English page have a share image of their own', async ({
+  page,
+  request,
+}) => {
+  for (const path of ['/za-men', '/en']) {
+    await page.goto(path)
+    const og = page.locator('meta[property="og:image"]')
+    await expect(og, path).toHaveCount(1)
+    const { pathname, search } = new URL(
+      (await og.getAttribute('content')) ?? '',
+    )
+    expect(pathname).toContain(`${path}/opengraph-image`)
+    const image = await request.get(pathname + search)
+    expect(image.status()).toBe(200)
+    expect(image.headers()['content-type']).toBe('image/png')
+  }
+})
+
+// Not a WCAG rule, so passesAxe does not ask.
+test('no heading level is skipped on За мен and the English page', async ({
+  page,
+}) => {
+  for (const path of ['/za-men', '/en']) {
+    await page.goto(path)
+    const { violations } = await new AxeBuilder({ page })
+      .withRules(['heading-order'])
+      .analyze()
+    expect(violations, path).toEqual([])
+  }
+})
+
+// The page is static, so the browser's own date picks the words.
+test('a legal change is announced, and then it is made', async ({ page }) => {
+  const privacy = page.getByRole('complementary', {
+    name: 'Промяна: Поверителността',
+  })
+  const processing = page.getByRole('complementary', {
+    name: 'Промяна: Условията за обработване',
+  })
+  await page.clock.setFixedTime('2026-12-10T12:00:00Z')
+  await page.goto('/vhod')
+  await expect(privacy).toContainText(
+    'Поверителността се променя от 16 декември 2026 г.',
+  )
+  await page.clock.setFixedTime('2026-12-22T12:00:00Z')
+  await page.goto('/vhod')
+  await expect(privacy).toContainText(
+    'Поверителността е променена от 16 декември 2026 г.',
+  )
+  await expect(processing).toContainText('се променят от 16 януари 2027 г.')
+  await page.clock.setFixedTime('2027-01-20T12:00:00Z')
+  await page.goto('/vhod')
+  await expect(processing).toContainText('са променени от 16 януари 2027 г.')
+  await expect(privacy).toHaveCount(0)
+})
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+  test('the Акаунт says what it needs', async ({ page }) => {
+    await page.goto('/akaunt')
+    // By element: getByText looks past what is in a <noscript>.
+    const line = page.locator('main noscript p')
+    await expect(line).toBeVisible()
+    await expect(line).toHaveText(/^Акаунтът работи с JavaScript\./)
+    await expect(page.getByText('Зареждам Акаунта ти.')).toBeHidden()
+  })
+})
+
 test('the English page is one step from every page', async ({ page }) => {
   for (const path of ['/', '/proekti', projectPages[0], '/usloviya', '/vhod']) {
     await page.goto(path)
