@@ -25,6 +25,9 @@ The site is the entry to one person's work: a marketing page and CV that wins pa
 - English on a phone: a visible link near "Кой прави това" on the home page is enough. The phone header stays Проекти, За мен, Вход.
 - The hero shows both kinds of work: at least one shape in its row is a client's.
 - Works from 320px wide; designed from 360.
+- Lift and hang: in the air the screen is straight (rotation passes through 0), then it hangs again on its own page with that page's tilt. It never lands smaller than it left, at any width.
+- On a phone a client's name for its work is at least as big as an app's, and a section heading is clearly bigger than both.
+- One folder and one line really adds a project: no other file has to change except the shape's path.
 
 ## The look
 
