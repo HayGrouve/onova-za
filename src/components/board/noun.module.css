@@ -1,0 +1,16 @@
+.noun {
+  display: block;
+  /* NOUN_EMS in noun.tsx, with a hair to spare for kerning. */
+  font-size: calc(var(--noun-w, 100cqi) / 6.5);
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-weight: 800;
+  line-height: 1;
+  hyphens: manual;
+}
+
+.line {
+  display: block;
+  /* Its first letter stands on the edge of the text below it. */
+  margin-left: -0.05em;
+  white-space: nowrap;
+}

@@ -365,7 +365,7 @@ function Vhod({
   return (
     <div className="grid gap-x-20 gap-y-14 pt-[clamp(2rem,5vw,3.5rem)] lg:grid-cols-2">
       <div className="w-full max-w-[30rem]">
-        <h1 className="font-display text-[clamp(3rem,6vw,4.5rem)] leading-[0.95] font-extrabold tracking-[-0.01em]">
+        <h1 className="font-display text-[clamp(2.25rem,5vw,3.75rem)] leading-none font-extrabold">
           Кой си?
         </h1>
         {(destination || (step === 'email' && !stuck)) && (
@@ -466,11 +466,11 @@ function Vhod({
       {shown.length > 0 && (
         <aside
           aria-labelledby="vhod-akaunt"
-          className="rounded-card lg:rounded-panel self-start bg-[color-mix(in_oklab,var(--surface)_70%,var(--background))] p-5 shadow-[inset_0_0_0_1px_var(--hairline)] sm:p-7"
+          className="bg-surface self-start p-5 sm:p-7"
         >
           <h2
             id="vhod-akaunt"
-            className="font-display text-[clamp(1.75rem,3vw,2.25rem)] leading-none font-extrabold"
+            className="font-display text-[clamp(1.375rem,2.4vw,1.75rem)] leading-none font-extrabold"
           >
             С един Акаунт влизаш в
           </h2>
@@ -491,16 +491,16 @@ function Vhod({
                   <span className="text-muted-foreground text-sm">
                     онова за
                   </span>{' '}
-                  <span className="font-display text-[1.625rem] leading-none font-extrabold">
+                  <span className="font-display text-[1.25rem] leading-none font-extrabold">
                     {p.za}
                   </span>
                 </span>
                 {p.slug === destination?.slug && (
-                  <span className="chip chip-wash">Отиваш тук</span>
+                  <span className="chip">Отиваш тук</span>
                 )}
                 {/* On a phone the address goes under the name, on every
                     row alike; with room it ends the line. */}
-                <span className="text-muted-foreground basis-full pl-[1.375rem] font-mono text-xs sm:ml-auto sm:basis-auto sm:pl-0">
+                <span className="text-muted-foreground address basis-full pl-[1.375rem] text-sm sm:ml-auto sm:basis-auto sm:pl-0">
                   {domain(p.origin)}
                 </span>
               </li>
@@ -634,7 +634,7 @@ function CodeStep({
         onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? 'vhod-error vhod-hint' : 'vhod-hint'}
-        className={`${FIELD} text-center font-mono text-2xl tracking-[0.4em]`}
+        className={`${FIELD} text-center text-2xl tracking-[0.4em] tabular-nums`}
       />
       <ErrorLine error={error} />
       <p id="vhod-hint" className="text-muted-foreground text-sm">

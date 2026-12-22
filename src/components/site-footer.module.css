@@ -1,22 +1,25 @@
 /* The footer is the site map: every project, the sections, the legal pages
-   and how to reach me, in the same order on every page (WCAG 3.2.6). */
+   and how to reach me, in the same order on every page (WCAG 3.2.6). It is
+   the foot of the board, painted in the colour of the shapes. */
 
 .footer {
-  margin-top: clamp(4rem, 8vw, 6rem);
+  margin-top: clamp(3rem, 7vw, 6rem);
   /* The last line ends above the app drawer's tab, which sits on the
      bottom edge of the page. */
-  padding-block: clamp(2.5rem, 5vw, 3.5rem)
+  padding-block: clamp(1.25rem, 4vw, 3rem)
     calc(var(--drawer-trigger-h) + var(--drawer-trigger-bottom) + 1.25rem);
-  /* A quiet band, a step off the page. */
-  background: color-mix(in oklab, var(--surface) 55%, var(--background));
-  box-shadow: inset 0 1px 0 var(--hairline);
-  font-size: 0.9375rem;
-  line-height: 1.4;
+  background: var(--contour);
+  line-height: 1.35;
+}
+/* A page that ends on a plate, or on a shape that stands on the footer,
+   says so with [data-flush]. */
+:global(body:has([data-flush])) .footer {
+  margin-top: 0;
 }
 
 .inner {
   display: grid;
-  gap: 2rem;
+  gap: 1rem;
 }
 
 /* ------------------------------------------------------ the dictionary line */
@@ -27,20 +30,19 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.375rem 1rem;
+  gap: 0.25rem 1rem;
 }
 
 .term {
   font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: 2rem;
+  font-size: 1.375rem;
   font-weight: 800;
+  font-stretch: 100%;
   line-height: 1;
-  letter-spacing: -0.01em;
 }
 
 .meaning {
   max-width: 40rem;
-  color: var(--muted-foreground);
   text-wrap: balance;
 }
 
@@ -49,19 +51,13 @@
 :global(body:has([data-definition])) .entry {
   display: none;
 }
-:global(body:has([data-definition])) .map {
-  padding-top: 0;
-  border-top: 0;
-}
 
 /* ----------------------------------------------------------------- the map */
 
 .map {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem 1.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--hairline);
+  gap: 0.75rem 1.25rem;
 }
 
 .projects,
@@ -70,37 +66,35 @@
 }
 
 .heading {
-  margin-bottom: 0.25rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--muted-foreground);
-}
-
-/* Every link is at least 36px tall on a phone (24px is the floor). */
-.list a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.25rem;
-  font-weight: 600;
-  hyphens: manual;
-}
-
-/* The projects, by what each is for. The list flows into columns, so it
-   stays compact as projects are added. */
-.projectList {
-  columns: 2;
-  column-gap: 1.5rem;
-}
-.projectList li {
-  break-inside: avoid;
-}
-.phrase {
+  margin-bottom: 0.125rem;
   font-weight: 400;
   color: var(--muted-foreground);
 }
 
-.address {
-  overflow-wrap: anywhere;
+/* Every link is at least 32px tall (24px is the floor). */
+.list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  font-weight: 700;
+  hyphens: manual;
+}
+
+/* The projects, by what each is for. The list flows into columns, so it
+   stays compact as projects are added; on a phone it runs like text. */
+.projectList {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.125rem;
+}
+.projectList li {
+  break-inside: avoid;
+}
+
+.contact .list {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
 }
 
 .maker {
@@ -108,39 +102,79 @@
   hyphens: manual;
 }
 
+/* An address says what it is, so a phone does without this heading. */
+@media (max-width: 39.99rem) {
+  /* The name does not need explaining twice on one small screen: /za-men
+     has the entry. */
+  .entry {
+    display: none;
+  }
+  .contact .list {
+    column-gap: 0.75rem;
+  }
+  .contact .heading {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
 @media (min-width: 40rem) {
+  .projectList {
+    display: block;
+    columns: 3;
+    column-gap: 1.25rem;
+  }
   .map {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .contact {
     grid-column: auto;
   }
-  .projectList {
-    columns: 3;
+  .contact .list {
+    display: block;
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  /* The address is the widest thing here. */
+  .map {
+    grid-template-columns: 1fr auto auto;
+  }
+  .projects {
+    grid-column: 1 / -1;
   }
 }
 
 @media (min-width: 64rem) {
   .map {
     grid-template-columns: minmax(0, 1fr) repeat(3, auto);
-    column-gap: clamp(2rem, 4vw, 4rem);
+    column-gap: clamp(2rem, 4vw, 4.5rem);
   }
   .projects {
     grid-column: auto;
   }
   .projectList {
     columns: 2;
-    column-gap: 2rem;
-    max-width: 26rem;
   }
-  .list a {
-    min-height: 2rem;
+  /* Who made it closes the first line, so the map is the last thing. */
+  .inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 1.5rem;
+  }
+  .map {
+    grid-column: 1 / -1;
+  }
+  .maker {
+    grid-area: 1 / 2;
+    align-self: end;
   }
 }
 
 @media (min-width: 80rem) {
   .projectList {
     columns: 3;
-    max-width: 38rem;
   }
 }

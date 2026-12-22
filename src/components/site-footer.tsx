@@ -27,21 +27,14 @@ export function SiteFooter() {
         <div className={styles.map}>
           <nav aria-labelledby="footer-proekti" className={styles.projects}>
             <h2 id="footer-proekti" className={styles.heading}>
-              Проекти
+              Онова за
             </h2>
             <ul className={`${styles.list} ${styles.projectList}`}>
               {projects.map((p) => (
                 <li key={p.slug}>
-                  <Link
-                    href={paths.project(p.slug)}
-                    className="link-quiet"
-                    // The phrase and the noun sit in separate boxes, which
-                    // screen readers otherwise run together.
-                    aria-label={`онова за ${p.za}`}
-                  >
-                    <span>
-                      <span className={styles.phrase}>онова за</span> {p.za}
-                    </span>
+                  <Link href={paths.project(p.slug)} className="link-quiet">
+                    <span className="sr-only">онова за </span>
+                    {p.za}
                   </Link>
                 </li>
               ))}
@@ -99,7 +92,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={`mailto:${author.email}`}
-                  className={`link-quiet ${styles.address}`}
+                  className="address link-quiet"
                 >
                   {author.email}
                 </a>

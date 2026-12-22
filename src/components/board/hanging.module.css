@@ -1,0 +1,69 @@
+/* A screen on its Контур. The light comes from the top left everywhere, so
+   the one hard shadow always falls down and to the right. */
+
+.hanging {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+}
+
+.shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--contour);
+}
+
+/* Where it hangs, and what it swings from. */
+.nail {
+  position: absolute;
+  transform-origin: 50% 0;
+}
+
+.screen {
+  --drop: 0.3125rem;
+  overflow: hidden;
+  rotate: var(--tilt);
+  transform-origin: 50% 0;
+  /* As round as the window or the phone it was taken on. */
+  border-radius: 1.2% / 1.9%;
+  background: var(--contour);
+  box-shadow: var(--drop) calc(var(--drop) * 1.25) 0 0 var(--cast);
+}
+.screen[data-frame='phone'] {
+  border-radius: 7.5% / 3.5%;
+}
+.screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 64rem) {
+  .screen {
+    --drop: 0.5rem;
+  }
+}
+
+/* Pointed at, it swings from its nail and settles. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :global([data-hangs]):hover .nail {
+    animation: swing 1000ms cubic-bezier(0.45, 0, 0.55, 1);
+  }
+}
+
+@keyframes swing {
+  16% {
+    rotate: 1.8deg;
+  }
+  38% {
+    rotate: -1.2deg;
+  }
+  60% {
+    rotate: 0.6deg;
+  }
+  80% {
+    rotate: -0.25deg;
+  }
+}

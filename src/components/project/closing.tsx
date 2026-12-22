@@ -26,14 +26,13 @@ export function Closing({ project: p }: { project: Project }) {
         </p>
         <p className={styles.closingFacts}>
           {live ? (
-            <span className={cn('font-mono', styles.closingHost)}>
+            <span className={cn('address', styles.closingHost)}>
               {domain(live)}
             </span>
           ) : (
             download && (
               <span>
-                Сваля се от{' '}
-                <span className="font-mono">{domain(download)}</span>.
+                Сваля се от <span className="address">{domain(download)}</span>.
               </span>
             )
           )}

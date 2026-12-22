@@ -1,89 +1,100 @@
+import { Hanging } from '@/components/board/hanging'
+import { NOUN_EMS, nounStretch } from '@/components/board/noun'
+import { Silhouette } from '@/components/board/silhouette'
 import { buttonVariants } from '@/components/ui/button'
-import type { CoveredProject } from '@/lib/shelves'
+import type { HungProject } from '@/lib/board'
+import { siteRequestMailto } from '@/lib/contact'
+import { paths } from '@/lib/paths'
+import { site } from '@/lib/site'
+import { stretch } from '@/lib/stretch'
 
 import styles from './hero.module.css'
-import { PauseOnHover, Rotator, RotatorTabs, Slide, Word } from './rotator'
-import { Stage } from './stage'
+import { HungNoun, Rack, Stage, StageProvider } from './stage'
 
-// Each word under the stage is a tab and each screen its panel.
-const tabId = (slug: string) => `hero-tab-${slug}`
-const panelId = (slug: string) => `hero-panel-${slug}`
-
-// "онова за ___": the blank turns through the projects and the stage beside
-// it shows each one's real screen, with the way to that project under it.
+// "онова за" and a blank. The blank holds a painted outline instead of a
+// word: the shape is there, the name is not. The first project's screen
+// drops onto it once, its noun springs into the line, and after that the
+// board waits for you to hang another.
 export function Hero({
   items,
-  shelvesId,
+  appsId,
 }: {
-  items: readonly CoveredProject[]
-  shelvesId: string
+  items: readonly HungProject[]
+  appsId: string
 }) {
   return (
     <section aria-labelledby="home-title">
-      <Rotator
-        hues={items.map((p) => p.hue)}
-        className={`shell ${styles.grid}`}
-      >
-        <div className={styles.copy}>
-          {/* The turning word is decoration, drawn by CSS: the heading's
-              text, read aloud or extracted, is always "онова за малките
-              полезни неща". */}
-          <h1 id="home-title" className={styles.title}>
-            <span className={styles.phrase}>онова за</span>{' '}
-            <span className={styles.blank} aria-hidden="true">
-              {items.map((p, i) => (
-                <Word
-                  key={p.slug}
-                  index={i}
-                  word={p.za}
-                  className={styles.word}
+      <StageProvider count={items.length}>
+        <div className={`shell ${styles.hero}`}>
+          <div className={styles.copy}>
+            {/* The noun is drawn by CSS: the heading's text, read aloud or
+                extracted, is always "онова за малките полезни неща". */}
+            <h1 id="home-title" className={styles.title}>
+              <span
+                className={styles.phrase}
+                style={{ fontStretch: `${stretch('онова за', NOUN_EMS)}%` }}
+              >
+                онова за
+              </span>{' '}
+              <span className={styles.blank} aria-hidden="true">
+                <HungNoun
+                  words={items.map((p) => ({
+                    za: p.za,
+                    stretch: nounStretch(p.za),
+                  }))}
                 />
-              ))}
-            </span>
-            <span className="sr-only">малките полезни неща</span>
-          </h1>
-          <p className={styles.lede}>
-            Малки приложения и сайтове. Не помниш как се казват, но знаеш за
-            какво са.
-          </p>
-          <div className={styles.actions}>
-            <a
-              href={`#${shelvesId}`}
-              className={buttonVariants({ size: 'lg' })}
-            >
-              Виж проектите
-            </a>
+              </span>
+              <span className="sr-only">малките полезни неща</span>
+            </h1>
+            <p className={styles.lede}>
+              Аз съм {site.author.name}, от {site.author.city}. Правя малки
+              приложения и сайтове по поръчка.
+            </p>
+            <div className={styles.actions}>
+              <a
+                href={siteRequestMailto}
+                className={buttonVariants({ size: 'lg' })}
+              >
+                Искам сайт
+              </a>
+              <a
+                href={`#${appsId}`}
+                className={buttonVariants({ variant: 'quiet', size: 'lg' })}
+              >
+                Виж приложенията
+              </a>
+            </div>
           </div>
-        </div>
 
-        {items.length > 0 && (
-          <div className={styles.stageColumn}>
-            {/* Only the showing slide is visible, so only its screenshot, its
-                alt text and its link are exposed to assistive tech. */}
-            <PauseOnHover className={styles.stage}>
-              {items.map((p, i) => (
-                <Slide
-                  key={p.slug}
-                  index={i}
-                  id={panelId(p.slug)}
-                  labelledBy={tabId(p.slug)}
-                  className={styles.slide}
-                >
-                  <Stage project={p} high={i === 0} />
-                </Slide>
-              ))}
-            </PauseOnHover>
-            <RotatorTabs
-              items={items.map((p) => ({
-                slug: p.slug,
-                za: p.za,
-                id: tabId(p.slug),
-                panelId: panelId(p.slug),
-              }))}
-            />
-          </div>
-        )}
-      </Rotator>
+          <Stage
+            items={items.map((p, i) => ({
+              slug: p.slug,
+              za: p.za,
+              href: paths.project(p.slug),
+              hanging: (
+                <Hanging
+                  project={p}
+                  role="stage"
+                  eager
+                  quality={i === 0 ? 85 : 75}
+                  sizes={
+                    p.cover.frame === 'phone'
+                      ? '(min-width: 64rem) 20vw, 34vw'
+                      : '(min-width: 64rem) 40vw, 56vw'
+                  }
+                />
+              ),
+            }))}
+          />
+          <Rack
+            items={items.map((p) => ({
+              slug: p.slug,
+              za: p.za,
+              shape: <Silhouette name={p.silhouette} />,
+            }))}
+          />
+        </div>
+      </StageProvider>
     </section>
   )
 }

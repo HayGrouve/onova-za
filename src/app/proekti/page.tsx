@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { GroupHeading } from '@/components/group-heading'
 import { ProjectIndex } from '@/components/index/project-index'
 import { JsonLd } from '@/components/json-ld'
-import { Status } from '@/components/project-card/status'
+import { Status } from '@/components/status'
 import { OWNERS, STATUSES } from '@/content/taxonomy'
 import { paths } from '@/lib/paths'
 import { projectCount } from '@/lib/project-facts'
@@ -39,7 +39,7 @@ export default function ProjectsPage() {
     <main id="main" className="shell">
       <JsonLd data={collectionGraph(projects)} />
       <header className="pt-[clamp(2rem,5vw,3.5rem)] pb-[clamp(1.75rem,3.5vw,2.5rem)]">
-        <h1 className="font-display text-[clamp(3rem,7vw,5.5rem)] leading-[0.95] font-extrabold tracking-[-0.01em]">
+        <h1 className="font-display text-[clamp(2.125rem,5.5vw,4.5rem)] leading-[1.02] font-extrabold">
           Всички проекти
         </h1>
         <p className="text-muted-foreground mt-4 max-w-[36rem] text-[1.0625rem] leading-normal sm:text-lg">

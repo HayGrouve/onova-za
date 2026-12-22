@@ -39,8 +39,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f5f7f9' },
-    { media: '(prefers-color-scheme: dark)', color: '#0d1013' },
+    { media: '(prefers-color-scheme: light)', color: '#1a69a4' },
+    { media: '(prefers-color-scheme: dark)', color: '#113652' },
   ],
 }
 
@@ -65,8 +65,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <SiteFooter />
         {/* Every project, one tap away: the tab at the bottom of the page
             and the drawer it pulls up. Installed on a phone, the hub starts
-            in it. */}
-        <AppDrawer groups={drawerGroups(projects)} />
+            in it. Its glass is a plate's, not the board's. */}
+        <div data-plate="" className="contents">
+          <AppDrawer groups={drawerGroups(projects)} />
+        </div>
         {onVercel && <Analytics />}
       </body>
     </html>

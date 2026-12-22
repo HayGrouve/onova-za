@@ -154,7 +154,7 @@ export function VhodTab({ user }: { user: UserResource }) {
                     {address.emailAddress}
                   </span>
                   {primary && <Badge>основен</Badge>}
-                  {!verified && <Badge variant="outline">не е потвърден</Badge>}
+                  {!verified && <Badge>не е потвърден</Badge>}
                 </p>
                 {!primary && (
                   <div className="-ml-3 flex flex-wrap gap-1 sm:ml-0">
@@ -373,7 +373,7 @@ function AddEmail({
         onChange={(e) => setCode(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className="max-w-48 font-mono text-lg tracking-[0.3em]"
+        className="max-w-48 text-lg tracking-[0.3em] tabular-nums"
       />
       {errorLine}
       <div className="mt-2 flex flex-wrap gap-2">

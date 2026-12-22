@@ -1,5 +1,6 @@
 import { nameAddsSomething, nameIsClient } from '@/lib/project-facts'
-import { Status } from '@/components/project-card/status'
+import { Noun } from '@/components/board/noun'
+import { Status } from '@/components/status'
 import { OWNERS, TYPES } from '@/content/taxonomy'
 import { domain } from '@/lib/domain'
 import type { Project } from '@/lib/project-schema'
@@ -36,7 +37,7 @@ function Facts({ project: p }: { project: Project }) {
         {p.links.live && (
           <li>
             <span className="sr-only">Адрес: </span>
-            <span className={cn('font-mono', styles.host)}>
+            <span className={cn('address', styles.host)}>
               {domain(p.links.live)}
             </span>
           </li>
@@ -61,8 +62,7 @@ export function Hero({ project: p }: { project: Project }) {
     <header className={styles.hero} data-frame={p.cover?.frame ?? 'none'}>
       <div className={styles.intro}>
         <h1 className={styles.title}>
-          <span className={styles.phrase}>онова за</span>{' '}
-          <span className={styles.noun}>{p.za}</span>
+          <span className={styles.phrase}>онова за</span> <Noun za={p.za} />
           {nameAddsSomething(p) && (
             <>
               <span className="sr-only">: </span>
@@ -70,9 +70,7 @@ export function Hero({ project: p }: { project: Project }) {
             </>
           )}
         </h1>
-        {/* Without a screenshot the panel carries the pitch, so the longer
-            description stands here instead (as on the project's card). */}
-        <p className={styles.pitch}>{p.cover ? p.pitch : p.description}</p>
+        <p className={styles.pitch}>{p.pitch}</p>
         <Facts project={p} />
         <Actions project={p} size="lg" slot="hero" note />
       </div>

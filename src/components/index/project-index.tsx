@@ -5,9 +5,8 @@ import {
 } from '@phosphor-icons/react/dist/ssr'
 import Link from 'next/link'
 
-import { Status } from '@/components/project-card/status'
+import { Status } from '@/components/status'
 import { TYPES } from '@/content/taxonomy'
-import { accent } from '@/lib/accent'
 import { domain } from '@/lib/domain'
 import { paths } from '@/lib/paths'
 import { nameAddsSomething, yearsLabel } from '@/lib/project-facts'
@@ -43,7 +42,7 @@ function Address({ project: p }: { project: Project }) {
 // is spelled out.
 function Row({ project: p }: { project: Project }) {
   return (
-    <tr role="row" className={styles.row} {...accent(p.hue)}>
+    <tr role="row" className={styles.row}>
       <th role="rowheader" scope="row" className={styles.project}>
         <Link href={paths.project(p.slug)} className={styles.link}>
           <span className={styles.phrase}>онова за</span>{' '}

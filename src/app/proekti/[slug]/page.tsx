@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { BoardItem } from '@/components/board/board-item'
 import { Inline } from '@/components/inline'
 import { JsonLd } from '@/components/json-ld'
 import { Actions } from '@/components/project/actions'
@@ -11,9 +12,6 @@ import { Hero } from '@/components/project/hero'
 import styles from '@/components/project/project.module.css'
 import { ShotFigure } from '@/components/project/shot'
 import { StickyCta } from '@/components/project/sticky-cta'
-import { ProjectCard } from '@/components/project-card/project-card'
-import { accent } from '@/lib/accent'
-import { domain } from '@/lib/domain'
 import { paths } from '@/lib/paths'
 import { getProject, projects, relatedTo } from '@/lib/projects'
 import { pageMeta, projectGraph, projectTitle } from '@/lib/seo'
@@ -51,10 +49,9 @@ export default async function ProjectPage({
   if (!p) notFound()
 
   const related = relatedTo(p)
-  const host = p.links.live && domain(p.links.live)
 
   return (
-    <main id="main" className="shell" {...accent(p.hue)}>
+    <main id="main" className="shell overflow-x-clip">
       <JsonLd data={projectGraph(p)} />
 
       <Breadcrumb project={p} />
@@ -74,7 +71,7 @@ export default async function ProjectPage({
               data-phones={p.screens.filter((s) => s.frame === 'phone').length}
             >
               {p.screens.map((shot) => (
-                <ShotFigure key={shot.alt} shot={shot} host={host} />
+                <ShotFigure key={shot.alt} shot={shot} />
               ))}
             </div>
           )}
@@ -86,11 +83,11 @@ export default async function ProjectPage({
           <h2 id="oshte" className={styles.heading}>
             Още онова за...
           </h2>
-          {/* Never a card for this page's own project: relatedTo leaves it
-              out, and its cover's transition name must stay unique. */}
-          <ul className={styles.cards}>
+          {/* Never this page's own project: relatedTo leaves it out, and its
+              screen's transition name must stay unique. */}
+          <ul className={styles.board}>
             {related.map((r) => (
-              <ProjectCard key={r.slug} project={r} headingLevel="h3" />
+              <BoardItem key={r.slug} project={r} layout="under" />
             ))}
           </ul>
         </section>

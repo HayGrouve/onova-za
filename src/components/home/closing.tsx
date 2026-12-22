@@ -1,43 +1,55 @@
-import { EnvelopeSimple } from '@phosphor-icons/react/dist/ssr'
 import Link from 'next/link'
 
-import { Name } from '@/components/inline'
+import { Silhouette } from '@/components/board/silhouette'
 import { buttonVariants } from '@/components/ui/button'
+import { mailto, siteRequestMailto } from '@/lib/contact'
 import { paths } from '@/lib/paths'
 import { site } from '@/lib/site'
 
-import styles from './closing.module.css'
+import styles from './home.module.css'
 
-const TITLE_ID = 'koy-pravi-tova'
-
-// The last thing on the page: who makes all this, and how to reach him. The
-// footer right under it explains the name, so this does not.
-export function Closing({ onlyOwn }: { onlyOwn: boolean }) {
+// Who makes all this, and the last word: a shape nobody has named yet, and
+// how to write to me about it. The box stands on the footer, painted in the
+// same blue.
+export function Closing() {
+  const { author } = site
   return (
-    <section className={`shell ${styles.closing}`} aria-labelledby={TITLE_ID}>
-      <div className={styles.text}>
-        <h2 id={TITLE_ID} className={styles.title}>
-          Кой прави това?
+    <div data-flush="" className={`shell ${styles.closing}`}>
+      <section aria-labelledby="koy-pravi-tova" className={styles.maker}>
+        <h2 id="koy-pravi-tova" className={styles.subheading}>
+          Кой прави това
         </h2>
-        <p className={styles.maker}>
-          Аз, <Name>{site.author.name}</Name>, от {site.author.city}. Правя
-          малки неща в мрежата, които сам бих ползвал.
-          {onlyOwn && ' Всичко тук е мое.'}
+        <p>
+          {author.name}, от {author.city}. Моите приложения са малки неща, които
+          сам бих ползвал. Кръщавам ги по работата им, защото така ги търсиш.
         </p>
-      </div>
-      <p className={styles.links}>
-        <Link href={paths.about()} className={buttonVariants()}>
+        <Link
+          href={paths.about()}
+          className={buttonVariants({ variant: 'quiet' })}
+        >
           Повече за мен
         </Link>
-        {/* "Пиши ми" opens a letter to me, here and on /za-men. */}
-        <a
-          href={`mailto:${site.author.email}`}
-          className={buttonVariants({ variant: 'secondary' })}
-        >
-          <EnvelopeSimple weight="bold" aria-hidden="true" />
-          Пиши ми
-        </a>
-      </p>
-    </section>
+      </section>
+
+      <section aria-labelledby="pishi-mi" className={styles.contact}>
+        <h2 id="pishi-mi" className={styles.heading}>
+          А твоето онова за какво е?
+        </h2>
+        <p>Напиши ми какво трябва да върши. Името ще го измислим после.</p>
+        <div className={styles.contactActions}>
+          <a
+            href={siteRequestMailto}
+            className={buttonVariants({ size: 'lg' })}
+          >
+            Искам сайт
+          </a>
+          <a href={mailto} className={`address ${styles.email}`}>
+            {author.email}
+          </a>
+        </div>
+      </section>
+
+      <Silhouette name="box" className={styles.box} />
+    </div>
   )
 }

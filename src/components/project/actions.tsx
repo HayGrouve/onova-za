@@ -51,7 +51,7 @@ export function Actions({
       ))}
       {note && download && !p.links.live && (
         <span className={styles.from}>
-          от <span className="font-mono">{domain(download)}</span>
+          от <span className="address">{domain(download)}</span>
         </span>
       )}
     </div>

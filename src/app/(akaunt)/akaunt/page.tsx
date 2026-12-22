@@ -32,7 +32,7 @@ const projects: PanelProject[] = akauntProjects.map((p) => ({
 export default function AkauntPage() {
   return (
     <main id="main" className="shell pt-[clamp(2rem,5vw,3.5rem)] pb-24">
-      <h1 className="font-display text-[clamp(2.5rem,5vw,3.5rem)] leading-none font-extrabold">
+      <h1 className="font-display text-[clamp(2.125rem,4.5vw,3.25rem)] leading-none font-extrabold">
         Акаунт
       </h1>
       <LegalNotices changes={materialChanges} />

@@ -16,6 +16,9 @@ export default function GlobalError({ retry }: { retry: () => void }) {
           fontFamily: 'system-ui, sans-serif',
           lineHeight: 1.5,
           colorScheme: 'light dark',
+          // The Табло and its ink, as in globals.css.
+          background: 'light-dark(#1a69a4, #113652)',
+          color: 'light-dark(#ffffff, #eaf4fb)',
         }}
       >
         <title>Нещо се счупи | онова за</title>
@@ -29,13 +32,34 @@ export default function GlobalError({ retry }: { retry: () => void }) {
           <button
             type="button"
             onClick={() => retry()}
-            style={{ font: 'inherit', padding: '0.6rem 1.1rem' }}
+            style={{
+              font: 'inherit',
+              fontWeight: 800,
+              minHeight: '2.75rem',
+              padding: '0.6rem 1.1rem',
+              border: 0,
+              borderRadius: 3,
+              background: 'light-dark(#ffffff, #eaf4fb)',
+              color: 'light-dark(#1a69a4, #113652)',
+              boxShadow: '4px 4px 0 light-dark(#08304f, #02121e)',
+            }}
           >
             Опитай пак
           </button>{' '}
           {/* A full page load on purpose: the root layout is what broke. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/" style={{ marginLeft: '0.75rem' }}>
+          <a
+            href="/"
+            style={{
+              display: 'inline-block',
+              marginLeft: '0.75rem',
+              padding: '0.6rem 0.25rem',
+              color: 'inherit',
+              fontWeight: 800,
+              textDecorationThickness: 3,
+              textUnderlineOffset: '0.375em',
+            }}
+          >
             Към началото
           </a>
         </main>

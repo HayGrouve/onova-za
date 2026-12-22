@@ -1,0 +1,104 @@
+import type { CSSProperties } from 'react'
+
+import { STATUSES } from '@/content/taxonomy'
+import { kindOf } from '@/lib/board'
+import { measure } from '@/lib/hanging'
+import { nameAddsSomething, nameIsClient } from '@/lib/project-facts'
+import type { Project } from '@/lib/project-schema'
+
+import styles from './board-item.module.css'
+import { Hanging } from './hanging'
+import { Noun } from './noun'
+import { ProjectActions } from './project-actions'
+
+// How wide the screenshot itself gets in each place, for next/image.
+const SIZES = {
+  wide: '(min-width: 90rem) 600px, (min-width: 64rem) 44vw, 48vw',
+  tall: '(min-width: 90rem) 230px, (min-width: 64rem) 17vw, 26vw',
+  bare: '1px',
+}
+
+// Words a stranger needs before pressing "Отвори": that it is not simply
+// working, whether it asks for an Акаунт, or needs a computer.
+function entry(p: Project) {
+  if (p.status !== 'live') return `${STATUSES[p.status].label}.`
+  if (p.owner === 'client') return undefined
+  if (p.akaunt) return 'С Акаунт.'
+  if (p.type === 'desktop') return 'За компютъра.'
+  return 'Без Вход.'
+}
+
+// A project hanging on the Табло, with its noun and what it does beside it:
+// the one way to show a project in a list. It is an <li>, so it goes into a
+// <ul>. On a phone the hanging and the words stand side by side; `layout`
+// says how they stand on a wide screen. Show one per project on a page: the
+// screen's transition name must be unique.
+export function BoardItem({
+  project: p,
+  headingLevel: Heading = 'h3',
+  layout = kindOf(p) === 'tall' ? 'side' : 'under',
+  share,
+  sizes,
+  className,
+}: {
+  project: Project
+  headingLevel?: 'h2' | 'h3'
+  layout?: 'side' | 'under'
+  // Its share of a row on a wide screen, 0 to 1 (lib/board.ts).
+  share?: number
+  sizes?: string
+  className?: string
+}) {
+  const note = entry(p)
+  // The client by name, or the product's own name when it has one.
+  const { spot, w } = measure(p)
+  const name = p.client?.name ?? (nameAddsSomething(p) ? p.name : undefined)
+  return (
+    <li
+      data-hangs=""
+      data-kind={kindOf(p)}
+      data-layout={layout}
+      // The screen stands at the left edge, so that side stays on the page.
+      data-screen-left={spot && spot.x <= 0 ? '' : undefined}
+      className={className ? `${styles.item} ${className}` : styles.item}
+      style={
+        {
+          '--share': share,
+          // How much of the hanging's width is the screen.
+          '--screen': spot ? Math.round((spot.w / w) * 1000) / 1000 : undefined,
+        } as CSSProperties
+      }
+    >
+      <Hanging
+        project={p}
+        sizes={sizes ?? SIZES[kindOf(p)]}
+        className={styles.hang}
+      />
+      <div className={styles.text}>
+        <div>
+          <Heading>
+            <span className="sr-only">онова за </span>
+            <Noun za={p.za} className={styles.noun} />
+          </Heading>
+          {name && (
+            <p className={styles.name}>
+              {p.client && !nameIsClient(p) ? `${p.name}, ${name}` : name}
+            </p>
+          )}
+        </div>
+        <div>
+          <p className={styles.pitch}>
+            {p.pitch}
+            {note && (
+              <>
+                {' '}
+                <span className={styles.note}>{note}</span>
+              </>
+            )}
+          </p>
+          <ProjectActions project={p} />
+        </div>
+      </div>
+    </li>
+  )
+}

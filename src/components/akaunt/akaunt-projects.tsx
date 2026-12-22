@@ -23,16 +23,16 @@ export function AkauntProjects({
         <li
           key={p.slug}
           {...accent(p.hue)}
-          className="bg-wash rounded-control flex min-h-16 flex-wrap items-center gap-x-4 gap-y-1 py-2.5 pr-2.5 pl-4 shadow-[inset_0_0_0_1px_var(--wash-edge)]"
+          className="bg-wash rounded-control flex min-h-16 flex-wrap items-center gap-x-4 gap-y-1 py-2.5 pr-2.5 pl-4"
         >
           <div className="min-w-0 flex-1">
             <span className="block leading-none whitespace-nowrap">
               <span className="text-muted-foreground text-sm">онова за</span>{' '}
-              <span className="font-display text-[1.75rem] leading-none font-extrabold">
+              <span className="font-display text-[1.25rem] leading-none font-extrabold">
                 {p.za}
               </span>
             </span>
-            <span className="text-muted-foreground mt-1 block font-mono text-xs">
+            <span className="text-muted-foreground address mt-1 block text-sm">
               {domain(p.origin)}
             </span>
           </div>

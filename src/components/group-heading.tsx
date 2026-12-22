@@ -16,7 +16,7 @@ export function GroupHeading({
       className={
         only
           ? 'sr-only'
-          : 'font-display mb-4 text-[clamp(1.75rem,3vw,2.25rem)] leading-none font-extrabold tracking-[-0.005em]'
+          : 'font-display mb-4 text-[clamp(1.5rem,2.6vw,2rem)] leading-none font-extrabold'
       }
     >
       {children}

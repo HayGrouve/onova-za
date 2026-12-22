@@ -13,8 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: `/?${DRAWER_QUERY_PARAM}=1`,
     scope: '/',
     display: 'standalone',
-    background_color: '#f5f7f9',
-    theme_color: '#f5f7f9',
+    background_color: '#1a69a4',
+    theme_color: '#1a69a4',
     icons: [
       {
         src: '/manifest-icon/192',

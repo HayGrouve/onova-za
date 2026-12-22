@@ -1,16 +1,16 @@
-import { ArrowUpRight, EnvelopeSimple } from '@phosphor-icons/react/dist/ssr'
+import { EnvelopeSimple } from '@phosphor-icons/react/dist/ssr'
 import type { Metadata, Route } from 'next'
 import Link from 'next/link'
 import { Fragment } from 'react'
 
 import { JsonLd } from '@/components/json-ld'
-import { ProjectCard } from '@/components/project-card/project-card'
+import { BoardItem } from '@/components/board/board-item'
 import { buttonVariants } from '@/components/ui/button'
 import { paths } from '@/lib/paths'
 import { nameAddsSomething, projectCount } from '@/lib/project-facts'
-import { projects } from '@/lib/projects'
+import { clientProjects, ownProjects, projects } from '@/lib/projects'
 import { pageMeta, profileGraph } from '@/lib/seo'
-import { heroProjects, shelves } from '@/lib/shelves'
+import { heroProjects } from '@/lib/board'
 import { site } from '@/lib/site'
 
 export const metadata: Metadata = pageMeta({
@@ -32,32 +32,29 @@ const lastUpdate =
 const examples = projects.slice(0, 3)
 // A project with a name of its own shows that it has both.
 const named = projects.find(nameAddsSomething)
-// The same Рафтове as the home page, each with its count and its anchor there.
-const shelfCounts = shelves(projects).map((shelf) => ({
-  id: shelf.id,
-  // "С един Акаунт" inside a sentence: "4 с един Акаунт".
-  label: `${shelf.projects.length} ${shelf.title[0].toLocaleLowerCase('bg')}${shelf.title.slice(1)}`,
-  href: `${paths.home()}#${shelf.id}` as Route,
-}))
+const counts = [
+  { label: 'мои приложения', href: '#prilozheniya', count: ownProjects.length },
+  { label: 'за клиенти', href: '#za-klienti', count: clientProjects.length },
+].filter((c) => c.count > 0)
 const withAkaunt = projects.some((p) => p.akaunt)
 // A few to look at, picked the way the home page's hero picks.
 const shown = heroProjects(projects, 3)
 
 const h2 =
-  'font-display text-[clamp(2rem,3.4vw,2.75rem)] leading-none font-extrabold tracking-[-0.005em]'
+  'font-display text-[clamp(1.5rem,3vw,2.5rem)] leading-none font-extrabold'
 const prose = 'text-[1.0625rem] leading-relaxed'
 
 export default function AboutPage() {
   const { author } = site
   return (
-    <main id="main" className="shell">
+    <main id="main" className="shell overflow-x-clip">
       <JsonLd data={profileGraph(lastUpdate)} />
 
       {/* On a wide screen the contact card stands beside the name and the
           story runs under both; on a phone it comes after the story. */}
       <div className="grid gap-y-12 pt-[clamp(2rem,5vw,3.5rem)] lg:grid-cols-[minmax(0,1fr)_21.5rem] lg:gap-x-16 lg:gap-y-16">
         <header className="lg:col-start-1 lg:row-start-1">
-          <h1 className="font-display text-[clamp(3rem,7vw,5.5rem)] leading-[0.95] font-extrabold tracking-[-0.01em]">
+          <h1 className="font-display text-[clamp(2.125rem,5.5vw,4.5rem)] leading-[1.02] font-extrabold">
             {author.name}
           </h1>
           <p className="mt-4 text-xl leading-snug font-semibold sm:text-[1.375rem]">
@@ -81,10 +78,10 @@ export default function AboutPage() {
               footer to leave its own copy out (site-footer.module.css). */}
           <dl
             data-definition=""
-            className="rounded-card md:rounded-panel flex flex-col justify-center bg-[color-mix(in_oklab,var(--surface)_70%,var(--background))] p-6 shadow-[inset_0_0_0_1px_var(--hairline)] sm:p-9 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:p-11"
+            className="bg-surface flex flex-col justify-center p-6 sm:p-9 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:p-11"
           >
             <dt className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <span className="font-display text-[clamp(3rem,6vw,5rem)] leading-[0.9] font-extrabold tracking-[-0.01em]">
+              <span className="font-display text-[clamp(2.25rem,5vw,4rem)] leading-none font-extrabold">
                 онова за
               </span>
               <i className="text-muted-foreground text-lg">разг.</i>
@@ -130,11 +127,11 @@ export default function AboutPage() {
 
         <section
           aria-labelledby="pishi-mi"
-          className="rounded-card bg-raised shadow-raised p-6 lg:col-start-2 lg:row-start-1 lg:self-start"
+          className="bg-raised p-6 lg:col-start-2 lg:row-start-1 lg:self-start"
         >
           <h2
             id="pishi-mi"
-            className="font-display text-[2rem] leading-none font-extrabold tracking-[-0.005em]"
+            className="font-display text-[1.75rem] leading-none font-extrabold"
           >
             Връзка
           </h2>
@@ -145,27 +142,25 @@ export default function AboutPage() {
             </a>
           </div>
           {/* The address in full, to read or copy. */}
-          <p className="text-muted-foreground mt-3 font-mono text-[0.8125rem] leading-normal">
+          <p className="text-muted-foreground address mt-3 text-[0.9375rem] leading-normal">
             {author.email}
           </p>
           {/* Contact first, then profiles: the footer's order. */}
-          <ul className="border-hairline mt-5 flex flex-wrap gap-2 border-t pt-5">
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
             <li>
               <a
                 href={author.profiles.github}
-                className={buttonVariants({ variant: 'secondary' })}
+                className={buttonVariants({ variant: 'quiet' })}
               >
                 GitHub
-                <ArrowUpRight aria-hidden="true" />
               </a>
             </li>
             <li>
               <a
                 href={author.profiles.linkedin}
-                className={buttonVariants({ variant: 'secondary' })}
+                className={buttonVariants({ variant: 'quiet' })}
               >
                 LinkedIn
-                <ArrowUpRight aria-hidden="true" />
               </a>
             </li>
           </ul>
@@ -186,14 +181,14 @@ export default function AboutPage() {
                 className={`text-muted-foreground mt-3 max-w-[40rem] ${prose}`}
               >
                 {projectCount(projects.length)}:{' '}
-                {shelfCounts.map((shelf, i) => (
-                  <Fragment key={shelf.id}>
-                    {i > 0 && (i === shelfCounts.length - 1 ? ' и ' : ', ')}
+                {counts.map((c, i) => (
+                  <Fragment key={c.href}>
+                    {i > 0 && ' и '}
                     <Link
-                      href={shelf.href}
-                      className="link-prose text-foreground hyphens-manual"
+                      href={`${paths.home()}${c.href}` as Route}
+                      className="link-prose hyphens-manual"
                     >
-                      {shelf.label}
+                      {c.count} {c.label}
                     </Link>
                   </Fragment>
                 ))}
@@ -212,9 +207,9 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <ul className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-7 grid gap-8 lg:grid-cols-3 lg:gap-12">
             {shown.map((p) => (
-              <ProjectCard key={p.slug} project={p} headingLevel="h3" />
+              <BoardItem key={p.slug} project={p} layout="under" />
             ))}
           </ul>
         </section>
@@ -226,7 +221,7 @@ export default function AboutPage() {
       <section
         lang="en"
         aria-labelledby="in-english"
-        className="border-hairline mt-[clamp(3.5rem,7vw,5.5rem)] max-w-[40rem] border-t pt-8"
+        className="mt-[clamp(3.5rem,7vw,5.5rem)] max-w-[40rem]"
       >
         <h2 id="in-english" className="text-lg leading-snug font-semibold">
           In English

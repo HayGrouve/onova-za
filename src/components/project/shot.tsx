@@ -1,22 +1,24 @@
+import Image from 'next/image'
+
 import type { Shot } from '@/lib/project-schema'
 
-import { Framed } from './cover'
 import styles from './project.module.css'
 
-// One more screen of the project, on a small wash of its hue, with what it
+// One more screen of the project in its true proportions, with what it
 // shows written underneath.
-export function ShotFigure({ shot, host }: { shot: Shot; host?: string }) {
+export function ShotFigure({ shot }: { shot: Shot }) {
   return (
     <figure className={styles.shot} data-frame={shot.frame}>
-      <div className={styles.shotMat}>
-        <Framed
-          shot={shot}
-          host={host}
+      <div className={styles.shotScreen}>
+        <Image
+          src={shot.src}
+          alt={shot.alt}
           sizes={
             shot.frame === 'phone'
-              ? '(min-width: 480px) 240px, 56vw'
-              : '(min-width: 1024px) 620px, 88vw'
+              ? '(min-width: 480px) 280px, 70vw'
+              : '(min-width: 1024px) 900px, 90vw'
           }
+          quality={85}
         />
       </div>
       {shot.caption && (

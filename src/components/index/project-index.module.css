@@ -1,6 +1,6 @@
 /* The Индекс: every project as one row on a raised surface, with its
    Статус, Вид, years and address. A table with columns on a wide screen, a
-   stacked list below that. Colour only in the за-фраза. */
+   stacked list below that. */
 
 .table {
   display: block;
@@ -79,16 +79,12 @@
   color: var(--muted-foreground);
 }
 
-/* The biggest text in the row, in the project's own hue. */
+/* The biggest text in the row. */
 .noun {
   font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: 2rem;
+  font-size: 1.5rem;
   font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.005em;
-  /* --tint at display size reads loud on dark: same hue, calmer chroma.
-     Still above 7:1 on the dark page for every allowed hue. */
-  color: light-dark(var(--tint), oklch(0.84 0.07 var(--h)));
+  line-height: 1.05;
 }
 
 .pitch {
@@ -141,9 +137,6 @@
 }
 
 .host {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.8125rem;
-  font-weight: 400;
   overflow-wrap: anywhere;
 }
 

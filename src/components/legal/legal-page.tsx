@@ -9,6 +9,8 @@ import {
   type ProjectAnchor,
 } from '@/lib/legal'
 
+import { Plate } from '@/components/board/plate'
+
 import styles from './legal-page.module.css'
 
 export type LegalSection = {
@@ -39,88 +41,90 @@ export function LegalPage({
   const since = effectiveDate(changes)
   const ahead = changes.find((c) => c.announced)?.date
   return (
-    <main id="main" className="shell pb-[clamp(3rem,7vw,5rem)]">
-      {head}
-      <header className="max-w-[42rem] pt-[clamp(2rem,5vw,3.5rem)]">
-        <h1 className="font-display text-[clamp(2.75rem,6vw,4.5rem)] leading-[0.95] font-extrabold tracking-[-0.01em]">
-          {title}
-        </h1>
-        <p className="mt-4 text-xl leading-snug">{lead}</p>
-        <p className="text-muted-foreground mt-4 text-[0.9375rem]">
-          В сила от <time dateTime={since}>{formatLegalDate(since)}</time>
-          {/* True before and after that day, so the static page never lies. */}
-          {ahead && (
-            <>
-              , с промяна от{' '}
-              <time dateTime={ahead}>{formatLegalDate(ahead)}</time>
-            </>
-          )}
-        </p>
-      </header>
+    <Plate as="main" id="main" data-flush="">
+      <div className="shell pb-[clamp(3rem,7vw,5rem)]">
+        {head}
+        <header className="max-w-[42rem] pt-[clamp(2rem,5vw,3.5rem)]">
+          <h1 className="font-display text-[clamp(1.75rem,5vw,3.75rem)] leading-[1.05] font-extrabold hyphens-manual">
+            {title}
+          </h1>
+          <p className="mt-4 text-xl leading-snug">{lead}</p>
+          <p className="text-muted-foreground mt-4 text-[0.9375rem]">
+            В сила от <time dateTime={since}>{formatLegalDate(since)}</time>
+            {/* True before and after that day, so the static page never lies. */}
+            {ahead && (
+              <>
+                , с промяна от{' '}
+                <time dateTime={ahead}>{formatLegalDate(ahead)}</time>
+              </>
+            )}
+          </p>
+        </header>
 
-      {/* On a phone the contents would fill the first screen, so they fold
+        {/* On a phone the contents would fill the first screen, so they fold
           away; from a laptop up they stay beside the text (below). */}
-      <nav aria-label="Съдържание" className="mt-8 max-w-[42rem] lg:hidden">
-        <details className="group bg-raised shadow-raised rounded-card">
-          <summary className="rounded-card flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 font-bold [&::-webkit-details-marker]:hidden">
-            Съдържание
-            <CaretDown
-              weight="bold"
-              aria-hidden="true"
-              className="size-4 group-open:rotate-180 motion-safe:transition-transform"
-            />
-          </summary>
-          <ol className="px-4 pb-2">
-            {sections.map((s) => (
-              <li key={s.id} className="border-border border-t">
-                <a href={`#${s.id}`} className="link-quiet block py-3">
-                  {s.title}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </details>
-      </nav>
-
-      <div className="mt-8 grid gap-12 lg:mt-[clamp(2.5rem,5vw,3.5rem)] lg:grid-cols-[minmax(0,42rem)_17rem] lg:justify-between">
-        <article
-          className={`${styles.prose} max-w-[65ch] text-[1.0625rem] leading-relaxed`}
-        >
-          {sections.map((s) => (
-            <section
-              key={s.id}
-              aria-labelledby={s.id}
-              className="border-border border-t py-[clamp(2rem,4vw,2.75rem)] first:border-t-0 first:pt-0 last:pb-0"
-            >
-              <h2
-                id={s.id}
-                className="font-display text-[clamp(1.75rem,2.6vw,2.125rem)] leading-none font-extrabold"
-              >
-                {s.title}
-              </h2>
-              <div className="[&_a]:link-prose [&_code]:bg-surface [&_li]:marker:text-muted-foreground mt-4 space-y-4 [&_code]:rounded-sm [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.9em] [&_h3]:pt-3 [&_h3]:text-lg [&_h3]:leading-snug [&_h3]:font-bold [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
-                {s.body}
-              </div>
-            </section>
-          ))}
-        </article>
-
-        <nav aria-labelledby="sadarzhanie" className="hidden lg:block">
-          <div className="lg:sticky-below-header max-h-[calc(100dvh-var(--header-h)-3rem)] overflow-y-auto">
-            <h2 id="sadarzhanie" className="font-bold">
+        <nav aria-label="Съдържание" className="mt-8 max-w-[42rem] lg:hidden">
+          <details className="group bg-surface">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 font-bold [&::-webkit-details-marker]:hidden">
               Съдържание
-            </h2>
-            <ol className={`${styles.toc} mt-3`}>
+              <CaretDown
+                weight="bold"
+                aria-hidden="true"
+                className="size-4 group-open:rotate-180 motion-safe:transition-transform"
+              />
+            </summary>
+            <ol className="px-4 pb-2">
               {sections.map((s) => (
-                <li key={s.id}>
-                  <a href={`#${s.id}`}>{s.title}</a>
+                <li key={s.id} className="border-border border-t">
+                  <a href={`#${s.id}`} className="link-quiet block py-3">
+                    {s.title}
+                  </a>
                 </li>
               ))}
             </ol>
-          </div>
+          </details>
         </nav>
+
+        <div className="mt-8 grid gap-12 lg:mt-[clamp(2.5rem,5vw,3.5rem)] lg:grid-cols-[minmax(0,42rem)_17rem] lg:justify-between">
+          <article
+            className={`${styles.prose} max-w-[65ch] text-[1.0625rem] leading-relaxed`}
+          >
+            {sections.map((s) => (
+              <section
+                key={s.id}
+                aria-labelledby={s.id}
+                className="border-border border-t py-[clamp(2rem,4vw,2.75rem)] first:border-t-0 first:pt-0 last:pb-0"
+              >
+                <h2
+                  id={s.id}
+                  className="font-display text-[clamp(1.25rem,2.2vw,1.75rem)] leading-tight font-extrabold"
+                >
+                  {s.title}
+                </h2>
+                <div className="[&_a]:link-prose [&_code]:bg-surface [&_li]:marker:text-muted-foreground mt-4 space-y-4 [&_code]:rounded-sm [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[0.9em] [&_h3]:pt-3 [&_h3]:text-lg [&_h3]:leading-snug [&_h3]:font-bold [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+                  {s.body}
+                </div>
+              </section>
+            ))}
+          </article>
+
+          <nav aria-labelledby="sadarzhanie" className="hidden lg:block">
+            <div className="lg:sticky-below-header max-h-[calc(100dvh-var(--header-h)-3rem)] overflow-y-auto">
+              <h2 id="sadarzhanie" className="font-bold">
+                Съдържание
+              </h2>
+              <ol className={`${styles.toc} mt-3`}>
+                {sections.map((s) => (
+                  <li key={s.id}>
+                    <a href={`#${s.id}`}>{s.title}</a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </nav>
+        </div>
       </div>
-    </main>
+    </Plate>
   )
 }
 

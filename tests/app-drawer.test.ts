@@ -92,8 +92,8 @@ describe('manifest', () => {
     expect(m.scope).toBe('/')
     expect(m.display).toBe('standalone')
     expect(m.start_url).toBe(`/?${DRAWER_QUERY_PARAM}=1`)
-    expect(m.background_color).toBe('#f5f7f9')
-    expect(m.theme_color).toBe('#f5f7f9')
+    expect(m.background_color).toBe('#1a69a4')
+    expect(m.theme_color).toBe('#1a69a4')
 
     expect(m.icons).toEqual(
       expect.arrayContaining([
@@ -134,10 +134,10 @@ describe('the glass', () => {
   )
   const themes = ['light', 'dark'] as const
   const RAISED: Record<string, Rgb> = {
-    light: [251, 252, 253],
-    dark: [21, 25, 28],
+    light: [246, 250, 253],
+    dark: [8, 26, 41],
   }
-  const FOREGROUND = { light: '#101419', dark: '#eceff1' }
+  const FOREGROUND = { light: '#0b2338', dark: '#eaf4fb' }
 
   // "--name: light-dark(a, b)" as [a, b], each as the stylesheet wrote it.
   function pair(name: string, value: RegExp) {
@@ -280,8 +280,8 @@ describe('the glow under the pointer', () => {
 
   it('keeps text readable for every hue, light and dark', () => {
     const failing = allowedHues.filter((h) => {
-      const light = wcagContrast('#54585f', glow(0.9, 0.085, h))
-      const dark = wcagContrast('#a0a5ac', glow(0.32, 0.09, h))
+      const light = wcagContrast('#42596c', glow(0.9, 0.085, h))
+      const dark = wcagContrast('#a6bfd1', glow(0.32, 0.09, h))
       return light < 4.5 || dark < 4.5
     })
     expect(failing).toEqual([])

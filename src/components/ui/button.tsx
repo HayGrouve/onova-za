@@ -4,9 +4,9 @@ import { cn } from 'cn'
 import { Slot } from 'radix-ui'
 
 // The one button system. The look lives in globals.css (.btn and friends),
-// so a link, a <button> and a CSS module all get the same pill.
-//   primary: the one thing to do here.   secondary: the other thing.
-//   quiet: a text button, for the third. danger: deletes something.
+// so a link, a <button> and a CSS module all get the same block.
+//   primary: the one thing to do here.       secondary: the other thing.
+//   quiet: an underlined word, for the third. danger: deletes something.
 const buttonVariants = cva('btn', {
   variants: {
     variant: {
@@ -20,9 +20,9 @@ const buttonVariants = cva('btn', {
       default: '',
       // Looks 36px, takes a 44px touch.
       sm: 'btn-sm',
-      // 48px, 52px from a tablet up. For the one action of a hero.
+      // 52px, 60px from a tablet up, in the display face.
       lg: 'btn-lg',
-      // A 44px circle; give it an aria-label or sr-only text.
+      // A 44px square; give it an aria-label or sr-only text.
       icon: 'btn-icon',
     },
   },

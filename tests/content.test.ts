@@ -67,18 +67,18 @@ const allowedHues = Array.from({ length: 360 }, (_, h) => h).filter(
 )
 
 const passes = (h: number) => ({
-  fillLight: wcagContrast(color(0.78, 0.12, h), '#101419'),
-  fillDark: wcagContrast(color(0.72, 0.105, h), '#0d1013'),
-  tintLight: wcagContrast(color(0.5, 0.17, h), '#f5f7f9'),
-  tintDark: wcagContrast(color(0.76, 0.14, h), '#0d1013'),
+  fillLight: wcagContrast(color(0.78, 0.12, h), '#0b2338'),
+  fillDark: wcagContrast(color(0.72, 0.105, h), '#02121e'),
+  tintLight: wcagContrast(color(0.5, 0.17, h), '#f6fafd'),
+  tintDark: wcagContrast(color(0.76, 0.14, h), '#081a29'),
 })
 
 // A wash is a large area that carries the page's own text colours.
 const onWash = (h: number) => ({
-  inkLight: wcagContrast(color(0.94, 0.03, h), '#101419'),
-  inkDark: wcagContrast(color(0.25, 0.028, h), '#eceff1'),
-  mutedLight: wcagContrast(color(0.94, 0.03, h), '#54585f'),
-  mutedDark: wcagContrast(color(0.25, 0.028, h), '#a0a5ac'),
+  inkLight: wcagContrast(color(0.94, 0.03, h), '#0b2338'),
+  inkDark: wcagContrast(color(0.25, 0.028, h), '#eaf4fb'),
+  mutedLight: wcagContrast(color(0.94, 0.03, h), '#42596c'),
+  mutedDark: wcagContrast(color(0.25, 0.028, h), '#a6bfd1'),
 })
 
 describe('project colours', () => {

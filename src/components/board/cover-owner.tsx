@@ -11,15 +11,14 @@ import {
   useState,
 } from 'react'
 
-import { coverTransitionName } from './cover-name'
-
-// A cover's transition name must be unique on a page, and the home page
-// shows a project twice: on the stage and on its card. So one of the two
-// holds the name at a time. The card has it, until you press the stage's own
-// "Повече": then the stage takes it, and it is the stage that grows into the
-// project page's cover.
+// A screen carries its project's name through a page change, so the browser
+// lifts it off the board and sets it down as the cover of the project's
+// page, and hangs it back on the way home.
 //
-// Without a <CoverOwner> above them (every other page) cards always hold
+// The name must be unique on a page, and the home page hangs a project
+// twice: on the hero's stage and on the board below. The one on the board
+// has it, until you press the stage's own link: then the stage takes it.
+// Without a <CoverOwner> above them (every other page) screens always hold
 // their names.
 const CoverOwnerContext = createContext<{
   // The project whose name the stage holds.
@@ -34,43 +33,27 @@ export function CoverOwner({ children }: { children: ReactNode }) {
   )
 }
 
-// Around the well of a ProjectCard.
-export function CardCover({
+// Around the screen of a <Hanging>. globals.css has the two motions: a
+// screen is lifted onto a page (`lift`) and drops onto an outline (`drop`).
+export function HungScreen({
   slug,
+  role,
   children,
 }: {
   slug: string
+  role: 'board' | 'stage' | 'cover'
   children: ReactNode
 }) {
-  const lent = use(CoverOwnerContext)?.staged === slug
+  const staged = use(CoverOwnerContext)?.staged === slug
+  const named = role === 'stage' ? staged : !staged
   return (
     // Keyed, so giving the name away is an unmount: React (in development)
     // keeps a list of mounted names and only takes one off it when its
     // <ViewTransition> goes. By then the page is on its way out.
     <ViewTransition
-      key={lent ? 'lent' : 'own'}
-      name={lent ? undefined : coverTransitionName(slug)}
-      share="morph"
-      default="none"
-    >
-      {children}
-    </ViewTransition>
-  )
-}
-
-// Around the stage's panel for one project.
-export function StageCover({
-  slug,
-  children,
-}: {
-  slug: string
-  children: ReactNode
-}) {
-  const staged = use(CoverOwnerContext)?.staged
-  return (
-    <ViewTransition
-      name={staged === slug ? coverTransitionName(slug) : undefined}
-      share="morph"
+      key={named ? 'named' : 'lent'}
+      name={named ? `cover-${slug}` : undefined}
+      share={role === 'cover' ? 'lift' : 'drop'}
       default="none"
     >
       {children}
