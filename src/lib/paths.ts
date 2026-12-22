@@ -9,6 +9,8 @@ export const paths = {
   // Straight into a project, from the installed hub's icon.
   launch: (slug: string) => `/otvori/${slug}` as Route,
   about: () => '/za-men' as Route,
+  // The one page in English.
+  english: () => '/en' as Route,
   // Вход sends you back to `redirectUrl` (path and query) afterwards.
   vhod: (redirectUrl?: string) =>
     (redirectUrl

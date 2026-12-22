@@ -139,6 +139,12 @@
   }
 }
 
+@media (max-width: 39.99rem) {
+  .language {
+    display: none;
+  }
+}
+
 /* A 360px phone: the wordmark and three targets still fit on one line. */
 @media (max-width: 27rem) {
   .bar {

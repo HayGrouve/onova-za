@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 
 import { AppDrawer } from '@/components/app-drawer/app-drawer'
+import { Html, InLanguage } from '@/components/language'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { drawerGroups } from '@/lib/app-drawer'
@@ -52,25 +53,26 @@ const onVercel = process.env.VERCEL === '1'
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="bg" className={fontVariables} suppressHydrationWarning>
+    <Html className={fontVariables}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
           className="btn btn-primary fixed top-1.5 left-2 z-(--z-skip) -translate-y-24 focus:translate-y-0"
         >
-          Към съдържанието
+          <InLanguage bg="Към съдържанието" en="Skip to content" />
         </a>
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />
         {/* Every project, one tap away: the tab at the bottom of the page
             and the drawer it pulls up. Installed on a phone, the hub starts
-            in it. Its glass is a plate's, not the board's. */}
-        <div data-plate="" className="contents">
+            in it. Its glass is a plate's, not the board's. In Bulgarian on
+            the English page too, so it says so. */}
+        <div data-plate="" lang="bg" className="contents">
           <AppDrawer groups={drawerGroups(projects)} />
         </div>
         {onVercel && <Analytics />}
       </body>
-    </html>
+    </Html>
   )
 }
