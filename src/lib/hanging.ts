@@ -32,6 +32,6 @@ export function measure(
 }
 
 // What hangs instead of the cover where the screen is a phone's, if the
-// project has a capture for that (`onPhone` in its screens).
+// project has a capture for that (`hangsOnPhone` in its screens).
 export const phoneCover = (p: Pick<Project, 'screens'>) =>
-  p.screens.find((s) => s.onPhone)
+  p.screens.find((s) => s.hangsOnPhone)

@@ -1,43 +1,50 @@
 import { NOUN_EMS, Noun } from '@/components/board/noun'
 import { STATUSES, TYPES } from '@/content/taxonomy'
-import { domain } from '@/lib/domain'
 import { nameAddsSomething, nameIsClient } from '@/lib/project-facts'
 import type { Project } from '@/lib/project-schema'
 import { stretch } from '@/lib/stretch'
+import { waysIn } from '@/lib/ways-in'
 
 import { Actions } from './actions'
 import { Cover } from './cover'
 import { signIn, uiLanguageLabel } from './facts'
 import styles from './project.module.css'
 
-// What you decide on, in a few words: what kind of thing it is, a Статус that
-// is not "На живо", whether you sign in, where the button leads and, when it
-// is not Bulgarian, the language of its screens. With no button there is
-// nothing to decide: its place says why.
+const listed = new Intl.ListFormat('bg', { type: 'conjunction' })
+
+// What you decide on, in a few words: what kind of thing it is or which
+// computers it runs on, a Статус that is not "На живо", whether you sign in,
+// where the button leads and which file to take there, and, when it is not
+// Bulgarian, the language of its screens. With no button there is nothing to
+// decide: its place says why.
 function Facts({ project: p }: { project: Project }) {
-  const { live, download } = p.links
-  if (!live && !download) return null
+  const [way] = waysIn(p)
+  if (!way) return null
   const words = [
-    p.type === 'desktop' ? 'За компютъра' : TYPES[p.type].label,
+    p.files
+      ? `За ${listed.format(p.files.map((f) => f.system))}`
+      : TYPES[p.type].label,
     p.status !== 'live' && STATUSES[p.status].label,
     signIn(p)?.label,
     uiLanguageLabel(p),
   ].filter(Boolean)
   return (
-    <p className={styles.facts}>
-      <strong>{words.join('. ')}.</strong>{' '}
-      {live ? (
-        <>
-          Отваря се на <span className="address">{domain(live)}</span>.
-        </>
-      ) : (
-        download && (
-          <>
-            Сваля се от <span className="address">{domain(download)}</span>.
-          </>
-        )
+    <div className={styles.facts}>
+      <p>
+        <strong>{words.join('. ')}.</strong>{' '}
+        {way.kind === 'open' ? 'Отваря се' : 'Сваля се'}{' '}
+        <span className="address">{way.where}</span>.
+      </p>
+      {p.files && (
+        <ul>
+          {p.files.map((f) => (
+            <li key={f.name}>
+              За {f.system} вземи <span className={styles.file}>{f.name}</span>.
+            </li>
+          ))}
+        </ul>
       )}
-    </p>
+    </div>
   )
 }
 

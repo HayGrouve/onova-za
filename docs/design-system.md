@@ -33,7 +33,7 @@ Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project 
 <Plate as="section"><div className="shell">...</div></Plate>      // a sheet
 ```
 
-- **`Hanging`** (`components/board/hanging.tsx`): give it a width, the height follows. `sizes` is the width of the screenshot itself. `role`: `board` in a list (default), `stage` on the hero, `cover` on the project's own page. `eager` for the one above the fold. No cover: the outline stays empty, on purpose. Put `data-hangs` on whatever should make it swing when pointed at. `phone={{ shot, sizes }}` hangs another picture on a phone; `phoneCover(project)` finds the one marked `onPhone` in `screens`.
+- **`Hanging`** (`components/board/hanging.tsx`): give it a width, the height follows. `sizes` is the width of the screenshot itself. `role`: `board` in a list (default), `stage` on the hero, `cover` on the project's own page. `eager` for the one above the fold. No cover: the outline stays empty, on purpose. Put `data-hangs` on whatever should make it swing when pointed at. `phone={{ shot, sizes }}` hangs another picture on a phone; `phoneCover(project)` finds the one marked `hangsOnPhone` in `screens`.
 - **`Noun`** fills its container, or `--noun-w`. The face has a width axis, so `src/lib/stretch.ts` solves `font-stretch` on the server and nothing moves in the browser. A word too long for the narrowest letters is set smaller too (`fit`), so all 28 letters the schema allows stay in the blank. For a noun on one line of your own, `nounStyle(za)`. Always with "онова за" before it, visible or `sr-only`.
 - **`BoardItem`** is the only way to show a project in a list of pictures. On a phone the hanging and the words stand side by side, alternating. On a wide screen `layout="side"` puts the words beside, `"under"` below. "Повече" covers the whole item; "Отвори" or "Свали" lies on top. It says a Статус only when it is not "На живо". One per project on a page. `large` is for client work: on a phone its screen is half as wide as the page.
 - **`Plate`**: a full-width `<section>` by default, also `main` or `div`. Put a `shell` inside. A page whose last thing is a plate, or a shape standing on the footer, marks it `data-flush` so the footer comes right up to it.
@@ -43,19 +43,21 @@ Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project 
 
 `src/app/proekti/[slug]/page.tsx` and `components/project/`. The same page for both owners, in the same order:
 
-1. **Hero** on the board: "онова за" and the noun at one width, the client or the product's name, pitch, the action, one line of facts. No Статус when it is "На живо". The cover's shape stands on the edge of the plate below (`baseOf` in `lib/hanging.ts` finds its feet) and the screen may hang a little over it. No screenshot: the empty outline takes the whole room, on purpose.
+1. **Hero** on the board: "онова за" and the noun at one width, the client or the product's name, pitch, the action, one line of facts. A download says for which systems it is and which file to take (`files`). No Статус when it is "На живо". The cover's shape stands on the edge of the plate below (`baseOf` in `lib/hanging.ts` finds its feet) and the screen may hang a little over it. No screenshot: the empty outline takes the whole room, on purpose.
 2. **Plate**: "За какво ти е" for my own work; for a client the first half of its История, Задачата and Какво направих, with "Не е мое" in the next free place.
-3. **Screens** (`screens.tsx`), straight on the board, never in wells: the first is the big one, captions stand in the room the others leave. `screenRows` makes the rows: windows alone, phones up to three. On a phone a desktop window hangs larger than the page and runs off its edge, because whole it could not be read.
-4. **Какво може сега**, client work only.
+3. **Screens** (`screens.tsx`), straight on the board, never in wells: the first is the big one, captions stand in the room the others leave. `screenRows` makes the rows: windows alone, phones up to three. Two phones hang as a pair, 4rem apart, words on the outer sides. On a phone a desktop window hangs larger than the page and runs off its edge; better, give it `onPhone`, a phone's shot of the same page, which takes its place there.
+4. **Какво може сега**, client work only. The title comes from the Статус: a site that is not live yet says **Какво ще може**, and its abilities say "ще".
 5. **Още онова за**: three `BoardItem`s, `layout="stack"`. Then the last word, with a shape standing on the footer: the action again, or "Искаш нещо подобно?" with "Искам сайт".
 
 - **История** is `story` in the project's file, only for client work and instead of `body`. Write only what the client's site or repo shows: no results, no quotes, nothing about how the client felt. Each ability starts with who can do it, in bold.
 - **`StickyCta`** (phones) offers what the page's last word offers: "Отвори" or "Свали", and on a client's page "онова за теб" with "Искам сайт". It watches `[data-cta="hero"]` and `[data-cta="closing"]`, so both must be there.
+- **`Screenshot`** (`components/screenshot.tsx`) is the only way to show a picture. Always give it `sizes`, the width it is really shown at. The files are made before the build, so Vercel's image optimiser, which has a quota, is never asked; ESLint refuses `next/image`.
+- **`waysIn(p)`** (`lib/ways-in.ts`) is the one place that decides between "Отвори" and "Свали", the best first. Another language names the button from `kind`.
 - "Начало" in the breadcrumb goes to `/#<slug>`, the project's own place on the board, so the screen drops onto its outline in view.
 
 ## The index
 
-`/proekti` (`components/index/`): one row per project, clients first. The light shapes and the nouns, all painted to one width, are two straight columns to run down with your eyes. No lines and no table: space parts the rows and the one you point at is painted. "Повече" takes the whole row to the project's page; "Отвори" or "Свали" lies on top.
+`/proekti` (`components/index/`): one row per project, clients first. The light shapes and the nouns, all painted to one width, are two straight columns to run down with your eyes. No lines and no table: space parts the rows and the one you point at is painted. "Повече" takes the whole row to the project's page; "Отвори" or "Свали" lies on top. The page ends as a client's page does, with "Искаш нещо подобно?" (`AskForSite`).
 
 ## Type
 

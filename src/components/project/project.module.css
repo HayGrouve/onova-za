@@ -108,6 +108,13 @@
   line-height: 1.45;
   hyphens: manual;
 }
+.facts ul {
+  margin-top: 0.375rem;
+}
+/* A file's name goes to the next line whole. */
+.file {
+  display: inline-block;
+}
 .facts strong {
   font-weight: 700;
 }
@@ -254,6 +261,22 @@
   margin-top: clamp(2rem, 5vw, 4.5rem);
 }
 
+/* One of the two sets is there, never both (screens.tsx). */
+.onWide,
+.onPhone {
+  display: contents;
+}
+@media (max-width: 39.99rem) {
+  .onWide {
+    display: none;
+  }
+}
+@media (min-width: 40rem) {
+  .onPhone {
+    display: none;
+  }
+}
+
 .phones,
 .window {
   display: grid;
@@ -388,23 +411,27 @@
     justify-content: flex-start;
     align-self: end;
   }
-  /* Two have more room, for the screens and for the words. */
+  /* Two hang side by side as a pair, each with its words on its outer side:
+     at the foot of the big one, at the head of the other. */
   .phones[data-count='2'] {
     --big: clamp(17rem, 26.5vw, 24rem);
     --small: clamp(14.5rem, 22vw, 20rem);
+    justify-content: center;
+    gap: 4rem;
   }
   .phones[data-count='2'] .caption {
+    width: clamp(8.5rem, 16vw, 15rem);
     font-size: clamp(1.125rem, 0.6rem + 1vw, 1.5rem);
   }
-  .phones[data-count='2'] .shot:last-child {
+  .phones[data-count='2'] .shot:first-child {
     flex-direction: row-reverse;
+  }
+  .phones[data-count='2'] .shot:last-child {
+    flex-direction: row;
     align-self: end;
     align-items: start;
     gap: 1.75rem;
     width: auto;
-  }
-  .phones[data-count='2'] .shot:last-child .caption {
-    width: clamp(9rem, 17vw, 17rem);
   }
 
   /* Windows: the big one on the left, the next smaller, from the right, and
@@ -431,7 +458,7 @@
   }
 }
 
-/* ------------------------------------------------------- Какво може сега */
+/* ------------------------------------------------------- Какво може */
 
 .can {
   display: grid;

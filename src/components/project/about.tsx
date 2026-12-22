@@ -65,14 +65,22 @@ function StoryPlate({ story }: { story: NonNullable<Project['story']> }) {
   )
 }
 
+// A site people cannot open yet can do nothing for them "сега".
+const CAN: Record<Project['status'], string> = {
+  live: 'Какво може сега',
+  experiment: 'Какво може сега',
+  building: 'Какво ще може',
+  archived: 'Какво можеше',
+}
+
 // The other half of the История, after the screens: what people can do with
-// it now. Abilities, never results.
+// it. Abilities, never results.
 export function Abilities({ project: p }: { project: Project }) {
   if (!p.story) return null
   return (
-    <section aria-labelledby="mozhe-sega" className={styles.can}>
-      <h2 id="mozhe-sega" className={styles.heading}>
-        Какво може сега
+    <section aria-labelledby="mozhe" className={styles.can}>
+      <h2 id="mozhe" className={styles.heading}>
+        {CAN[p.status]}
       </h2>
       <ul className={styles.canList}>
         {p.story.can.map((text) => (

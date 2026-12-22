@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { registry } from '@/content/registry'
+import { projectSchema } from '@/lib/project-schema'
 import { SILHOUETTE_NAMES } from '@/lib/silhouettes'
 
 import { huesIn, pickHue } from '../scripts/pick-hue.mjs'
@@ -60,6 +61,37 @@ describe('pnpm new:project', () => {
     }
     expect(code(source)).not.toMatch(/\bstory\b/)
     expect(code(source)).toMatch(/\babout: /)
+  })
+
+  // What the build says about a file nobody has touched yet: the same things
+  // the comments and the "Next" message ask for, and nothing else.
+  it('is refused until the words, the English line and the shape are done', () => {
+    const object = /defineProject\((\{[\s\S]*\})\)/.exec(
+      code(scaffold().source),
+    )
+    const fresh = new Function(`return ${object?.[1]}`)()
+    const refused = (project: object) =>
+      projectSchema
+        .safeParse(project)
+        .error?.issues.map((issue) => issue.path.join('.'))
+    expect(refused(fresh)).toEqual(['', 'silhouette', 'body.about'])
+
+    const done = {
+      ...fresh,
+      name: 'Новото нещо',
+      pitch: 'Помни новото нещо вместо теб.',
+      description:
+        'Пробно описание за търсачките, достатъчно дълго, за да мине през проверката на схемата.',
+      en: { za: 'the new thing', line: 'It remembers the new thing for you.' },
+      silhouette: 'cup',
+      body: { about: 'дума '.repeat(25) },
+    }
+    expect(refused(done)).toBeUndefined()
+    expect(refused({ ...done, en: { ...done.en, za: 'todo' } })).toEqual([''])
+    // The word, not the letters.
+    expect(
+      refused({ ...done, en: { ...done.en, za: 'todos' } }),
+    ).toBeUndefined()
   })
 
   it('takes the hue from pickHue', () => {

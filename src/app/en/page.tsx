@@ -15,6 +15,7 @@ import type { Project } from '@/lib/project-schema'
 import { clientProjects, ownProjects, projects } from '@/lib/projects'
 import { englishProfileGraph, pageMeta } from '@/lib/seo'
 import { site } from '@/lib/site'
+import { waysIn } from '@/lib/ways-in'
 
 // The one page in English: for a recruiter, or a client who does not read
 // Bulgarian. Everything it says about a project is that project's `en`.
@@ -214,7 +215,7 @@ function Words({
   project: Project
   level?: 'h2' | 'h3'
 }) {
-  const href = p.links.live ?? p.links.download
+  const way = waysIn(p).at(0)
   const status = STATUS[p.status]
   return (
     <>
@@ -231,9 +232,9 @@ function Words({
         {p.en.line}
         {status && <strong> {status}</strong>}
       </p>
-      {href && (
-        <a href={href} className={styles.more}>
-          {p.links.live ? 'Open' : 'Download'}
+      {way && (
+        <a href={way.href} className={styles.more}>
+          {way.kind === 'open' ? 'Open' : 'Download'}
           <span className="sr-only"> the thing for {p.en.za}</span>
         </a>
       )}

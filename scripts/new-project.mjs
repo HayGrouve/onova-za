@@ -50,9 +50,9 @@ const registry = readFileSync(registryPath, 'utf8')
 writeFileSync(registryPath, registry)
 
 console.log(`Created ${dir}/index.ts and registered it, with hue ${hue}.`)
-console.log(
-  'Next: fill in the fields, add cover.webp and uncomment the cover, then run pnpm build.',
-)
-console.log(
-  'The build fails with a readable message until every field is valid.',
-)
+console.log(`Next, in that file:
+1. Replace every TODO, and the todo in en.za, the English line.
+2. Draw its shape in src/lib/silhouettes.ts and name it in silhouette.
+3. For a client: client, en.client and a story instead of body.
+4. Add cover.webp and uncomment the cover, if it has a screen worth showing.
+Then run pnpm build. It names every field that is not ready yet.`)

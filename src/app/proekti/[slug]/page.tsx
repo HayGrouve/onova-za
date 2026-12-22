@@ -6,7 +6,6 @@ import { About, Abilities } from '@/components/project/about'
 import { Actions } from '@/components/project/actions'
 import { Breadcrumb } from '@/components/project/breadcrumb'
 import { Closing } from '@/components/project/closing'
-import { projectActions } from '@/components/project/facts'
 import { Hero } from '@/components/project/hero'
 import styles from '@/components/project/project.module.css'
 import { Related } from '@/components/project/related'
@@ -17,6 +16,7 @@ import { siteRequestMailto } from '@/lib/contact'
 import { paths } from '@/lib/paths'
 import { getProject, projects, relatedTo } from '@/lib/projects'
 import { pageMeta, projectGraph, projectTitle } from '@/lib/seo'
+import { waysIn } from '@/lib/ways-in'
 
 export const dynamicParams = false
 
@@ -69,7 +69,7 @@ export default async function ProjectPage({
         <Closing project={p} />
       </div>
 
-      {(forClient || projectActions(p).length > 0) && (
+      {(forClient || waysIn(p).length > 0) && (
         <StickyCta>
           <p className={styles.stickyTitle}>
             <span className={styles.stickyPhrase}>онова за</span>{' '}

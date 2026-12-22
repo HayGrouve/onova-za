@@ -12,6 +12,7 @@ export default defineConfig({
   },
   resolve: {
     alias: [
+      { find: '@/generated/screenshots', replacement: stub('screenshots.ts') },
       {
         find: '@',
         replacement: fileURLToPath(new URL('./src', import.meta.url)),

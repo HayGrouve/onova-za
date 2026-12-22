@@ -33,6 +33,14 @@ const image = z.custom<StaticImageData>(
   'Must be a static image import',
 )
 
+// The same page of the site on a phone, for a desktop window that could not
+// be read on one. Below 40rem it stands in the window's place.
+const onPhone = z.object({
+  src: image,
+  alt: z.string().trim().min(12).max(160),
+  caption: z.string().max(140),
+})
+
 const shot = z.object({
   src: image,
   // Screenshots always carry information, so alt text is never empty.
@@ -40,12 +48,13 @@ const shot = z.object({
   // How the image is framed on the page: a phone, a browser window or bare.
   frame: z.enum(['phone', 'browser', 'bare']),
   caption: z.string().max(140).optional(),
+  onPhone: onPhone.optional(),
 })
 
 const screen = shot.extend({
   // On a phone this one hangs on the Табло in place of the cover, where the
   // project is shown large. One per project, taken on a phone.
-  onPhone: z.literal(true).optional(),
+  hangsOnPhone: z.literal(true).optional(),
 })
 
 // One dated sentence about a real change (Новина in GLOSSARY.md). Nothing is
@@ -89,8 +98,9 @@ const story = z.object({
     .max(5),
   // Какво не е мое: a logo, photos, texts. Left out when nobody said so.
   notMine: inline.max(140).optional(),
-  // Какво може сега: abilities anyone can check, never results. Each starts
-  // with who can do it, in **bold**.
+  // Какво може сега, or Какво ще може while the site is not live yet, and
+  // then in the future tense: abilities anyone can check, never results. Each
+  // starts with who can do it, in **bold**.
   can: z
     .array(
       inline.regex(/^\*\*[^*]+\*\*/, 'Start with who, in **bold**').max(150),
@@ -157,6 +167,12 @@ export const projectSchema = z
         download: httpsUrl.optional(),
       })
       .default({}),
+    // What to take from links.download, one file per system: `system` goes on
+    // from "За", like "Windows" in "За Windows вземи dictum-windows-x64.zip".
+    files: z
+      .array(z.object({ system: z.string().min(2), name: z.string().min(3) }))
+      .min(1)
+      .optional(),
     featured: z.boolean().default(false),
     // Set once the project uses the Акаунт and lives at
     // `<subdomain>.onovaza.com` (ADR 0001). Each project's cutover sets its own.
@@ -196,11 +212,11 @@ export const projectSchema = z
       .array(screen)
       .max(4)
       .refine(
-        (list) => list.filter((s) => s.onPhone).length < 2,
+        (list) => list.filter((s) => s.hangsOnPhone).length < 2,
         'Only one screen hangs on a phone',
       )
       .refine(
-        (list) => list.every((s) => !s.onPhone || s.frame === 'phone'),
+        (list) => list.every((s) => !s.hangsOnPhone || s.frame === 'phone'),
         'What hangs on a phone is a phone capture',
       )
       .default([]),
@@ -219,12 +235,28 @@ export const projectSchema = z
       .optional(),
   })
   .superRefine((p, ctx) => {
-    // `pnpm new:project` marks every placeholder with TODO.
-    if (JSON.stringify(p).includes('TODO')) {
+    // `pnpm new:project` marks every placeholder with TODO, or todo where only
+    // lowercase is allowed.
+    if (/\btodo\b/i.test(JSON.stringify(p))) {
       ctx.addIssue({
         code: 'custom',
         path: [],
         message: 'Replace every TODO placeholder before publishing',
+      })
+    }
+    if (p.silhouette === 'box') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['silhouette'],
+        message:
+          'Draw it a shape of its own in src/lib/silhouettes.ts; the box is only where a new project starts',
+      })
+    }
+    if (Boolean(p.files) !== Boolean(p.links.download)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['files'],
+        message: 'Say which file to take, for a download and only then',
       })
     }
     if ((p.owner === 'client') !== Boolean(p.client)) {

@@ -1,6 +1,6 @@
-import Image from 'next/image'
 import type { CSSProperties } from 'react'
 
+import { Screenshot } from '@/components/screenshot'
 import { measure } from '@/lib/hanging'
 import type { Project, Shot } from '@/lib/project-schema'
 
@@ -28,10 +28,6 @@ function place(p: Project, cover: Shot | undefined, set = '') {
   } as CSSProperties
 }
 
-// The file and its size, without the blurred preview that a static import
-// carries and nothing here shows.
-const file = ({ src: { src, width, height } }: Shot) => ({ src, width, height })
-
 // A project on the Табло: its real screenshot, in its true proportions,
 // hung a little crooked on its painted Контур. Without a screenshot the
 // outline stays empty, and that is how it should look.
@@ -44,7 +40,6 @@ export function Hanging({
   role = 'board',
   phone,
   eager = false,
-  quality = 75,
   className,
 }: {
   project: Project
@@ -56,18 +51,9 @@ export function Hanging({
   // What hangs in place of the cover on a phone, and how wide it gets.
   phone?: { shot: Shot; sizes: string }
   eager?: boolean
-  quality?: 75 | 85
   className?: string
 }) {
   const { cover } = p
-  const image = {
-    quality,
-    // Drawn together with the page around it: a picture still being decoded
-    // would leave its outline empty for a frame when it lands there.
-    decoding: 'sync',
-    loading: eager ? 'eager' : undefined,
-    fetchPriority: eager ? 'high' : undefined,
-  } as const
   return (
     <div
       className={className ? `${styles.hanging} ${className}` : styles.hanging}
@@ -88,19 +74,21 @@ export function Hanging({
               data-screen=""
             >
               {/* Of two, only the one that shows is loaded. */}
-              <Image
-                {...image}
-                {...file(cover)}
+              <Screenshot
+                src={cover.src}
                 alt={cover.alt}
                 sizes={sizes}
+                eager={eager}
+                decoding="sync"
                 className={phone && styles.onWide}
               />
               {phone && (
-                <Image
-                  {...image}
-                  {...file(phone.shot)}
+                <Screenshot
+                  src={phone.shot.src}
                   alt={phone.shot.alt}
                   sizes={phone.sizes}
+                  eager={eager}
+                  decoding="sync"
                   className={styles.onPhone}
                 />
               )}

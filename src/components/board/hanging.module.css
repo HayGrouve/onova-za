@@ -39,7 +39,7 @@
     display: none;
   }
   .hanging .onPhone {
-    display: block;
+    display: contents;
   }
 }
 

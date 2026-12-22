@@ -2,14 +2,15 @@ import type { Metadata } from 'next'
 
 import { ProjectIndex } from '@/components/index/project-index'
 import { JsonLd } from '@/components/json-ld'
+import { AskForSite } from '@/components/project/closing'
 import { OWNERS } from '@/content/taxonomy'
 import { paths } from '@/lib/paths'
-import { clientProjects, ownProjects, projects } from '@/lib/projects'
+import { clientProjects, ownProjects } from '@/lib/projects'
 import { collectionGraph, pageMeta } from '@/lib/seo'
 
 // The page says in its lede what it promises in search results.
 const DESCRIPTION =
-  'Всичко правено дотук, ред по ред: за какво е, откога го има и къде се отваря.'
+  'Всичко, което е на сайта, ред по ред: за какво е, откога го има и къде се отваря.'
 
 export const metadata: Metadata = pageMeta({
   path: paths.projects(),
@@ -26,7 +27,7 @@ const groups = [
 export default function ProjectsPage() {
   return (
     <main id="main" className="shell">
-      <JsonLd data={collectionGraph(projects)} />
+      <JsonLd data={collectionGraph(groups.flatMap((g) => g.items))} />
       <header className="grid gap-x-16 gap-y-3 pt-[clamp(1rem,3vw,2.5rem)] pb-[clamp(1.5rem,3vw,2.25rem)] lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end">
         <h1 className="font-display -ml-[0.05em] text-[clamp(2.125rem,1rem+4.6vw,5rem)] leading-[1.02] font-extrabold [font-stretch:84%]">
           Всички проекти
@@ -38,6 +39,7 @@ export default function ProjectsPage() {
       {groups.map((g) => (
         <ProjectIndex key={g.id} id={g.id} title={g.title} projects={g.items} />
       ))}
+      <AskForSite />
     </main>
   )
 }

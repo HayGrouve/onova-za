@@ -11,7 +11,7 @@ import { Hanging } from './hanging'
 import { Noun } from './noun'
 import { ProjectActions } from './project-actions'
 
-// How wide the screenshot itself gets in each place, for next/image.
+// How wide the screenshot itself gets in each place.
 const SIZES = {
   wide: '(min-width: 90rem) 600px, (min-width: 64rem) 44vw, 48vw',
   tall: '(min-width: 90rem) 230px, (min-width: 64rem) 17vw, 26vw',

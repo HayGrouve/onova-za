@@ -67,7 +67,7 @@ export function Hero({
           </div>
 
           <Stage
-            items={items.map((p, i) => ({
+            items={items.map((p) => ({
               slug: p.slug,
               za: p.za,
               href: paths.project(p.slug),
@@ -76,7 +76,6 @@ export function Hero({
                   project={p}
                   role="stage"
                   eager
-                  quality={i === 0 ? 85 : 75}
                   sizes={
                     p.cover.frame === 'phone'
                       ? '(min-width: 64rem) 20vw, 34vw'

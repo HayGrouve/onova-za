@@ -32,7 +32,7 @@ A calm sheet on the Табло that holds long text or a form.
 _Avoid_: card, panel
 
 **История** (`story`):
-What a client project's page tells: Задачата, Какво направих, Какво може сега.
+What a client project's page tells: Задачата, Какво направих, Какво може сега (Какво ще може, until the site is live).
 _Avoid_: case study, testimonial
 
 **Новина** (`news`):

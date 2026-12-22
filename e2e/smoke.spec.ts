@@ -466,12 +466,16 @@ test('a client page asks for a site, also from the sticky bar', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 740 })
-  for (const slug of ['pops-and-love', 'ilindenche']) {
+  // Илинденче is not live yet, so what it can do is still to come.
+  for (const [slug, can] of [
+    ['pops-and-love', 'Какво може сега'],
+    ['ilindenche', 'Какво ще може'],
+  ]) {
     await page.goto(`/proekti/${slug}`)
     for (const name of [
       'Задачата',
       'Какво направих',
-      'Какво може сега',
+      can,
       'Искаш нещо подобно?',
     ]) {
       await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible()
@@ -490,4 +494,38 @@ test('a client page asks for a site, also from the sticky bar', async ({
     await expect(ask.getByRole('link', { name: 'Искам сайт' })).toBeVisible()
     await expect(bar).toBeHidden()
   }
+})
+
+// The Индекс ends the same way, and tells search engines the order it shows.
+test('the index asks for a site and lists projects in one order', async ({
+  page,
+}) => {
+  await page.goto('/proekti')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('link', { name: 'Искам сайт' })).toHaveAttribute(
+    'href',
+    /^mailto:/,
+  )
+  const shown = await main
+    .getByRole('link', { name: /^Повече/ })
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  const graph = await main
+    .locator('script[type="application/ld+json"]')
+    .textContent()
+  const told = JSON.parse(graph ?? '')['@graph'][0].mainEntity.itemListElement
+  expect(
+    told.map((item: { url: string }) => new URL(item.url).pathname),
+  ).toEqual(shown)
+})
+
+// A desktop window nobody could read on a phone gives way to a phone's shot.
+test('a phone sees phone screens of the furniture site', async ({ page }) => {
+  const screens = page.getByRole('region', { name: 'Екрани' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/proekti/a-el-key')
+  await expect(screens.getByRole('img')).toHaveCount(2)
+  await expect(screens.getByRole('img', { name: /на телефон/ })).toHaveCount(2)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(screens.getByRole('img')).toHaveCount(2)
+  await expect(screens.getByRole('img', { name: /на телефон/ })).toHaveCount(0)
 })

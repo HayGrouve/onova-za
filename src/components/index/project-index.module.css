@@ -43,6 +43,12 @@
 .noun {
   --noun-w: 10.5rem;
 }
+/* The narrowest phones: clear of "Отвори" beside it. */
+@media (max-width: 21.99rem) {
+  .noun {
+    --noun-w: 8.5rem;
+  }
+}
 
 .pitch,
 .facts {

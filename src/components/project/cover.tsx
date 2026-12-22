@@ -28,7 +28,6 @@ export function Cover({ project: p }: { project: Project }) {
         project={p}
         role="cover"
         eager
-        quality={85}
         sizes={
           p.cover?.frame === 'phone'
             ? '(min-width: 64rem) 330px, 50vw'
