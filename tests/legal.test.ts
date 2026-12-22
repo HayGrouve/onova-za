@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { hostedElsewhere } from '../next.config'
 import sitemap from '@/app/sitemap'
 import {
+  changeVerb,
   dayBefore,
   effectiveDate,
   formatLegalDate,
@@ -134,6 +135,15 @@ describe('legal pages', () => {
       expect(
         (Date.parse(date) - Date.parse(announced)) / (24 * 60 * 60 * 1000),
       ).toBeGreaterThanOrEqual(30)
+    }
+  })
+
+  it('says a page is changed from the day it takes effect', () => {
+    const on = (today: string) =>
+      [false, true].map((many) => changeVerb('2026-12-16', today, many))
+    expect(on('2026-12-15')).toEqual(['се променя', 'се променят'])
+    for (const day of ['2026-12-16', '2026-12-22', '2027-01-14']) {
+      expect(on(day)).toEqual(['е променена', 'са променени'])
     }
   })
 

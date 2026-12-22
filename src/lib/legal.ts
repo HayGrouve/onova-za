@@ -141,6 +141,17 @@ export function legalNotices(
     .sort((a, b) => b.date.localeCompare(a.date))
 }
 
+// Until the day it takes effect a page "се променя"; from that day on it is
+// changed. `many`: a page whose name is in the plural.
+export const changeVerb = (date: string, today: string, many: boolean) =>
+  date > today
+    ? many
+      ? 'се променят'
+      : 'се променя'
+    : many
+      ? 'са променени'
+      : 'е променена'
+
 const dateFormat = new Intl.DateTimeFormat('bg', {
   day: 'numeric',
   month: 'long',
