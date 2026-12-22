@@ -1,252 +1,158 @@
-/* The Индекс: every project as one row on a raised surface, with its
-   Статус, Вид, years and address. A table with columns on a wide screen, a
-   stacked list below that. */
+/* The Индекс: a dense list with no lines in it. The shapes and the nouns are
+   two straight columns; space parts one row from the next, and the row you
+   point at is painted. */
 
-.table {
-  display: block;
-  width: 100%;
-  overflow: hidden;
-  border-radius: var(--r-card);
-  background: var(--raised);
-  box-shadow: var(--shadow-raised);
-  text-align: left;
+.group + .group {
+  margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
 }
 
-.head,
-.body {
-  display: block;
+.title {
+  margin-left: -0.05em;
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+  font-weight: 800;
+  font-stretch: 84%;
+  line-height: 1.04;
 }
 
-/* On a phone every cell explains itself, so the column names stay for
-   screen readers only. */
-.headRow {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.rows {
+  margin-top: 0.5rem;
 }
-
-/* ------------------------------------------------------------------- row */
 
 .row {
+  --pad: 0.75rem;
   position: relative;
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.5rem 0.75rem;
-  padding: 1rem 3rem 0.375rem 1.125rem;
+  column-gap: 0.875rem;
+  margin-inline: calc(-1 * var(--pad));
+  padding: 0.5rem var(--pad) 0.625rem;
+  border-radius: var(--r-control);
+}
+
+.shape {
+  grid-row: 1 / span 3;
+  align-self: start;
+  width: 3rem;
+  height: 3rem;
+  margin-top: 0.25rem;
+  color: light-dark(#a9d0ee, #7fa5c0);
+}
+
+.noun {
+  --noun-w: 10.5rem;
+}
+
+.pitch,
+.facts {
+  grid-column: 2 / -1;
+  hyphens: manual;
+}
+.pitch {
   font-size: 0.9375rem;
-  line-height: 1.4;
+  line-height: 1.35;
 }
-.row + .row {
-  box-shadow: inset 0 1px 0 var(--hairline);
+.pitch strong {
+  font-weight: 800;
 }
-
-.row > * {
-  min-width: 0;
-  padding: 0;
-  font-weight: 400;
-}
-
-.project {
-  grid-column: 1 / -1;
+.facts {
+  margin-top: 0.125rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: var(--muted-foreground);
 }
 
-/* The за-фраза is the row's link to the project page, and the whole row is
-   its target. */
-.link {
-  display: inline-block;
-  line-height: 1;
-  text-decoration: none;
+/* The way to the project's page takes the whole row. */
+.more {
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
 }
-.link::after {
+.more::after {
   content: '';
   position: absolute;
   inset: 0;
 }
-.link:focus-visible {
+.more:focus-visible {
   outline: none;
 }
-.link:focus-visible::after {
-  outline: 2px solid var(--foreground);
-  outline-offset: -2px;
-  border-radius: var(--r-control);
+.row:has(.more:focus-visible) {
+  outline: 3px solid var(--foreground);
 }
 
-.phrase {
-  color: var(--muted-foreground);
+/* Below the wide layout it keeps a line of its own: run in, it falls on the
+   next line in one font and not in the other, and the list jumps when Sofia
+   Sans arrives. */
+@media (max-width: 63.99rem) {
+  .more {
+    display: block;
+    width: max-content;
+  }
 }
 
-/* The biggest text in the row. */
-.noun {
-  font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1.05;
-}
-
-.pitch {
-  max-width: 44rem;
-  margin-top: 0.25rem;
-  color: var(--muted-foreground);
-}
-
-.name {
-  font-weight: 700;
-  color: var(--foreground);
-}
-
-.years {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.type,
-.years {
-  color: var(--muted-foreground);
-}
-
-.address {
-  grid-column: 1 / -1;
-}
-
-/* A second link in the row, lifted above the row's own. On a phone it is a
-   full 44px tall. */
-.out {
+/* On top of the row, 44px tall. */
+.open {
   position: relative;
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  min-width: 2.75rem;
   min-height: 2.75rem;
-  font-weight: 600;
+  font-weight: 800;
   text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.375em;
+}
+.open:hover {
   text-underline-offset: 0.25em;
 }
-.out:hover {
-  text-decoration-color: currentColor;
-}
-.out svg {
-  flex: none;
-  width: 0.875em;
-  height: 0.875em;
-}
-
-.host {
-  overflow-wrap: anywhere;
-}
-
-.none {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: var(--muted-foreground);
-}
-
-.chevron {
-  position: absolute;
-  top: 1.375rem;
-  right: 1.125rem;
-  width: 1.125rem;
-  height: 1.125rem;
-  color: var(--muted-foreground);
-  /* A cue, not a target: clicks fall through to the row's stretched link. */
-  pointer-events: none;
+@media (max-width: 63.99rem) {
+  .open {
+    grid-area: 1 / 3;
+    justify-content: end;
+  }
 }
 
 @media (hover: hover) {
   .row:hover {
-    background: var(--wash);
+    background: var(--contour);
   }
-  .row:hover .chevron {
+  .row:hover .shape {
     color: var(--foreground);
   }
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .row {
-    transition: background-color var(--dur-hover) var(--ease-out);
-  }
-  .chevron {
-    transition:
-      color var(--dur-hover) var(--ease-out),
-      transform var(--dur-hover) var(--ease-out);
-  }
-  .row:hover .chevron {
-    transform: translateX(0.1875rem);
-  }
-}
-
-/* ------------------------------------------------------------- the table */
-
-/* With room, the same rows line up as a table: every row shares the
-   table's columns, and the column names show. */
 @media (min-width: 64rem) {
-  .table {
-    display: grid;
+  .row {
+    --pad: 1rem;
     grid-template-columns:
-      minmax(0, 1fr) repeat(3, max-content)
-      minmax(max-content, 13.5rem);
-    column-gap: 2rem;
+      3.5rem 13.5rem minmax(0, 1fr) clamp(9.5rem, 15vw, 15rem)
+      4.5rem;
+    column-gap: clamp(1.25rem, 2.2vw, 2.25rem);
+    min-height: 4.5rem;
+    padding-block: 0.5rem;
   }
-  .head,
-  .body,
-  .headRow,
-  .row {
-    display: grid;
-    grid-template-columns: subgrid;
-    grid-column: 1 / -1;
+  .shape {
+    grid-row: auto;
+    align-self: center;
+    width: 3.5rem;
+    height: 3.25rem;
+    margin-top: 0;
   }
-
-  .headRow {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-    padding: 0.875rem 3.5rem 0.75rem 1.5rem;
-    box-shadow: inset 0 -1px 0 var(--hairline);
-    color: var(--muted-foreground);
-    font-size: 0.8125rem;
-    line-height: 1.25rem;
+  .noun {
+    --noun-w: 13.5rem;
   }
-  .headRow > * {
-    padding: 0;
-    font-weight: 600;
-  }
-
-  /* `normal` hands the column gap back to the table, so the cells sit
-     exactly under their column names. */
-  .row {
-    align-items: baseline;
-    gap: 0 normal;
-    padding: 1.125rem 3.5rem 1.125rem 1.5rem;
-  }
-  /* The head's own line already separates it from the first row. */
-  .body > .row:first-child {
-    box-shadow: none;
-  }
-  .project,
-  .address {
+  .pitch,
+  .facts {
     grid-column: auto;
+    margin: 0;
+    font-size: 1.0625rem;
   }
-  /* The pitch has the row's second line to itself, so it may run on under
-     the other columns instead of wrapping in its own. */
   .pitch {
-    width: max-content;
-    max-width: min(44rem, 62vw);
-  }
-  .out,
-  .none {
-    min-height: 1.5rem;
-  }
-  .chevron {
-    top: 50%;
-    right: 1.375rem;
-    margin-top: -0.5625rem;
+    /* Two lines for almost every pitch, in the fallback font as well, so
+       nothing moves when Sofia Sans arrives. */
+    max-width: 29rem;
   }
 }

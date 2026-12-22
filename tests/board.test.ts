@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { boardRows, heroProjects } from '@/lib/board'
 import { mailto, siteRequestMailto } from '@/lib/contact'
+import { baseOf } from '@/lib/hanging'
 import type { Project } from '@/lib/project-schema'
 import { projects } from '@/lib/projects'
 import { SILHOUETTES } from '@/lib/silhouettes'
@@ -65,6 +66,21 @@ describe('silhouettes', () => {
       const across = Math.min(w, spot.x + spot.w) - Math.max(0, spot.x)
       const down = Math.min(h, spot.y + height) - Math.max(0, spot.y)
       expect((across * down) / (w * h), p.slug).toBeLessThan(0.5)
+    }
+  })
+})
+
+describe('baseOf', () => {
+  it('finds the lowest point of a path, H and arcs included', () => {
+    expect(baseOf('M4 6L20 6V90H4ZM8 8A3 3 0 0 1 11 100L9 12Z')).toBe(100)
+    expect(baseOf('M4 6H200V90H4Z')).toBe(90)
+  })
+
+  // A shape stands on the edge of a plate by this number.
+  it('is inside every shape, near its foot', () => {
+    for (const [name, { h, d }] of Object.entries(SILHOUETTES)) {
+      expect(baseOf(d), name).toBeLessThanOrEqual(h)
+      expect(baseOf(d), name).toBeGreaterThan(h * 0.9)
     }
   })
 })

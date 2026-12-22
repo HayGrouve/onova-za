@@ -141,4 +141,47 @@ describe('project schema', () => {
       projectSchema.safeParse({ ...valid, icon: 'not-a-real-icon' }).success,
     ).toBe(false)
   })
+
+  // История: what a client's page tells instead of "За какво е".
+  describe('story', () => {
+    const client = registry.find((p) => p.story)
+    const story = client?.story
+    const ok = (extra: object) =>
+      projectSchema.safeParse({ ...client, ...extra }).success
+
+    it('is there for every client', () => {
+      for (const p of projects) {
+        expect(Boolean(p.story), p.slug).toBe(p.owner === 'client')
+      }
+    })
+
+    it('wants three to five things done and two to four abilities', () => {
+      const [done] = story?.done ?? []
+      const [can] = story?.can ?? []
+      expect(ok({})).toBe(true)
+      expect(ok({ story: { ...story, done: Array(2).fill(done) } })).toBe(false)
+      expect(ok({ story: { ...story, done: Array(6).fill(done) } })).toBe(false)
+      expect(ok({ story: { ...story, can: [can] } })).toBe(false)
+      expect(ok({ story: { ...story, can: Array(5).fill(can) } })).toBe(false)
+    })
+
+    it('starts every ability with who can do it', () => {
+      const can = ['Може да пише на майстора.', 'Може да види цената.']
+      expect(ok({ story: { ...story, can } })).toBe(false)
+    })
+
+    it('may leave out what is not mine', () => {
+      expect(ok({ story: { ...story, notMine: undefined } })).toBe(true)
+    })
+
+    it('stands instead of body.about, on client work only', () => {
+      const own = registry.find((p) => p.owner === 'own')
+      expect(ok({ body: own?.body })).toBe(false)
+      expect(ok({ story: undefined })).toBe(false)
+      expect(ok({ story: undefined, body: own?.body })).toBe(true)
+      expect(
+        projectSchema.safeParse({ ...own, body: undefined, story }).success,
+      ).toBe(false)
+    })
+  })
 })

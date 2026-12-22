@@ -139,7 +139,8 @@
     gap: 1.25rem;
   }
 
-  .item[data-layout='under'] {
+  .item[data-layout='under'],
+  .item[data-layout='stack'] {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }

@@ -39,6 +39,24 @@ Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project 
 - **`Plate`**: a full-width `<section>` by default, also `main` or `div`. Put a `shell` inside. A page whose last thing is a plate, or a shape standing on the footer, marks it `data-flush` so the footer comes right up to it.
 - `src/lib/board.ts` makes the rows of the home page from the data: a big and a small screen in each, as wide as their screens need. Nothing is placed by hand.
 
+## The project page
+
+`src/app/proekti/[slug]/page.tsx` and `components/project/`. The same page for both owners, in the same order:
+
+1. **Hero** on the board: "онова за" and the noun at one width, the client or the product's name, pitch, the action, one line of facts. No Статус when it is "На живо". The cover's shape stands on the edge of the plate below (`baseOf` in `lib/hanging.ts` finds its feet) and the screen may hang a little over it. No screenshot: the empty outline takes the whole room, on purpose.
+2. **Plate**: "За какво ти е" for my own work; for a client the first half of its История, Задачата and Какво направих, with "Не е мое" in the next free place.
+3. **Screens** (`screens.tsx`), straight on the board, never in wells: the first is the big one, captions stand in the room the others leave. `screenRows` makes the rows: windows alone, phones up to three. On a phone a desktop window hangs larger than the page and runs off its edge, because whole it could not be read.
+4. **Какво може сега**, client work only.
+5. **Още онова за**: three `BoardItem`s, `layout="stack"`. Then the last word, with a shape standing on the footer: the action again, or "Искаш нещо подобно?" with "Искам сайт".
+
+- **История** is `story` in the project's file, only for client work and instead of `body`. Write only what the client's site or repo shows: no results, no quotes, nothing about how the client felt. Each ability starts with who can do it, in bold.
+- **`StickyCta`** (phones) offers what the page's last word offers: "Отвори" or "Свали", and on a client's page "онова за теб" with "Искам сайт". It watches `[data-cta="hero"]` and `[data-cta="closing"]`, so both must be there.
+- "Начало" in the breadcrumb goes to `/#<slug>`, the project's own place on the board, so the screen drops onto its outline in view.
+
+## The index
+
+`/proekti` (`components/index/`): one row per project, clients first. The light shapes and the nouns, all painted to one width, are two straight columns to run down with your eyes. No lines and no table: space parts the rows and the one you point at is painted. "Повече" takes the whole row to the project's page; "Отвори" or "Свали" lies on top.
+
 ## Type
 
 - **Science Gothic** 800 (`font-display`): nouns, headings, big buttons. A 25KB cut with only our letters, in their Bulgarian forms (`src/fonts`). Set the width with `font-stretch`: 84% for headings, 100% for the name. Nothing smaller than about 16px.

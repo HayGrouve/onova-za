@@ -40,7 +40,7 @@ One dated sentence about a real change in a project. Shown in Какво нов�
 _Avoid_: changelog, post
 
 **Индекс** (index):
-`/proekti`, the dense table of every project with status, type, years and domain.
+`/proekti`, the dense list of every project: its Контур, noun, pitch, Вид, years and the way to it.
 
 **Чие** (`owner`):
 `own` (Мое) or `client` (За клиент). Client work always names the client.

@@ -60,6 +60,34 @@ const news = z.object({
 // One line of copy that may contain **bold**, `code` and [links](https://...).
 const inline = z.string().trim().min(1)
 
+// История (GLOSSARY.md): what a client's page tells instead of "За какво е".
+// Only what a source shows: the client's site or its repo. No results, no
+// quotes, nothing about how the client felt.
+const story = z.object({
+  // Задачата: what was to be made, and for whom. One to three sentences.
+  task: inline.min(40).max(260),
+  // Какво направих: concrete things, each with a few words for a title.
+  done: z
+    .array(
+      z.object({
+        title: z.string().trim().min(3).max(44),
+        text: inline.min(20).max(170),
+      }),
+    )
+    .min(3)
+    .max(5),
+  // Какво не е мое: a logo, photos, texts. Left out when nobody said so.
+  notMine: inline.max(140).optional(),
+  // Какво може сега: abilities anyone can check, never results. Each starts
+  // with who can do it, in **bold**.
+  can: z
+    .array(
+      inline.regex(/^\*\*[^*]+\*\*/, 'Start with who, in **bold**').max(150),
+    )
+    .min(2)
+    .max(4),
+})
+
 export const projectSchema = z
   .object({
     slug,
@@ -140,10 +168,10 @@ export const projectSchema = z
     // that runs from a hotkey. Its label and page header are then text only.
     cover: shot.optional(),
     screens: z.array(shot).max(4).default([]),
-    body: z.object({
-      // "За какво ти е": what it is and the problem it solves. 20 to 70 words.
-      about: inline,
-    }),
+    // "За какво ти е": what it is and the problem it solves. 20 to 70 words.
+    // Every project has it, unless a story takes its place.
+    body: z.object({ about: inline }).optional(),
+    story: story.optional(),
     related: z.array(slug).max(3).optional(),
     seo: z
       .object({
@@ -191,8 +219,22 @@ export const projectSchema = z
         message: 'Ends before it starts',
       })
     }
-    const words = p.body.about.split(/\s+/).length
-    if (words < 20 || words > 70) {
+    if (p.story && p.owner !== 'client') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['story'],
+        message: 'Only client work has a story',
+      })
+    }
+    if (Boolean(p.story) === Boolean(p.body)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['body'],
+        message: 'Give it either body.about or a story, not both',
+      })
+    }
+    const words = p.body?.about.split(/\s+/).length ?? 0
+    if (p.body && (words < 20 || words > 70)) {
       ctx.addIssue({
         code: 'custom',
         path: ['body', 'about'],
