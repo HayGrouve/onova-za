@@ -142,7 +142,7 @@
 /* ----------------------------------------------------- Какво мога (plate) */
 
 .plate {
-  --tall: 44rem;
+  --tall: 49rem;
   margin-top: clamp(1.25rem, 3vw, 2.5rem);
   padding-block: clamp(1.25rem, 3vw, 2.5rem);
 }
@@ -281,7 +281,7 @@
 .apps {
   /* A link here stops right under the header, with no strip of the plate. */
   scroll-margin-top: -1rem;
-  --tall: 119rem;
+  --tall: 122rem;
 }
 
 .appsHead {

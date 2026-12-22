@@ -327,10 +327,13 @@ export function Arrange({
         >
           Натисни проект, за да го закачиш. Натисни закачен, за да го преместиш
           или откачиш.
-          <span className={styles.forKeys}> Местиш го и със стрелките.</span>
+          <span className={styles.forKeys}>
+            {' '}
+            Можеш да местиш и със стрелките.
+          </span>
           <span className={styles.forTouch}>
             {' '}
-            Можеш и да влачиш: незакачен първо задръж.
+            Можеш и да влачиш проектите, а ако не е закачен, първо задръж.
           </span>
         </p>
         {chosen && lifted && (

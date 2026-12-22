@@ -48,8 +48,8 @@ export function Hero({
               <span className="sr-only">малките и големите неща</span>
             </h1>
             <p className={styles.lede}>
-              Аз съм {site.author.name}, от {site.author.city}. Правя малки и
-              големи приложения и сайтове по поръчка.
+              Аз съм {site.author.name} от {site.author.city}. Правя сайтове по
+              поръчка и собствени приложения.
             </p>
             <div className={styles.actions}>
               <a

@@ -10,7 +10,7 @@ import { collectionGraph, pageMeta } from '@/lib/seo'
 
 // The page says in its lede what it promises in search results.
 const DESCRIPTION =
-  'Всичко, което е на сайта, ред по ред: за какво е, откога го има и как да го отвориш.'
+  'Сайтовете за клиенти и моите приложения на едно място: за какво са, откога ги има и къде да ги намериш.'
 
 export const metadata: Metadata = pageMeta({
   path: paths.projects(),
@@ -39,7 +39,7 @@ export default function ProjectsPage() {
       {groups.map((g) => (
         <ProjectIndex key={g.id} id={g.id} title={g.title} projects={g.items} />
       ))}
-      <AskForSite />
+      <AskForSite heading="Трябва ти сайт?" />
     </main>
   )
 }

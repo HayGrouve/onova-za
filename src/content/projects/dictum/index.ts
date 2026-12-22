@@ -8,8 +8,8 @@ export default defineProject({
   description:
     'Диктовка за Windows и Mac, която разпознава гласа ти на самия компютър, без Вход и без да пази записи. Разбира 25 езика, включително български.',
   en: {
-    za: 'talking',
-    line: 'Hold a key, speak, and it types where you are. Your voice stays on your Windows PC or Apple silicon Mac.',
+    za: 'dictation',
+    line: 'Hold a key, speak, and it types at your cursor, processed locally on Windows or Apple silicon Macs.',
   },
   owner: 'own',
   type: 'desktop',
@@ -20,7 +20,7 @@ export default defineProject({
   news: [
     {
       date: '2026-12-21',
-      text: 'Докато диктуваш, над индикатора виждаш думите, разпознати дотук.',
+      text: 'Докато диктуваш, веднага виждаш думите, разпознати дотук.',
     },
   ],
   seo: { title: 'Dictum: диктовка на гласа в текст за Windows и Mac' },
@@ -33,12 +33,12 @@ export default defineProject({
     {
       system: 'Windows',
       name: 'dictum-windows-x64.zip',
-      note: 'Не е подписан: с включен Smart App Control няма да тръгне.',
+      note: 'Файлът не е подписан, така че с включен Smart App Control няма да тръгне.',
     },
     {
       system: 'Mac с чип Apple',
       name: 'dictum-macos-arm64.zip',
-      note: 'Първия път macOS го спира: разреши го от System Settings, Privacy & Security.',
+      note: 'Първия път macOS го спира, затова го разреши от System Settings, Privacy & Security.',
     },
   ],
   hue: 190,
@@ -61,7 +61,7 @@ export default defineProject({
   ],
   body: {
     about:
-      'За онези дълги писма и бележки, които е по-бързо да кажеш, отколкото да напишеш на клавиатурата. Dictum пише в програмата, в която си, и сам слага точки и запетаи. Гласът ти не напуска компютъра и не се записва. И написаното остава при теб, освен ако сам включиш втория клавиш: той праща текста на Claude, за да го изглади.',
+      'Някои писма и бележки е по-бързо да ги кажеш, отколкото да ги напишеш. Задържаш един клавиш и Dictum пише направо в програмата, в която си, с точки и запетаи. Разбира 25 езика, включително български, а гласът ти не напуска компютъра и не се записва. Има и втори клавиш за изглаждане: само тогава готовият текст се праща на Claude.',
   },
   related: ['onova-za-klientite', 'onova-za-kafeto'],
 })

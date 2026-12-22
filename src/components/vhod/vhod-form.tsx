@@ -214,7 +214,7 @@ function Vhod({
 
   const notReady = (focus: FocusId) => {
     if (isLoaded) return false
-    fail('Входът още зарежда. Опитай пак след малко.', focus)
+    fail('Входът още се зарежда. Опитай пак след малко.', focus)
     return true
   }
 
@@ -473,7 +473,7 @@ function Vhod({
       {shown.length > 0 && (
         <aside aria-labelledby="vhod-akaunt" className={styles.aside}>
           <h2 id="vhod-akaunt" className={styles.heading}>
-            С един Акаунт влизаш в
+            Един Акаунт за тези проекти
           </h2>
           {/* Shapes to look at, not cards to press: the one thing to do on
               this page is sign in. The one you are on your way to is lit. */}
@@ -490,13 +490,14 @@ function Vhod({
                 </p>
                 <p className="address">{domain(p.origin)}</p>
                 {p.slug === destination?.slug && (
-                  <p className="font-bold">Отиваш тук</p>
+                  <p className="font-bold">Влизаш тук</p>
                 )}
               </li>
             ))}
           </ul>
           <p className={styles.note}>
-            Всеки проект си пази данните отделно. Един Изход те вади от всички.
+            Всеки проект пази данните си отделно, а с един Изход излизаш от
+            всички наведнъж.
           </p>
         </aside>
       )}

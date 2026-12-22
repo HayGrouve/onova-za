@@ -24,8 +24,8 @@ function BulgarianFooter() {
         <dl className={styles.entry}>
           <dt className={styles.term}>онова за</dt>
           <dd className={styles.meaning}>
-            <i>разг.</i> Каквото казваш, когато не помниш как се казва нещо, но
-            знаеш за какво е.
+            <i>разг.</i> Това, което казваш, когато не помниш името на нещо, но
+            знаеш за какво служи.
           </dd>
         </dl>
 
@@ -104,7 +104,7 @@ function BulgarianFooter() {
         </div>
 
         <p className={styles.maker}>
-          Прави го {author.name}, в {author.city}.
+          Прави го {author.name} в {author.city}.
         </p>
       </div>
     </footer>
@@ -135,7 +135,7 @@ function EnglishFooter() {
                 hrefLang="bg"
                 className="link-quiet"
               >
-                Every project
+                All projects
               </Link>
             </li>
             <li>

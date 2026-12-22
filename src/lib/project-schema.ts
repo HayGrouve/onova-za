@@ -240,6 +240,9 @@ export const projectSchema = z
         'What hangs on a phone is a phone capture',
       )
       .default([]),
+    // Set when the screenshots show demo/sample data, so the Screens section
+    // displays one calm note instead of repeating it on individual captions.
+    sampleScreens: z.literal(true).optional(),
     // "За какво ти е": what it is and the problem it solves. 20 to 70 words.
     // Every project has it, unless a story takes its place.
     body: z.object({ about: inline }).optional(),

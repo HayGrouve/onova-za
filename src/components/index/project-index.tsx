@@ -14,9 +14,13 @@ import styles from './project-index.module.css'
 // "На живо". Each fact keeps its short words on one line.
 const NBSP = '\u00a0'
 function facts(p: Project) {
-  const kind = p.type === 'desktop' ? 'За компютъра' : TYPES[p.type].label
+  const years = yearsLabel(p.years).replaceAll(' ', NBSP)
+  const kind =
+    p.type === 'desktop'
+      ? `За компютъра, ${years}`
+      : `${TYPES[p.type].label} ${years}`
   return [
-    `${kind} ${yearsLabel(p.years).replaceAll(' ', NBSP)}`,
+    kind,
     p.akaunt && `С${NBSP}Акаунт`,
     p.status !== 'live' && STATUSES[p.status].label.replaceAll(' ', NBSP),
   ]

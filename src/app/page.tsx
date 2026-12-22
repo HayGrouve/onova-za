@@ -18,7 +18,7 @@ export const metadata: Metadata = pageMeta({
   title: `${site.name}: приложения и сайтове от ${site.author.name}`,
   absoluteTitle: true,
   description:
-    'Малки и големи приложения и сайтове по поръчка от Цветомир Цеков. Всяко е за нещо конкретно.',
+    'Сайтове по поръчка и собствени приложения от Цветомир Цеков в София. Всяко е за нещо конкретно.',
 })
 
 // Built again at most once a day, so a line in Какво ново that has turned 90
@@ -42,10 +42,7 @@ export default function HomePage() {
         <Jobs />
         <Apps id={APPS_ID} projects={ownProjects} />
       </CoverOwner>
-      <Closing
-        news={recentNews(projects, new Date())}
-        clients={clientProjects}
-      />
+      <Closing news={recentNews(projects, new Date())} />
     </main>
   )
 }

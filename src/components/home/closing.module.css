@@ -2,7 +2,7 @@
    това on the left, the question on the right. */
 
 .closing {
-  --tall: 50rem;
+  --tall: 52rem;
   display: grid;
   gap: 1.125rem;
   padding-top: clamp(1.25rem, 3.5vw, 3rem);

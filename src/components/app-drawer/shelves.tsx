@@ -93,7 +93,7 @@ export function Shelves({
           </div>
           {section.items.length === 0 ? (
             <p className={styles.none}>
-              Няма такъв проект. Пробвай с друга дума.
+              Няма такъв проект. Опитай с друга дума.
             </p>
           ) : (
             <ul className={styles.grid}>

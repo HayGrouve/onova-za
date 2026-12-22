@@ -11,6 +11,7 @@ import { JsonLd } from '@/components/json-ld'
 import { buttonVariants } from '@/components/ui/button'
 import { englishMailto, mailto } from '@/lib/contact'
 import { paths } from '@/lib/paths'
+import { nameAddsSomething } from '@/lib/project-facts'
 import type { Project } from '@/lib/project-schema'
 import { clientProjects, ownProjects, projects } from '@/lib/projects'
 import { englishProfileGraph, pageMeta } from '@/lib/seo'
@@ -27,7 +28,7 @@ export const metadata: Metadata = pageMeta({
   ownImage: true,
   locale: 'en_GB',
   description:
-    'I’m Tsvetomir Tsekov, a full-stack web developer in Sofia, Bulgaria. I build websites for clients and my own apps, big and small, each named after what it’s for.',
+    'I’m Tsvetomir Tsekov, a full-stack web developer in Sofia, Bulgaria. I build client websites and focused apps of my own, each named after what it does.',
 })
 
 const lastUpdate =
@@ -40,24 +41,44 @@ const lastUpdate =
 // follow it.
 const [first, ...rest] = clientProjects
 
+const isLatin = (s: string) => !/\p{Script=Cyrillic}/u.test(s)
+
+// How an own app is named in prose on /en: its own Latin name when it has
+// one ("Dictum"), otherwise a plain phrase from its English gloss
+// ("the camping app", or "the thing for the bill" if the gloss starts with "the").
+const appLabel = (p: Project): string => {
+  if (isLatin(p.name)) return p.name
+  return p.en.za.startsWith('the ')
+    ? `the thing for ${p.en.za}`
+    : `the ${p.en.za} app`
+}
+
 const listed = new Intl.ListFormat('en-GB', { type: 'conjunction' })
-// "The talking one is in English", "X and Y have both": one sentence per language.
-const speaks = (
-  language: Project['uiLanguage'],
-  one: string,
-  many: string,
-): string => {
-  const names = ownProjects
-    .filter((p) => p.uiLanguage === language)
-    .map((p) => `the ${p.en.za} one`)
-  if (names.length === 0) return ''
-  const line = `${listed.format(names)} ${names.length > 1 ? many : one}.`
-  return ` ${line[0].toUpperCase()}${line.slice(1)}`
+
+// One natural sentence summarising the interface languages of own apps.
+function languageNote(apps: readonly Project[]): string {
+  const enApps = apps.filter((p) => p.uiLanguage === 'en').map(appLabel)
+  const bothApps = apps.filter((p) => p.uiLanguage === 'both').map(appLabel)
+  if (enApps.length === 0 && bothApps.length === 0) {
+    return 'All of them are in Bulgarian.'
+  }
+  const enClause =
+    enApps.length > 0
+      ? `${listed.format(enApps)} ${enApps.length > 1 ? 'are' : 'is'} in English`
+      : ''
+  if (bothApps.length === 0) {
+    return `Most are in Bulgarian, while ${enClause}.`
+  }
+  const bothVerb = bothApps.length > 1 ? 'support' : 'supports'
+  if (enApps.length === 0) {
+    return `Most are in Bulgarian, while ${listed.format(bothApps)} ${bothVerb} both Bulgarian and English.`
+  }
+  return `Most are in Bulgarian, while ${enClause} and ${listed.format(bothApps)} ${bothVerb} both.`
 }
 
 const STATUS: Record<Project['status'], string | undefined> = {
   live: undefined,
-  building: 'Not launched yet.',
+  building: 'Work in progress.',
   experiment: 'An experiment.',
   archived: 'No longer running.',
 }
@@ -75,8 +96,8 @@ export default function EnglishPage() {
             {author.latinRole} in {author.latinCity}, Bulgaria.
           </p>
           <p className={styles.lede}>
-            I build websites for clients, and apps big and small that I’d use
-            myself.
+            I build custom websites for clients and apps of my own, each made to
+            do one job well.
           </p>
           <div className={styles.actions}>
             <a href={englishMailto} className={buttonVariants({ size: 'lg' })}>
@@ -101,7 +122,10 @@ export default function EnglishPage() {
             sizes="(min-width: 90rem) 520px, (min-width: 40rem) 37vw, 66vw"
             className={styles.lead}
           >
-            <Words project={first} level="h2" />
+            <h2 id="client-work-lead" className="sr-only">
+              Client work
+            </h2>
+            <Words project={first} />
           </Proof>
         )}
 
@@ -111,8 +135,9 @@ export default function EnglishPage() {
               More client work
             </h2>
             <p>
-              I start by asking what people should be able to do on the site:
-              put together an order, ask for a quote, find a form.
+              Every client site starts with what visitors actually need to do on
+              it: place an order, request a quote, or find the right form.
+              Everything else is built around that.
             </p>
           </div>
           <ul className={styles.proofs}>
@@ -147,7 +172,8 @@ export default function EnglishPage() {
         example="“Pass me the thing for opening bottles.”"
       >
         <p>
-          I took it literally, so on this site everything goes by what it’s for.
+          I took the phrase literally. Instead of inventing clever brand names,
+          I name every project after the job it does.
         </p>
       </Entry>
 
@@ -158,9 +184,7 @@ export default function EnglishPage() {
               Apps of my own
             </h2>
             <p className={styles.appsLede}>
-              No ads, no tracking cookies. Most are in Bulgarian.
-              {speaks('en', 'is in English', 'are in English')}
-              {speaks('both', 'has both', 'have both')}
+              No ads and no tracking cookies. {languageNote(ownProjects)}
             </p>
           </div>
           {/* role: a list without a box of its own (display: contents) stops
@@ -184,15 +208,20 @@ export default function EnglishPage() {
             How I work
           </h2>
           <p>
-            You write to me directly. I tell you what I can and can’t do. You
-            get a live link and can follow the site as I build it.
+            You deal directly with me from the first email to launch. I’m
+            upfront about what I can take on and what isn’t a good fit. While I
+            build the site, you get a live link to follow progress and shape it
+            along the way.
           </p>
         </section>
         <section aria-labelledby="contact" className={styles.contact}>
           <h2 id="contact" className={styles.heading}>
-            What do you need a thing for?
+            What do you need built?
           </h2>
-          <p>Tell me what it should do. English or Bulgarian, both are fine.</p>
+          <p>
+            Tell me what it should do, even if it doesn’t have a name yet, or
+            write if you’re hiring. English and Bulgarian both work.
+          </p>
           <a href={englishMailto} className={buttonVariants({ size: 'lg' })}>
             Write to me
           </a>
@@ -218,27 +247,26 @@ export default function EnglishPage() {
 
 // A project in English: its за-фраза as it is, what that means, what it does
 // and the way in, if it is out.
-function Words({
-  project: p,
-  level: Heading = 'h3',
-}: {
-  project: Project
-  level?: 'h2' | 'h3'
-}) {
+function Words({ project: p }: { project: Project }) {
   const way = waysIn(p).at(0)
   const status = STATUS[p.status]
+  const label = p.en.client
+    ? `For ${p.en.client}`
+    : isLatin(p.name) && nameAddsSomething(p)
+      ? p.name
+      : undefined
   return (
     <>
-      <Heading>
+      <h3>
         <span lang="bg">
           <span className="sr-only">онова за </span>
           <Noun za={p.za} className={styles.noun} />
         </span>
         <span className="sr-only">, </span>
         <span className={styles.gloss}>the thing for {p.en.za}</span>
-      </Heading>
+      </h3>
       <p>
-        {p.en.client && <strong>{p.en.client}. </strong>}
+        {label && <strong>{label}. </strong>}
         {p.en.line}
         {status && <strong> {status}</strong>}
       </p>
