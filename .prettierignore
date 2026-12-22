@@ -2,3 +2,6 @@ pnpm-lock.yaml
 .next
 node_modules
 docs/research
+
+# Other checkouts of this repo (agents' worktrees)
+.claude/worktrees
