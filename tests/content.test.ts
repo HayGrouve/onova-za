@@ -161,10 +161,14 @@ describe('project schema', () => {
     )
   })
 
-  it('rejects an unknown project icon', () => {
-    expect(
-      projectSchema.safeParse({ ...valid, icon: 'not-a-real-icon' }).success,
-    ).toBe(false)
+  it('takes a few words to be found by, and no more', () => {
+    const search = (words: unknown) =>
+      projectSchema.safeParse({ ...valid, search: words }).success
+    expect(search(undefined)).toBe(true)
+    expect(search(['рецепти', 'coffee'])).toBe(true)
+    expect(search([])).toBe(false)
+    expect(search(['а'])).toBe(false)
+    expect(search(Array.from({ length: 9 }, (_, i) => `дума ${i}`))).toBe(false)
   })
 
   // История: what a client's page tells instead of "За какво е".

@@ -5,6 +5,7 @@ import { Dialog } from 'radix-ui'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
+import { InLanguage } from '@/components/language'
 import { Button } from '@/components/ui/button'
 import {
   type DrawerGroup,
@@ -27,6 +28,7 @@ import type { Arrange as ArrangeMode } from './arrange'
 import { Blank } from './blank'
 import { cleanUrl, rememberLaunch, useLaunch } from './launch'
 import { Shelves } from './shelves'
+import { useBack } from './use-back'
 import { useLight } from './use-light'
 import { useModifier, useOpenKey } from './use-open-key'
 import { usePull } from './use-pull'
@@ -78,6 +80,7 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
   const scrimRef = useRef<HTMLDivElement>(null)
   const fieldRef = useRef<HTMLInputElement>(null)
   const arrangeRef = useRef<HTMLButtonElement>(null)
+  const doneRef = useRef<HTMLButtonElement>(null)
   // Подреди takes Escape first, while something is lifted.
   const escapeRef = useRef<(() => boolean) | null>(null)
   const closingForNav = useRef(false)
@@ -131,6 +134,13 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
       launched.launcher,
     )
   }, [open, groups, launched.launcher])
+
+  // Where the drawer is what the hub started with there is nothing under it
+  // to go back to, so Back does what it does in any app.
+  useBack(open && asked === true, () => {
+    // Back is for the drawer, not for a word in it.
+    if (!arranging || !stepBack()) setAsked(false)
+  })
 
   if (groups.length === 0) return null
 
@@ -216,6 +226,18 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
     arrangeRef.current?.focus()
   }
 
+  // One step back at a time: what is lifted, then Подреди, then what you
+  // typed. Undefined when the next step is out of the drawer.
+  function stepBack() {
+    if (arranging) {
+      if (!escapeRef.current?.()) stopArranging()
+      return true
+    }
+    if (!query) return false
+    onQuery('')
+    fieldRef.current?.focus()
+    return true
+  }
   function openProject(item: DrawerItem, app: HTMLElement) {
     burst(item, app)
     rememberOpened(item.slug)
@@ -238,7 +260,6 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
       <button
         ref={tabRef}
         type="button"
-        lang="bg"
         className={styles.trigger}
         // Its own layer in a view transition, like the header, so a morphing
         // cover passes under it. Set here because a CSS module would rename
@@ -251,7 +272,15 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
         {...pull}
       >
         <span className={styles.grab} aria-hidden="true" />
-        Приложения
+        <InLanguage
+          bg="Приложения"
+          en={
+            <span>
+              Apps
+              <span className="sr-only"> (in Bulgarian)</span>
+            </span>
+          }
+        />
         {/* For people with a keyboard only (.keys). */}
         <kbd className={styles.keys} aria-hidden="true">
           <span className={styles.modifier}>{modifier}</span>K
@@ -295,17 +324,8 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
                 : tabRef.current
             back?.focus({ preventScroll: true })
           }}
-          // One step back at a time: what is lifted, then Подреди, then what
-          // you typed, then the drawer.
           onEscapeKeyDown={(e) => {
-            if (arranging) {
-              e.preventDefault()
-              if (!escapeRef.current?.()) stopArranging()
-            } else if (query) {
-              e.preventDefault()
-              onQuery('')
-              fieldRef.current?.focus()
-            }
+            if (stepBack()) e.preventDefault()
           }}
           onTransitionEnd={(e) => {
             if (e.target === e.currentTarget) settled()
@@ -336,15 +356,21 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
                   />
                 )}
               </div>
-              {/* One way out, named for where you are: from the launcher
-                  it leads to the site, on the site it closes the drawer. */}
-              <Dialog.Close asChild>
-                {launched.launcher ? (
-                  <Button variant="secondary" size="sm">
-                    Към сайта
-                    <ArrowDownIcon weight="bold" aria-hidden="true" />
-                  </Button>
-                ) : (
+              {arranging && (
+                <Button
+                  ref={doneRef}
+                  size="sm"
+                  className={styles.done}
+                  onClick={stopArranging}
+                >
+                  Готово
+                </Button>
+              )}
+              {/* One way out, named for where you are: on the site the X
+                  closes the drawer; from the launcher the way leads to the
+                  site and stands at the foot, by the thumb. */}
+              {!launched.launcher && (
+                <Dialog.Close asChild>
                   <Button
                     variant="quiet"
                     size="icon"
@@ -353,8 +379,8 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
                   >
                     <XIcon weight="bold" aria-hidden="true" />
                   </Button>
-                )}
-              </Dialog.Close>
+                </Dialog.Close>
+              )}
             </div>
           </div>
 
@@ -363,11 +389,11 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
               groups={groups}
               pins={memory.pins}
               escapeRef={escapeRef}
+              doneRef={doneRef}
               onPins={(pins) => {
                 writePins(pins)
                 change({ memory: { ...memory, pins } })
               }}
-              onDone={stopArranging}
             />
           ) : (
             <Shelves
@@ -375,6 +401,7 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
               fresh={fresh}
               pointed={pointed}
               typed={found !== null}
+              arriving={!opening.stirred}
               bodyRef={watchTouch}
               grid={grid}
               onPoint={point}
@@ -406,6 +433,24 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
             <p className={styles.note} aria-hidden="true">
               {said}
             </p>
+          )}
+          <InLanguage
+            bg={null}
+            en={
+              <p lang="en" className={styles.note}>
+                This list is in Bulgarian. Search it in English if you like.
+              </p>
+            }
+          />
+          {launched.launcher && !arranging && (
+            <div className={styles.foot}>
+              <Dialog.Close asChild>
+                <Button variant="secondary">
+                  Към сайта
+                  <ArrowDownIcon weight="bold" aria-hidden="true" />
+                </Button>
+              </Dialog.Close>
+            </div>
           )}
         </Dialog.Content>
       </Dialog.Portal>

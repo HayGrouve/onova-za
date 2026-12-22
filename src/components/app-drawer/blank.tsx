@@ -69,10 +69,11 @@ function Noun({ item }: { item: DrawerItem | null }) {
     const blank = ref.current
     const noun = blank?.firstElementChild
     if (!blank || !item || !(noun instanceof HTMLElement)) return
-    const room = blank.clientWidth
+    // To the hair: a rounded width would let it out past the rule.
+    const room = parseFloat(getComputedStyle(blank).width)
     const ems = room / parseFloat(getComputedStyle(noun).fontSize)
     noun.style.fontStretch = `${Math.min(WIDEST, stretch(item.za, ems))}%`
-    const needs = noun.offsetWidth
+    const needs = parseFloat(getComputedStyle(noun).width)
     noun.style.scale = needs > room ? String(room / needs) : ''
   }, [item])
 

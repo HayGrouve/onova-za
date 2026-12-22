@@ -35,8 +35,8 @@ export default defineProject({
   },
   featured: true,
   hue: 150,
-  icon: 'tent',
   silhouette: 'tent',
+  search: ['палатка', 'багаж', 'списък', 'фенер', 'packing list', 'tent'],
   cover: {
     src: checklist,
     frame: 'browser',

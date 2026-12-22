@@ -1,5 +1,5 @@
 /* A project's icon: one squircle tile for every project, lit in the
-   project's own hue, with its glyph in a deep ink of the same hue.
+   project's own hue, with its Контур in a deep ink of the same hue.
 
    The tile is a small bright thing, like an icon on a phone: light falls on
    it from the top left, it shades off towards the bottom right, and it
@@ -55,9 +55,10 @@
   );
 }
 
+/* The room around the glyph is in its frame (glyph.ts). */
 .tile svg {
-  width: 50%;
-  height: 50%;
+  width: 100%;
+  height: 100%;
 }
 
 /* A true squircle where the browser can draw one. The curve eats into the
@@ -69,6 +70,18 @@
   .tile,
   .tile::before {
     corner-shape: squircle;
+  }
+}
+
+/* A contrast theme takes the light away; the tile keeps its edge and the
+   shape its ink. */
+@media (forced-colors: active) {
+  .tile {
+    border: 2px solid CanvasText;
+    color: CanvasText;
+  }
+  .tile::before {
+    display: none;
   }
 }
 

@@ -1,6 +1,9 @@
 import { clampChroma, wcagContrast } from 'culori'
 import { describe, expect, it } from 'vitest'
 
+import { glyph } from '@/components/app-drawer/glyph'
+import { SILHOUETTES, type SilhouetteName } from '@/lib/silhouettes'
+
 // The glyph of a project's icon is drawn in a deep ink of the project's hue
 // on a tile lit in that hue (components/app-drawer/project-icon). The tile
 // shades off towards one corner, so the ink is held against its darkest
@@ -21,5 +24,19 @@ describe('project icon', () => {
       return light < 4.5 || dark < 4.5
     })
     expect(failing).toEqual([])
+  })
+
+  it('draws the Контур of the project, whole and inside its tile', () => {
+    for (const name of Object.keys(SILHOUETTES) as SilhouetteName[]) {
+      const { d, viewBox } = glyph(name)
+      const shape = SILHOUETTES[name]
+      // The outline is the board's own, whatever is cut out of it.
+      expect(d.split('Z')[0], name).toBe(shape.d.split('Z')[0])
+      const [x, y, side] = viewBox.split(' ').map(Number)
+      expect(x, name).toBeLessThan(0)
+      expect(y, name).toBeLessThan(0)
+      expect(x + side, name).toBeGreaterThan(shape.w)
+      expect(y + side, name).toBeGreaterThan(shape.h)
+    }
   })
 })

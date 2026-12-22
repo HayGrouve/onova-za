@@ -40,8 +40,16 @@ export default defineProject({
   featured: true,
   akaunt: { subdomain: 'smetkata' },
   hue: 38,
-  icon: 'receipt',
   silhouette: 'receipt',
+  search: [
+    'бележка',
+    'ресторант',
+    'разделяне',
+    'IBAN',
+    'receipt',
+    'restaurant',
+    'split',
+  ],
   cover: {
     src: claim,
     frame: 'phone',

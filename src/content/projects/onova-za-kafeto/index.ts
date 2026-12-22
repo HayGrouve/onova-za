@@ -36,8 +36,8 @@ export default defineProject({
   featured: true,
   akaunt: { subdomain: 'kafeto', download: '/settings' },
   hue: 64,
-  icon: 'coffee',
   silhouette: 'cup',
+  search: ['дневник', 'мелене', 'рецепта', 'grind', 'coffee log'],
   cover: {
     src: shelf,
     frame: 'phone',

@@ -28,8 +28,17 @@ export default defineProject({
     live: 'https://www.a-el-key.com',
   },
   hue: 215,
-  icon: 'armchair',
   silhouette: 'armchair',
+  search: [
+    'кухни',
+    'гардероби',
+    'спални',
+    'каталог',
+    'оферта',
+    'kitchens',
+    'wardrobes',
+    'bedrooms',
+  ],
   cover: {
     src: cover,
     frame: 'browser',

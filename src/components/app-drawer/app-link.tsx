@@ -9,6 +9,11 @@ import { ProjectIcon } from './project-icon'
 
 // How long a finger's choice stays on the sheet after it lifts (ms).
 const LINGER_MS = 900
+// Between one project and the next the focus is nowhere for a moment, and the
+// dialog's focus trap takes a node removed just then for a lost focus: it
+// would put it back on the sheet, and Tab would never pass the first project.
+// So what the focus pointed at goes a beat after it.
+const BLUR_MS = 60
 
 // One project: its icon and, under it, its за-фраза. What is live opens
 // where it lives, in a new tab, so the drawer stays ready behind it. What is
@@ -63,7 +68,7 @@ export function AppLink({
     onFocus: (e: { currentTarget: HTMLAnchorElement }) => {
       if (e.currentTarget.matches(':focus-visible')) onPoint(e.currentTarget)
     },
-    onBlur: () => onUnpoint(),
+    onBlur: () => onUnpoint(BLUR_MS),
     onClick: (e: MouseEvent<HTMLAnchorElement>) => onOpen(e.currentTarget),
     onAuxClick: (e: MouseEvent<HTMLAnchorElement>) => {
       if (e.button === 1) onOpenAside()
@@ -72,7 +77,7 @@ export function AppLink({
   const inside = (
     <>
       <span className={styles.iconWrap}>
-        <ProjectIcon icon={item.icon} hue={item.hue} />
+        <ProjectIcon silhouette={item.silhouette} hue={item.hue} />
         {!small && <StaysHere item={item} />}
         {fresh && (
           <span

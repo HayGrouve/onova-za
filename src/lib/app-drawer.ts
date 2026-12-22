@@ -5,8 +5,8 @@ import { OWNERS, STATUSES, TYPES } from '@/content/taxonomy'
 import type { DrawerMemory } from './drawer-memory'
 import { isRecentNews } from './news'
 import { paths } from './paths'
-import type { ProjectIcon } from './project-icons'
 import type { Project } from './project-schema'
+import type { SilhouetteName } from './silhouettes'
 
 // Query parameter that opens the app drawer on load (also used as the PWA
 // manifest start_url so installing the hub launches straight into the drawer).
@@ -16,11 +16,12 @@ export type DrawerGroupId = 'own' | 'client'
 
 type DrawerItemBase = {
   slug: string
-  // Both only for finding it by typing; the drawer shows the за-фраза.
-  name: string
   za: string
+  // Only for finding it by typing; the drawer shows the за-фраза.
+  name: string
+  search: string[]
   hue: number
-  icon: ProjectIcon
+  silhouette: SilhouetteName
   status: Project['status']
   type: Project['type']
   actionLabel: string
@@ -56,10 +57,11 @@ function toDrawerItem(p: Project): DrawerItem {
   const news = p.news?.[0]
   const base = {
     slug: p.slug,
-    name: p.name,
     za: p.za,
+    name: p.name,
+    search: [p.en.za, ...(p.search ?? [])],
     hue: p.hue,
-    icon: p.icon,
+    silhouette: p.silhouette,
     status: p.status,
     type: p.type,
     ...(news ? { news } : {}),

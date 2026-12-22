@@ -41,8 +41,16 @@ export default defineProject({
   },
   featured: true,
   hue: 125,
-  icon: 'cooking-pot',
   silhouette: 'pot',
+  search: [
+    'рецепти',
+    'меню',
+    'списък за магазина',
+    'готвене',
+    'recipes',
+    'meals',
+    'shopping list',
+  ],
   cover: {
     src: home,
     frame: 'browser',

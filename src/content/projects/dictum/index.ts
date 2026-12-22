@@ -30,8 +30,8 @@ export default defineProject({
     github: 'https://github.com/HayGrouve/dictum',
   },
   hue: 190,
-  icon: 'microphone',
   silhouette: 'microphone',
+  search: ['диктовка', 'глас', 'Windows', 'dictation', 'voice', 'speak'],
   body: {
     about:
       'За онези дълги писма и бележки, които е по-бързо да кажеш, отколкото да начукаш на клавиатурата. Dictum работи във всяка програма и сам слага точки и запетаи. Гласът ти не напуска компютъра и не се пази никъде, дори за най-личните неща.',

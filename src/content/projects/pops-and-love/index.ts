@@ -29,8 +29,8 @@ export default defineProject({
     live: 'https://popsandlove.com',
   },
   hue: 321,
-  icon: 'cake',
   silhouette: 'cakepops',
+  search: ['кутия', 'вкусове', 'поръчка', 'Viber', 'box', 'order'],
   cover: {
     src: cover,
     frame: 'browser',
