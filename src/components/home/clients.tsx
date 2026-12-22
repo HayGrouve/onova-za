@@ -24,6 +24,7 @@ export function Clients({ projects }: { projects: readonly Project[] }) {
             key={p.slug}
             project={p}
             large
+            first={i === 0}
             layout={i === 0 ? 'side' : 'under'}
             sizes={
               i === 0

@@ -47,7 +47,7 @@
 /* The narrowest phones: clear of "Отвори" beside it. */
 @media (max-width: 21.99rem) {
   .noun {
-    --noun-w: 8.5rem;
+    --noun-w: min(8.5rem, 43vw);
   }
 }
 
@@ -93,6 +93,10 @@
    next line in one font and not in the other, and the list jumps when Sofia
    Sans arrives. */
 @media (max-width: 63.99rem) {
+  /* A name in two lines stands clear of the text under it. */
+  .noun {
+    margin-block: 0.4375rem;
+  }
   .more {
     display: block;
     width: max-content;

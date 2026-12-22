@@ -44,12 +44,13 @@ export function Apps({
         )}
       </div>
       <ul className={styles.board}>
-        {rows.flat().map(({ project, share, layout, fold }) => (
+        {rows.flat().map(({ project, share, layout, alone, fold }) => (
           <BoardItem
             key={project.slug}
             project={project}
             share={share}
             layout={layout}
+            alone={alone}
             fold={fold}
           />
         ))}
