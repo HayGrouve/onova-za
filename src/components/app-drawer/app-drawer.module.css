@@ -132,6 +132,28 @@
   background: var(--grabber);
 }
 
+/* The key that opens it, for people who have a keyboard in front of them: a
+   phone and a tablet never see it. It is drawn by the server already, so
+   nothing moves when the page wakes up, and there is room for "Ctrl" and for
+   a Mac's sign alike. */
+.keys {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .keys {
+    display: inline;
+    margin-left: 0.5rem;
+    font: inherit;
+    font-weight: 500;
+  }
+  .modifier {
+    display: inline-block;
+    min-width: 1.75em;
+    margin-right: 0.25em;
+    text-align: right;
+  }
+}
+
 @media (hover: hover) {
   .trigger:hover {
     translate: 0 -4px;
@@ -412,9 +434,50 @@
 }
 /* What is left of the line. A за-фраза too long for it is scaled down to
    fit by the component, never cut. */
+.fill {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
 .blank {
   flex: 1;
   min-width: 0;
+}
+/* What you type stands in the blank itself, in the same letters. A finger
+   goes through to the header, which drags the sheet; a phone's keyboard comes
+   up only for someone who goes to the field on purpose, with a key or a
+   screen reader. */
+.field {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2.25rem;
+  margin-top: -1.125rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: 2.25rem;
+  outline: none;
+  cursor: text;
+}
+@media (pointer: coarse) {
+  .field {
+    pointer-events: none;
+  }
+}
+/* The rule under it is its focus ring: thick, full ink and the width of the
+   whole field. */
+.field:focus {
+  box-shadow: inset 0 -3px 0 var(--foreground);
+}
+.fill:is([data-typed], :focus-within) .rule {
+  visibility: hidden;
 }
 .rule {
   display: inline-block;
@@ -453,6 +516,17 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   user-select: none;
+}
+
+/* The name of a group and, on the first one, the way into Подреди. */
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+/* Its word, not its edge, ends where the last icon of a row does. */
+.arrange {
+  margin: -0.5rem calc(var(--line) - var(--pad) - 0.875rem) -0.125rem 0;
 }
 
 .groupTitle {
@@ -520,6 +594,50 @@
 .badge svg {
   width: 0.8125rem;
   height: 0.8125rem;
+}
+
+/* News you have not been shown. The word, not a dot: a dot has to be learned.
+   It is in the link's name too. */
+.fresh {
+  position: absolute;
+  top: -0.375rem;
+  right: -0.625rem;
+  z-index: 1;
+  padding: 0.1875rem 0.3125rem;
+  border-radius: 3px;
+  background: var(--foreground);
+  color: var(--raised);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* The last few you opened: a way back, quieter than the grid under it. */
+.body [data-section='recent'] .grid {
+  --project-icon-size: 2.5rem;
+}
+[data-section='recent'] .app {
+  gap: 0.25rem;
+  padding-block: 0.25rem;
+}
+[data-section='recent'] .label {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Nothing by that name, or something did not load. */
+.none,
+.note {
+  margin-inline: calc(var(--line) - var(--pad));
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  hyphens: manual;
+}
+.note {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  margin: 0 var(--line) 1rem;
 }
 
 /* The one you point at steps forward and the rest step back: by a mouse
@@ -618,12 +736,13 @@
   }
 
   /* The icons and the names of their groups arrive one after another, in
-     the order they stand (--i, from the component). */
-  .sheet[data-state='open'] :is(.cell, .groupTitle) {
+     the order they stand (--i, from the component). Only as the drawer
+     opens: what you type or arrange is there at once. */
+  .sheet[data-state='open'][data-arriving] :is(.cell, .groupHead) {
     animation: arrive 560ms var(--spring) backwards;
     animation-delay: calc(70ms + var(--i) * 34ms);
   }
-  .sheet[data-state='open'] .groupTitle {
+  .sheet[data-state='open'][data-arriving] .groupHead {
     animation-name: appear;
     animation-timing-function: var(--ease-out);
   }

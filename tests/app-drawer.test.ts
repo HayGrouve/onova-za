@@ -10,6 +10,10 @@ import {
   type DrawerGroupId,
   type DrawerItem,
   drawerGroups,
+  drawerSections,
+  freshNews,
+  launchTarget,
+  shortcutProjects,
 } from '@/lib/app-drawer'
 import { PROJECT_ICONS, type ProjectIcon } from '@/lib/project-icons'
 import { projects } from '@/lib/projects'
@@ -82,6 +86,127 @@ describe('drawerGroups', () => {
     }
 
     expect(JSON.parse(JSON.stringify(groups))).toEqual(groups)
+  })
+})
+
+describe('drawerSections', () => {
+  const groups = drawerGroups(projects)
+  const slugs = (pins: string[], recent: string[] = []) =>
+    drawerSections(groups, { pins, recent }).map(
+      (s) => [s.id, s.items.map((i) => i.slug)] as const,
+    )
+  const own = groups[0].items.map((i) => i.slug)
+  const client = groups[1].items.map((i) => i.slug)
+
+  it('is the two groups for someone who has pinned and opened nothing', () => {
+    expect(slugs([])).toEqual([
+      ['own', own],
+      ['client', client],
+    ])
+  })
+
+  it('puts the pins first, in your order, and each project once', () => {
+    const pins = ['dictum', 'a-el-key', own[0]]
+    const sections = slugs(pins)
+    expect(sections[0]).toEqual(['pins', pins])
+    const everything = sections.flatMap(([, items]) => items)
+    expect(everything.toSorted()).toEqual([...own, ...client].toSorted())
+    // What is left keeps the order of the registry.
+    expect(sections[1]).toEqual(['own', own.filter((s) => !pins.includes(s))])
+  })
+
+  it('returns an unpinned project to its place', () => {
+    expect(slugs(['dictum'])[1][1]).not.toContain('dictum')
+    expect(slugs([])[0][1]).toEqual(own)
+  })
+
+  it('shows the last opened after the pins and moves nothing for them', () => {
+    expect(slugs(['dictum'], ['a-el-key', 'dictum']).slice(0, 3)).toEqual([
+      ['pins', ['dictum']],
+      ['recent', ['a-el-key', 'dictum']],
+      ['own', own.filter((s) => s !== 'dictum')],
+    ])
+  })
+
+  it('leaves the last opened out when the pins hold all of them', () => {
+    const ids = slugs(['dictum', 'a-el-key'], ['a-el-key']).map(([id]) => id)
+    expect(ids).toEqual(['pins', 'own', 'client'])
+  })
+
+  it('passes over projects that are gone and groups with nothing left', () => {
+    expect(slugs(['gone'], ['gone-too'])).toEqual([
+      ['own', own],
+      ['client', client],
+    ])
+    expect(slugs(client).map(([id]) => id)).toEqual(['pins', 'own'])
+  })
+})
+
+describe('freshNews', () => {
+  const [item] = drawerGroups(projects)[0].items
+  const now = new Date('2027-03-01T12:00:00Z')
+  const withNews = (date: string) => [
+    { ...item, news: { date, text: 'Нещо ново.' } },
+  ]
+  const visit = (news: Record<string, string>) => ({ news, launcher: false })
+
+  it('marks nothing for someone who has never opened the drawer', () => {
+    expect(freshNews(withNews('2027-02-28'), null, now)).toEqual([])
+  })
+
+  it('marks what was not there at your last visit, until you see it', () => {
+    const items = withNews('2027-02-28')
+    for (const before of [
+      {},
+      { [item.slug]: '' },
+      { [item.slug]: '2027-01-05' },
+    ])
+      expect(freshNews(items, visit(before), now)).toEqual([item.slug])
+    expect(freshNews(items, visit({ [item.slug]: '2027-02-28' }), now)).toEqual(
+      [],
+    )
+  })
+
+  it('lets old news be', () => {
+    expect(freshNews(withNews('2026-11-01'), visit({}), now)).toEqual([])
+  })
+})
+
+describe('shortcuts', () => {
+  it('are the first own live projects with an Акаунт, three at most', () => {
+    const picked = shortcutProjects(projects)
+    expect(picked.length).toBeGreaterThan(0)
+    expect(picked.length).toBeLessThanOrEqual(3)
+    for (const p of picked) {
+      expect(p).toMatchObject({ owner: 'own', status: 'live' })
+      expect(p.akaunt).toBeDefined()
+    }
+    expect(picked.map((p) => p.slug)).toEqual(
+      projects
+        .filter((p) => p.akaunt && p.links.live)
+        .slice(0, 3)
+        .map((p) => p.slug),
+    )
+    expect(shortcutProjects([])).toEqual([])
+  })
+
+  it('stand in the manifest, inside its scope, each with its icon', () => {
+    const { shortcuts = [] } = manifest()
+    expect(shortcuts.map((s) => s.url)).toEqual(
+      shortcutProjects(projects).map((p) => `/otvori/${p.slug}`),
+    )
+    for (const s of shortcuts) {
+      expect(s.name).toMatch(/^Онова за /)
+      expect(s.short_name?.length).toBeLessThanOrEqual(12)
+      expect(s.icons?.map((i) => i.purpose)).toEqual(['any', 'maskable'])
+    }
+  })
+
+  it('lead where the drawer leads', () => {
+    const items = drawerGroups(projects).flatMap((g) => g.items)
+    for (const p of projects) {
+      expect(launchTarget(p)).toBe(items.find((i) => i.slug === p.slug)?.href)
+    }
   })
 })
 

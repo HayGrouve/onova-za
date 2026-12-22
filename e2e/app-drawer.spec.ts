@@ -1,36 +1,16 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
+import { atRest, drawer, openDrawer, trigger } from './drawer'
 import { projectSlugs } from './pages'
 
 // The app drawer: the tab on the bottom edge of every page and the sheet of
 // every project it pulls up. Installed, the hub starts in it (/?drawer=1 is
 // the manifest's start_url).
 
-const trigger = (page: Page) => page.locator('button[aria-haspopup="dialog"]')
-const drawer = (page: Page) => page.getByRole('dialog')
-
-// The sheet has stopped moving: risen, or eased back after a short drag,
-// with every icon arrived on it. Asked again until nothing is left: an icon
-// that slides out from under a still pointer drops its transition for a new
-// one, and a dropped one never finishes.
-const atRest = (page: Page) =>
-  drawer(page).evaluate(async (el) => {
-    for (;;) {
-      const moving = el
-        .getAnimations({ subtree: true })
-        .filter((a) => a.playState !== 'finished')
-      if (moving.length === 0) return
-      await Promise.allSettled(moving.map((a) => a.finished))
-    }
-  })
-
-async function openDrawer(page: Page) {
-  await page.goto('/')
-  await trigger(page).click()
-  await expect(drawer(page)).toBeVisible()
-  await atRest(page)
-}
+// The one way out in the header, whatever it is called there.
+const wayOut = (page: Page) =>
+  drawer(page).getByRole('button', { name: /^(Затвори|Към сайта)$/ })
 
 // A point on the grid of icons, inside the first one.
 async function onGrid(page: Page) {
@@ -60,8 +40,10 @@ test('the tab opens the drawer with both groups and every project', async ({
   ])
   await expect(sheet.getByRole('link')).toHaveCount(projectSlugs.length)
   // One way out, and on the site it is the X: "Към сайта" is the launcher's.
-  await expect(sheet.getByRole('button')).toHaveCount(1)
-  await expect(sheet.getByRole('button', { name: 'Затвори' })).toBeVisible()
+  await expect(wayOut(page)).toHaveCount(1)
+  await expect(wayOut(page)).toHaveAccessibleName('Затвори')
+  // The only other button is the way into Подреди.
+  await expect(sheet.getByRole('button')).toHaveText(['', 'Подреди'])
 })
 
 test('a live project opens where it lives, in a new tab', async ({ page }) => {
@@ -88,9 +70,9 @@ test('the project you point at finishes the phrase in the header', async ({
   await expect(blank).toHaveText('')
   await expect(sheet).not.toHaveAttribute('data-pointed')
 
-  // The keyboard points with its focus.
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
+  // The keyboard points with its focus. Before the projects come the field,
+  // the way out and Подреди.
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab')
   const first = sheet.getByRole('link').first()
   await expect(first).toBeFocused()
   await expect(blank).toHaveText('сметката')
@@ -123,7 +105,7 @@ test('a long за-фраза is fitted to the header, never cut', async ({ page 
   await atRest(page)
   // It ends before the one button in the header begins.
   const right = (await noun.boundingBox()) ?? { x: 0, width: 999 }
-  const button = await sheet.getByRole('button').boundingBox()
+  const button = await wayOut(page).boundingBox()
   expect(right.x + right.width).toBeLessThanOrEqual((button?.x ?? 0) + 0.5)
 })
 
@@ -295,7 +277,7 @@ test('/?drawer=1 starts in the drawer, offers the site and cleans the URL', asyn
   expect(await page.evaluate(() => window.history.state)).not.toBeNull()
 
   // One way out here too, and it says where it leads.
-  await expect(sheet.getByRole('button')).toHaveCount(1)
+  await expect(wayOut(page)).toHaveCount(1)
   await sheet.getByRole('button', { name: 'Към сайта' }).click()
   await expect(sheet).toBeHidden()
   await expect(page.locator('h1')).toBeVisible()
@@ -388,7 +370,8 @@ test('a 360px phone fits the open drawer without sideways scroll', async ({
       }
     }),
   )
-  expect(targets.length).toBe(projectSlugs.length + 1)
+  // Every project, the way out and Подреди.
+  expect(targets.length).toBe(projectSlugs.length + 2)
   for (const t of targets) {
     expect(t.width, t.name ?? '').toBeGreaterThanOrEqual(44)
     expect(t.height, t.name ?? '').toBeGreaterThanOrEqual(44)
@@ -493,13 +476,41 @@ test('the manifest installs the hub as a launcher', async ({ request }) => {
     display: string
     start_url: string
     icons: { src: string; type: string }[]
+    shortcuts: { url: string; icons: { src: string }[] }[]
   }
   expect(manifest.display).toBe('standalone')
   expect(manifest.start_url).toBe('/?drawer=1')
   expect(manifest.icons.length).toBeGreaterThan(0)
-  for (const icon of manifest.icons) {
+  expect(manifest.shortcuts.length).toBeGreaterThan(0)
+  for (const icon of [
+    ...manifest.icons,
+    ...manifest.shortcuts.flatMap((s) => s.icons),
+  ]) {
     const image = await request.get(icon.src)
     expect(image.status(), icon.src).toBe(200)
     expect(image.headers()['content-type'], icon.src).toBe('image/png')
+  }
+})
+
+test('a shortcut of the installed hub leads out to its project', async ({
+  request,
+}) => {
+  const manifest = (await (
+    await request.get('/manifest.webmanifest')
+  ).json()) as { shortcuts: { url: string }[] }
+  for (const { url } of manifest.shortcuts) {
+    // Inside the hub, as a manifest demands, and out from there.
+    expect(url).toMatch(/^\/otvori\/[a-z0-9-]+$/)
+    const response = await request.get(url, { maxRedirects: 0 })
+    expect(response.status(), url).toBe(307)
+    expect(response.headers().location).toMatch(/^https:\/\/\w+\.onovaza\.com/)
+    expect(response.headers()['x-robots-tag']).toBe('noindex')
+  }
+
+  // One that does not open anywhere goes to its page, as in the drawer.
+  const stays = await request.get('/otvori/dictum', { maxRedirects: 0 })
+  expect(stays.headers().location).toBe('/proekti/dictum')
+  for (const path of ['/otvori/nyama', '/otvori/nyama/icon', '/otvori']) {
+    expect((await request.get(path)).status(), path).toBe(404)
   }
 })

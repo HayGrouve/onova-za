@@ -16,7 +16,13 @@ export default defineProject({
   status: 'live',
   topics: ['hrana', 'dom'],
   years: { from: 2025 },
-  updatedAt: '2026-12-21',
+  updatedAt: '2026-12-22',
+  news: [
+    {
+      date: '2026-12-15',
+      text: 'Докато пишеш рецепта, виждаш кой ще може да я чете.',
+    },
+  ],
   seo: { title: 'Онова за кухнята: рецепти и меню за седмицата' },
   uiLanguage: 'bg',
   links: {

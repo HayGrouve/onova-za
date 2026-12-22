@@ -1,6 +1,12 @@
 import type { MetadataRoute } from 'next'
 
-import { DRAWER_QUERY_PARAM } from '@/lib/app-drawer'
+import {
+  DRAWER_QUERY_PARAM,
+  SHORTCUT_ICON_PX,
+  shortcutProjects,
+} from '@/lib/app-drawer'
+import { paths } from '@/lib/paths'
+import { projects } from '@/lib/projects'
 import { site } from '@/lib/site'
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -35,5 +41,18 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: 'maskable',
       },
     ],
+    shortcuts: shortcutProjects(projects).map((p) => ({
+      name: `Онова за ${p.za}`,
+      // What fits under a finger: "Сметката".
+      short_name: p.za[0].toLocaleUpperCase('bg') + p.za.slice(1),
+      url: paths.launch(p.slug),
+      // One picture for both: it runs to the edges and keeps to the middle.
+      icons: (['any', 'maskable'] as const).map((purpose) => ({
+        src: `${paths.launch(p.slug)}/icon`,
+        sizes: `${SHORTCUT_ICON_PX}x${SHORTCUT_ICON_PX}`,
+        type: 'image/png',
+        purpose,
+      })),
+    })),
   }
 }

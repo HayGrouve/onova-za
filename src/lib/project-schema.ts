@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import { OWNERS, STATUSES, TOPICS, TYPES } from '@/content/taxonomy'
 
+import { sofiaDate } from './news'
 import { PROJECT_ICONS } from './project-icons'
 import { SILHOUETTE_NAMES } from './silhouettes'
 
@@ -42,6 +43,20 @@ const shot = z.object({
   caption: z.string().max(140).optional(),
 })
 
+// One dated sentence about a real change (Новина in GLOSSARY.md). Nothing is
+// announced before it is out.
+const news = z.object({
+  date: isoDate.refine((d) => d <= sofiaDate(new Date()), 'Not out yet'),
+  text: z
+    .string()
+    .trim()
+    .min(12)
+    .max(120)
+    .regex(/^[\p{Lu}\p{N}„].*[.!?]$/u, 'One sentence, with its full stop')
+    .refine((s) => !/[.!?]\s/.test(s), 'One sentence only')
+    .refine((s) => /\p{Script=Cyrillic}/u.test(s), 'In Bulgarian'),
+})
+
 // One line of copy that may contain **bold**, `code` and [links](https://...).
 const inline = z.string().trim().min(1)
 
@@ -73,6 +88,15 @@ export const projectSchema = z
       to: z.number().int().min(2018).max(2100).optional(),
     }),
     updatedAt: isoDate,
+    // Newest first. Shown for 90 days (lib/news).
+    news: z
+      .array(news)
+      .min(1)
+      .refine(
+        (list) => list.every((n, i) => i === 0 || n.date <= list[i - 1].date),
+        'Newest first',
+      )
+      .optional(),
     // Interface language of the product itself, when it is not Bulgarian.
     uiLanguage: z.enum(['bg', 'en']).default('bg'),
     links: z

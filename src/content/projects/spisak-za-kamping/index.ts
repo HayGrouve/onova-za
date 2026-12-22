@@ -17,7 +17,13 @@ export default defineProject({
   status: 'live',
   topics: ['pochivka'],
   years: { from: 2022 },
-  updatedAt: '2026-12-21',
+  updatedAt: '2026-12-22',
+  news: [
+    {
+      date: '2026-12-14',
+      text: 'Списъкът вече е на нов адрес: kampinga.onovaza.com.',
+    },
+  ],
   seo: { title: 'Списък за къмпинг: какво да вземем с палатка' },
   links: {
     live: 'https://kampinga.onovaza.com',
