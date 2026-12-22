@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 import { watchConsole } from './console'
 import { projectSlugs } from './pages'
@@ -286,6 +286,65 @@ for (const [width, shown, hidden] of [
     await page.waitForLoadState('networkidle')
     await expect.poll(() => of(shown).length).toBeGreaterThan(0)
     expect(of(hidden)).toEqual([])
+  })
+}
+
+// The flight lasts under half a second, but nobody waits for it.
+for (const width of [390, 1440]) {
+  test(`at ${width}px a press or a scroll in mid-air is not lost`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    const lift = async () => {
+      await page.goto('/')
+      const item = page.locator('#onova-za-smetkata')
+      await item.scrollIntoViewIfNeeded()
+      await item.getByRole('link', { name: /Повече/ }).click()
+      await page.waitForFunction(() =>
+        document
+          .getAnimations()
+          .some(
+            ({ effect: e }) =>
+              e instanceof KeyframeEffect &&
+              e.pseudoElement ===
+                '::view-transition-group(cover-onova-za-smetkata)' &&
+              e.getKeyframes().length > 2,
+          ),
+      )
+    }
+    const press = async (target: Locator) => {
+      const box = (await target.boundingBox())!
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    }
+
+    await lift()
+    await press(page.getByRole('banner').getByRole('link', { name: 'За мен' }))
+    await expect(page).toHaveURL(/\/za-men$/)
+
+    await lift()
+    await press(page.locator('[data-drawer-tab]'))
+    await expect(page.getByRole('dialog')).toBeVisible()
+
+    await lift()
+    const playing = page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const count = () =>
+            document
+              .getAnimations()
+              .filter(
+                ({ effect: e, playState }) =>
+                  playState === 'running' &&
+                  e instanceof KeyframeEffect &&
+                  e.pseudoElement?.startsWith('::view-transition'),
+              ).length
+          addEventListener('wheel', () => setTimeout(() => resolve(count())), {
+            once: true,
+          })
+        }),
+    )
+    await page.mouse.wheel(0, 200)
+    expect(await playing).toBe(0)
   })
 }
 

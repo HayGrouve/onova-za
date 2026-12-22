@@ -97,11 +97,73 @@ export function fly({ name }: { name: string }) {
   // One in place of the browser's own, whose keyframes could be changed: but
   // while the new page settles Chromium goes back to those it had, and the
   // screen shrinks and jumps.
-  root.animate(frames, {
+  const flight = root.animate(frames, {
     pseudoElement: pseudo('group'),
     duration,
     delay,
     fill: 'both',
   })
   slide.cancel()
+  // It would hold on to the name, and to the next flight that carries it.
+  const drop = () => requestAnimationFrame(() => flight.cancel())
+  flight.finished.then(drop, () => {})
+  giveWay()
+}
+
+// Whoever scrolls or presses does not wait for the show: the screen is set
+// down at once. The header and the app drawer's tab are pictures while it
+// flies, and a press on one falls through to what is under it, so the press
+// is made again when they are back.
+let landing: AbortController | undefined
+function giveWay() {
+  landing?.abort()
+  landing = new AbortController()
+  const { signal } = landing
+  const flights = () =>
+    document
+      .getAnimations()
+      .filter(
+        ({ effect: e }) =>
+          e instanceof KeyframeEffect &&
+          e.pseudoElement?.startsWith('::view-transition'),
+      )
+  const over = Promise.allSettled(flights().map((a) => a.finished))
+  const land = () => flights().forEach((a) => a.finish())
+  const once = { capture: true, passive: true, once: true, signal }
+
+  addEventListener('wheel', land, once)
+  addEventListener('touchmove', land, once)
+  addEventListener(
+    'pointerdown',
+    () => {
+      land()
+      addEventListener('click', again, { capture: true, once: true })
+      // It was not a press after all: a drag, or a finger that scrolls.
+      const forget = () => removeEventListener('click', again, true)
+      addEventListener('pointercancel', forget, { once: true })
+      addEventListener('pointerdown', forget, { once: true, capture: true })
+    },
+    once,
+  )
+  void over.then(() => landing?.signal === signal && landing.abort())
+}
+
+function again(e: MouseEvent) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  e.stopImmediatePropagation()
+  pressOnceBack(e.clientX, e.clientY)
+}
+
+// A busy phone takes a few frames to put the pictures away.
+const PICTURES = ':active-view-transition'
+function pressOnceBack(x: number, y: number, patience = 60) {
+  requestAnimationFrame(() => {
+    const away =
+      CSS.supports(`selector(${PICTURES})`) &&
+      document.documentElement.matches(PICTURES)
+    if (away && patience > 0) return pressOnceBack(x, y, patience - 1)
+    const at = document.elementFromPoint(x, y)
+    at?.closest<HTMLElement>('a, button')?.click()
+  })
 }
