@@ -2,15 +2,23 @@ import { Plate } from '@/components/board/plate'
 import { Inline } from '@/components/inline'
 import type { Project } from '@/lib/project-schema'
 
+import { coverMeasures } from './cover'
 import styles from './project.module.css'
+
+// The cover hangs over the top of the plate, so the plate has to know how
+// far, and its words start clear of it.
+const underCover = (p: Project) => ({
+  className: `${styles.measured} ${styles.plate}`,
+  ...coverMeasures(p),
+})
 
 // What the thing is for, on a plate: for work of mine the problem it takes
 // off your hands, for a client the first half of its История.
 export function About({ project: p }: { project: Project }) {
-  if (p.story) return <StoryPlate story={p.story} />
+  if (p.story) return <StoryPlate project={p} story={p.story} />
   if (!p.body) return null
   return (
-    <Plate aria-labelledby="za-kakvo" className={styles.plate}>
+    <Plate aria-labelledby="za-kakvo" {...underCover(p)}>
       <div className={`shell ${styles.aboutGrid}`}>
         <h2 id="za-kakvo" className={styles.heading}>
           {p.owner === 'own' ? 'За какво ти е' : 'За какво е'}
@@ -23,9 +31,15 @@ export function About({ project: p }: { project: Project }) {
   )
 }
 
-function StoryPlate({ story }: { story: NonNullable<Project['story']> }) {
+function StoryPlate({
+  project: p,
+  story,
+}: {
+  project: Project
+  story: NonNullable<Project['story']>
+}) {
   return (
-    <Plate aria-labelledby="zadachata" className={styles.plate}>
+    <Plate aria-labelledby="zadachata" {...underCover(p)}>
       <div className={`shell ${styles.storyGrid}`}>
         <div className={styles.task}>
           <h2 id="zadachata" className={styles.heading}>

@@ -6,6 +6,7 @@ import type { Project, Shot } from '@/lib/project-schema'
 
 import { HungScreen } from './cover-owner'
 import styles from './hanging.module.css'
+import { Nail } from './nail'
 import { Silhouette } from './silhouette'
 
 const percent = (n: number) => `${Math.round(n * 1000) / 10}%`
@@ -66,7 +67,7 @@ export function Hanging({
     >
       <Silhouette name={p.silhouette} className={styles.shape} />
       {cover && (
-        <div className={styles.nail}>
+        <Nail className={styles.nail}>
           <HungScreen slug={p.slug} role={role}>
             <div
               className={styles.screen}
@@ -94,7 +95,7 @@ export function Hanging({
               )}
             </div>
           </HungScreen>
-        </div>
+        </Nail>
       )}
     </div>
   )
