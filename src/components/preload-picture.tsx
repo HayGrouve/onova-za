@@ -9,10 +9,13 @@ export function PreloadPicture({
   type,
   srcSet,
   sizes,
+  media,
 }: {
   type: string
   srcSet: string
   sizes: string
+  // Only where this holds.
+  media?: string
 }) {
   // With a srcset the address itself is never used; React only wants one.
   preload(srcSet.split(' ')[0], {
@@ -20,6 +23,7 @@ export function PreloadPicture({
     type,
     imageSrcSet: srcSet,
     imageSizes: sizes,
+    media,
     fetchPriority: 'high',
   })
   return null

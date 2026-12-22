@@ -212,7 +212,7 @@
 .apps {
   /* A link here stops right under the header, with no strip of the plate. */
   scroll-margin-top: -1rem;
-  --tall: 94rem;
+  --tall: 113rem;
 }
 
 .appsHead {

@@ -157,7 +157,10 @@ describe('project schema', () => {
       projectSchema.safeParse({ ...valid, screens }).success
     expect(ok([screen])).toBe(true)
     expect(ok([screen, screen])).toBe(false)
-    expect(ok([{ ...screen, frame: 'browser' }])).toBe(false)
+    const window = { ...screen, frame: 'browser' }
+    expect(ok([window])).toBe(false)
+    const { src, alt } = valid.cover!
+    expect(ok([{ ...window, onPhone: { src, alt, caption: '' } }])).toBe(true)
   })
 
   it('rejects hues in the purple band', () => {

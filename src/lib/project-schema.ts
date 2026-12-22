@@ -51,9 +51,14 @@ const shot = z.object({
   onPhone: onPhone.optional(),
 })
 
+// The cover has no caption anywhere, so its phone shot takes none.
+const cover = shot.extend({
+  onPhone: onPhone.omit({ caption: true }).optional(),
+})
+
 const screen = shot.extend({
-  // On a phone this one hangs on the Табло in place of the cover, where the
-  // project is shown large. One per project, taken on a phone.
+  // On a phone this one hangs on the Табло in place of the cover, or its
+  // `onPhone` does. One per project. Without it the cover's own `onPhone`.
   hangsOnPhone: z.literal(true).optional(),
 })
 
@@ -215,7 +220,7 @@ export const projectSchema = z
     search: z.array(z.string().trim().min(3).max(24)).min(1).max(20),
     // Left out when the project has nothing worth a screenshot, like an app
     // that runs from a hotkey. Its label and page header are then text only.
-    cover: shot.optional(),
+    cover: cover.optional(),
     screens: z
       .array(screen)
       .max(4)
@@ -224,7 +229,10 @@ export const projectSchema = z
         'Only one screen hangs on a phone',
       )
       .refine(
-        (list) => list.every((s) => !s.hangsOnPhone || s.frame === 'phone'),
+        (list) =>
+          list.every(
+            (s) => !s.hangsOnPhone || s.frame === 'phone' || s.onPhone,
+          ),
         'What hangs on a phone is a phone capture',
       )
       .default([]),

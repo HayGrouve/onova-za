@@ -32,6 +32,13 @@ export function measure(
 }
 
 // What hangs instead of the cover where the screen is a phone's, if the
-// project has a capture for that (`hangsOnPhone` in its screens).
-export const phoneCover = (p: Pick<Project, 'screens'>) =>
-  p.screens.find((s) => s.hangsOnPhone)
+// project has a capture for that: the one marked `hangsOnPhone`, or else the
+// cover's own page on a phone.
+export function phoneCover(
+  p: Pick<Project, 'cover' | 'screens'>,
+): Shot | undefined {
+  const marked = p.screens.find((s) => s.hangsOnPhone)
+  if (marked?.frame === 'phone') return marked
+  const shot = (marked ?? p.cover)?.onPhone
+  return shot && { ...shot, frame: 'phone' }
+}

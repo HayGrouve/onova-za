@@ -143,21 +143,71 @@ test('a pressed screen is straight in the air and hangs tilted again', async ({
   expect(landed.w).toBeGreaterThan(left.w)
 })
 
-// On a phone the board hangs a phone's screen and the page a window's.
-test('two different pictures are never seen at once', async ({ page }) => {
-  await holdFlight(page)
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
-  const slug = 'pops-and-love'
-  const item = page.locator(`#${slug}`)
-  await item.scrollIntoViewIfNeeded()
-  await item.getByRole('link', { name: /Повече/ }).click()
-  await page.locator('html[data-held]').waitFor()
-  for (const ms of [0, 20, 40, 50, 60, 80, 120, 200, 400]) {
-    const { old, fresh } = await flightAt(page, slug, ms)
-    expect([old, fresh], `at ${ms}ms`).toEqual(ms < 52 ? [1, 0] : [0, 1])
-  }
-})
+// On a phone the board hangs a phone's screen and the page a window's, for
+// client work and for an app.
+for (const slug of ['pops-and-love', 'onova-za-kuhnyata']) {
+  test(`${slug}: a phone's picture turns over into a window's and back`, async ({
+    page,
+  }) => {
+    await holdFlight(page)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+    const item = page.locator(`#${slug}`)
+    await item.scrollIntoViewIfNeeded()
+    await item.getByRole('link', { name: /Повече/ }).click()
+    await page.locator('html[data-held]').waitFor()
+    for (const ms of [0, 20, 40, 50, 60, 80, 120, 200, 400]) {
+      const { old, fresh } = await flightAt(page, slug, ms)
+      expect([old, fresh], `at ${ms}ms`).toEqual(ms < 52 ? [1, 0] : [0, 1])
+    }
+    const left = await flightAt(page, slug, 0)
+    expect((await flightAt(page, slug, 200)).tilt).toBeCloseTo(0)
+    expect((await flightAt(page, slug, 419)).w).toBeGreaterThan(left.w)
+
+    // And home by a link: it drops onto its outline, the phone's side up.
+    await page.evaluate(() => {
+      for (const a of document.getAnimations()) a.finish()
+      delete document.documentElement.dataset.held
+    })
+    await expect(page).toHaveURL(new RegExp(`/proekti/${slug}$`))
+    await page
+      .getByRole('navigation', { name: 'Трохи' })
+      .getByRole('link', { name: 'Начало' })
+      .click()
+    await page.locator('html[data-held]').waitFor()
+    const { old, fresh } = await flightAt(page, slug, 200)
+    expect([old, fresh]).toEqual([0, 1])
+    await page.evaluate(() => {
+      for (const a of document.getAnimations()) a.finish()
+    })
+    await expect(item.locator('[data-screen]')).toBeInViewport()
+  })
+}
+
+for (const [width, shown, hidden] of [
+  [390, 'home-phone', 'home'],
+  [1440, 'home', 'home-phone'],
+] as const) {
+  test(`at ${width}px only the picture that shows is fetched`, async ({
+    page,
+  }) => {
+    const fetched: string[] = []
+    page.on('request', (r) => fetched.push(r.url()))
+    const of = (name: string) =>
+      fetched.filter((url) => url.includes(`onova-za-kuhnyata.${name}.`))
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/')
+    // On the board, where it comes as you get near, and on the hero, where a
+    // picked one is asked for ahead of time.
+    await page.locator('#onova-za-kuhnyata').scrollIntoViewIfNeeded()
+    const peg = page.getByRole('tab', { name: 'онова за кухнята' })
+    await peg.click()
+    await expect(peg).toHaveAttribute('aria-selected', 'true')
+    await page.waitForLoadState('networkidle')
+    await expect.poll(() => of(shown).length).toBeGreaterThan(0)
+    expect(of(hidden)).toEqual([])
+  })
+}
 
 test('a screen swings to rest after the mouse has left', async ({ page }) => {
   await page.goto('/')

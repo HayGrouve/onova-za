@@ -4,6 +4,7 @@ import { Silhouette } from '@/components/board/silhouette'
 import { buttonVariants } from '@/components/ui/button'
 import { type HungProject, kindOf } from '@/lib/board'
 import { siteRequestMailto } from '@/lib/contact'
+import { phoneCover } from '@/lib/hanging'
 import { paths } from '@/lib/paths'
 import { site } from '@/lib/site'
 import { stretch } from '@/lib/stretch'
@@ -67,24 +68,29 @@ export function Hero({
           </div>
 
           <Stage
-            items={items.map((p) => ({
-              slug: p.slug,
-              za: p.za,
-              kind: kindOf(p),
-              href: paths.project(p.slug),
-              hanging: (
-                <Hanging
-                  project={p}
-                  role="stage"
-                  eager
-                  sizes={
-                    p.cover.frame === 'phone'
-                      ? '(min-width: 64rem) 20vw, 34vw'
-                      : '(min-width: 64rem) 40vw, 56vw'
-                  }
-                />
-              ),
-            }))}
+            items={items.map((p) => {
+              const phone = phoneCover(p)
+              return {
+                slug: p.slug,
+                za: p.za,
+                kind: kindOf(p),
+                kindOnPhone: kindOf({ cover: phone ?? p.cover }),
+                href: paths.project(p.slug),
+                hanging: (
+                  <Hanging
+                    project={p}
+                    role="stage"
+                    eager
+                    phone={phone && { shot: phone, sizes: '27vw' }}
+                    sizes={
+                      p.cover.frame === 'phone'
+                        ? '(min-width: 64rem) 20vw, 34vw'
+                        : '(min-width: 64rem) 40vw, 56vw'
+                    }
+                  />
+                ),
+              }
+            })}
           />
           <Rack
             items={items.map((p) => ({

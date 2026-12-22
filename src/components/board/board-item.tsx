@@ -53,9 +53,9 @@ function entry(p: Project) {
 // says how they stand on a wide screen. Show one per project on a page: the
 // screen's transition name must be unique.
 //
-// `large` is for the few that a page is about: on a phone too the screen is
-// big enough to see what it is. It takes half of the width, the shape runs
-// on behind the words, and a project with a capture for a phone hangs that.
+// On a phone a project with a capture for one hangs that, a third of the
+// page wide, so it can be read. `large` is for the few that a page is about:
+// there the screen takes half of the width, whatever it is.
 export function BoardItem({
   project: p,
   headingLevel: Heading = 'h3',
@@ -80,8 +80,10 @@ export function BoardItem({
   const note = entry(p)
   // The client by name, or the product's own name when it has one.
   const { spot, w, below, sag } = measured(p)
-  const phone = large ? phoneCover(p) : undefined
-  const small = measure({ ...p, cover: phone ?? p.cover })
+  const phone = phoneCover(p)
+  const onPhone = { ...p, cover: phone ?? p.cover }
+  const small = measure(onPhone)
+  const edge = (large || phone) && small.spot
   const name = p.client?.name ?? (nameAddsSomething(p) ? p.name : undefined)
   return (
     <li
@@ -91,10 +93,10 @@ export function BoardItem({
       data-hangs=""
       data-kind={kindOf(p)}
       data-layout={layout}
-      // On a phone: is it a phone's screen or a wide one?
-      data-large={
-        large && small.spot ? kindOf({ cover: phone ?? p.cover }) : undefined
-      }
+      data-large={large && edge ? '' : undefined}
+      // On a phone its screen stands at the edge of the page, and it is a
+      // phone's or a wide one.
+      data-edge={edge ? kindOf(onPhone) : undefined}
       // The screen stands at the left edge, so that side stays on the page.
       data-screen-left={spot && spot.x <= 0 ? '' : undefined}
       className={className ? `${styles.item} ${className}` : styles.item}
@@ -106,20 +108,17 @@ export function BoardItem({
           '--screen': spot && round(spot.w / w),
           '--below': below,
           '--sag': sag,
-          ...(large &&
-            small.spot && {
-              '--phone-screen': round(small.spot.w / small.w),
-              '--phone-rest': round(
-                1 - (small.spot.x - small.x + small.spot.w) / small.w,
-              ),
-            }),
+          ...(edge && {
+            '--phone-screen': round(edge.w / small.w),
+            '--phone-rest': round(1 - (edge.x - small.x + edge.w) / small.w),
+          }),
         } as CSSProperties
       }
     >
       <Hanging
         project={p}
         sizes={sizes ?? SIZES[kindOf(p)]}
-        phone={phone && { shot: phone, sizes: '48vw' }}
+        phone={phone && { shot: phone, sizes: large ? '48vw' : '31vw' }}
         className={styles.hang}
       />
       <div className={styles.text}>
