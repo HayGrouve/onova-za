@@ -5,9 +5,10 @@ import { clampChroma, wcagContrast } from 'culori'
 import { describe, expect, it } from 'vitest'
 
 import { registry } from '@/content/registry'
+import { phoneCover } from '@/lib/hanging'
 import { projectSchema } from '@/lib/project-schema'
 import { projects, relatedTo } from '@/lib/projects'
-import { projectTitle } from '@/lib/seo'
+import { absolute, projectTitle } from '@/lib/seo'
 import sitemap from '@/app/sitemap'
 
 import { renamedSlugs } from '../next.config'
@@ -40,11 +41,31 @@ describe('project registry', () => {
     expect(tooLong).toEqual([])
   })
 
+  // The English page hangs client work, and says what its pictures show.
+  it('describes the pictures of client work in English', () => {
+    for (const p of projects) {
+      if (p.owner !== 'client' || !p.cover) continue
+      expect(p.en.alt, p.slug).toBeTruthy()
+      if (phoneCover(p)) expect(p.en.altOnPhone, p.slug).toBeTruthy()
+    }
+  })
+
   it('redirects old slugs to a project, never away from one', () => {
     const slugs = projects.map((p) => p.slug)
     for (const [from, to] of Object.entries(renamedSlugs)) {
       expect(slugs, from).not.toContain(from)
       expect(slugs, from).toContain(to)
+    }
+  })
+
+  it('pairs За мен with the English page in the sitemap', () => {
+    const pair = { bg: absolute('/za-men'), en: absolute('/en') }
+    const paired = sitemap().filter((entry) => entry.alternates)
+    expect(paired.map((entry) => entry.url).sort()).toEqual(
+      Object.values(pair).sort(),
+    )
+    for (const entry of paired) {
+      expect(entry.alternates?.languages).toEqual(pair)
     }
   })
 
@@ -67,18 +88,18 @@ const allowedHues = Array.from({ length: 360 }, (_, h) => h).filter(
 )
 
 const passes = (h: number) => ({
-  fillLight: wcagContrast(color(0.78, 0.12, h), '#101419'),
-  fillDark: wcagContrast(color(0.72, 0.105, h), '#0d1013'),
-  tintLight: wcagContrast(color(0.5, 0.17, h), '#f5f7f9'),
-  tintDark: wcagContrast(color(0.76, 0.14, h), '#0d1013'),
+  fillLight: wcagContrast(color(0.78, 0.12, h), '#0b2338'),
+  fillDark: wcagContrast(color(0.72, 0.105, h), '#02121e'),
+  tintLight: wcagContrast(color(0.86, 0.1, h), '#0b3a60'),
+  tintDark: wcagContrast(color(0.8, 0.13, h), '#04192a'),
 })
 
 // A wash is a large area that carries the page's own text colours.
 const onWash = (h: number) => ({
-  inkLight: wcagContrast(color(0.94, 0.03, h), '#101419'),
-  inkDark: wcagContrast(color(0.25, 0.028, h), '#eceff1'),
-  mutedLight: wcagContrast(color(0.94, 0.03, h), '#54585f'),
-  mutedDark: wcagContrast(color(0.25, 0.028, h), '#a0a5ac'),
+  inkLight: wcagContrast(color(0.94, 0.03, h), '#0b2338'),
+  inkDark: wcagContrast(color(0.25, 0.028, h), '#eaf4fb'),
+  mutedLight: wcagContrast(color(0.94, 0.03, h), '#42596c'),
+  mutedDark: wcagContrast(color(0.25, 0.028, h), '#a6bfd1'),
 })
 
 describe('project colours', () => {
@@ -126,6 +147,32 @@ describe('project schema', () => {
     expect(projectSchema.safeParse(broken).success).toBe(false)
   })
 
+  it('asks every project for a line in English', () => {
+    const { en, ...without } = valid
+    expect(projectSchema.safeParse(without).success).toBe(false)
+    const with_ = (part: Partial<typeof en>) =>
+      projectSchema.safeParse({ ...valid, en: { ...en, ...part } }).success
+    expect(with_({})).toBe(true)
+    expect(with_({ line: 'Снимаш бележката и всеки плаща своето.' })).toBe(
+      false,
+    )
+    expect(with_({ za: 'The Bill' })).toBe(false)
+    // The client's name is for client work only.
+    expect(with_({ client: 'Somebody' })).toBe(false)
+  })
+
+  it('hangs one phone capture at most in place of the cover', () => {
+    const screen = { ...valid.cover, frame: 'phone', hangsOnPhone: true }
+    const ok = (screens: unknown[]) =>
+      projectSchema.safeParse({ ...valid, screens }).success
+    expect(ok([screen])).toBe(true)
+    expect(ok([screen, screen])).toBe(false)
+    const window = { ...screen, frame: 'browser' }
+    expect(ok([window])).toBe(false)
+    const { src, alt } = valid.cover!
+    expect(ok([{ ...window, onPhone: { src, alt, caption: '' } }])).toBe(true)
+  })
+
   it('rejects hues in the purple band', () => {
     expect(projectSchema.safeParse({ ...valid, hue: 290 }).success).toBe(false)
   })
@@ -136,9 +183,79 @@ describe('project schema', () => {
     )
   })
 
-  it('rejects an unknown project icon', () => {
-    expect(
-      projectSchema.safeParse({ ...valid, icon: 'not-a-real-icon' }).success,
-    ).toBe(false)
+  it('takes a few words to be found by, and no more', () => {
+    const search = (words: unknown) =>
+      projectSchema.safeParse({ ...valid, search: words }).success
+    expect(search(undefined)).toBe(false)
+    expect(search(['рецепти', 'coffee'])).toBe(true)
+    expect(search([])).toBe(false)
+    expect(search(['а'])).toBe(false)
+    expect(search(Array.from({ length: 21 }, (_, i) => `дума ${i}`))).toBe(
+      false,
+    )
+  })
+
+  it('asks which file to take, for a download only', () => {
+    const files = [{ system: 'Windows', name: 'app-windows.zip' }]
+    const links = { download: 'https://example.com/latest' }
+    const ok = (extra: object) =>
+      projectSchema.safeParse({ ...valid, ...extra }).success
+    expect(ok({ links, files })).toBe(true)
+    expect(ok({ links })).toBe(false)
+    expect(ok({ files })).toBe(false)
+  })
+
+  // История: what a client's page tells instead of "За какво е".
+  describe('story', () => {
+    const client = registry.find((p) => p.story)
+    const story = client?.story
+    const ok = (extra: object) =>
+      projectSchema.safeParse({ ...client, ...extra }).success
+
+    it('is there for every client', () => {
+      for (const p of projects) {
+        expect(Boolean(p.story), p.slug).toBe(p.owner === 'client')
+      }
+    })
+
+    it('wants three to five things done and two to four abilities', () => {
+      const [done] = story?.done ?? []
+      const [can] = story?.can ?? []
+      expect(ok({})).toBe(true)
+      expect(ok({ story: { ...story, done: Array(2).fill(done) } })).toBe(false)
+      expect(ok({ story: { ...story, done: Array(6).fill(done) } })).toBe(false)
+      expect(ok({ story: { ...story, can: [can] } })).toBe(false)
+      expect(ok({ story: { ...story, can: Array(5).fill(can) } })).toBe(false)
+    })
+
+    it('starts every ability with who can do it', () => {
+      const can = ['Може да пише на майстора.', 'Може да види цената.']
+      expect(ok({ story: { ...story, can } })).toBe(false)
+    })
+
+    // Nobody can do anything yet on a site that is not live.
+    it('speaks of a site in the future until it is live', () => {
+      for (const p of projects) {
+        for (const ability of p.story?.can ?? []) {
+          expect(/(^|\s)ще\s/.test(ability), `${p.slug}: ${ability}`).toBe(
+            p.status === 'building',
+          )
+        }
+      }
+    })
+
+    it('may leave out what is not mine', () => {
+      expect(ok({ story: { ...story, notMine: undefined } })).toBe(true)
+    })
+
+    it('stands instead of body.about, on client work only', () => {
+      const own = registry.find((p) => p.owner === 'own')
+      expect(ok({ body: own?.body })).toBe(false)
+      expect(ok({ story: undefined })).toBe(false)
+      expect(ok({ story: undefined, body: own?.body })).toBe(true)
+      expect(
+        projectSchema.safeParse({ ...own, body: undefined, story }).success,
+      ).toBe(false)
+    })
   })
 })

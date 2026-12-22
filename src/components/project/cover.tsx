@@ -1,93 +1,74 @@
-import Image from 'next/image'
-import { ViewTransition } from 'react'
+import type { CSSProperties } from 'react'
 
-import { coverTransitionName } from '@/components/project-card/project-card'
-import { domain } from '@/lib/domain'
+import { Hanging } from '@/components/board/hanging'
+import { baseOf, measure, phoneCover } from '@/lib/hanging'
 import type { Project, Shot } from '@/lib/project-schema'
 
 import styles from './project.module.css'
 
-// The panel is about 670px wide on desktop and the column on a phone. A
-// phone frame is 280px at most; a browser window fills the panel.
-const WIDE =
-  '(min-width: 1280px) 620px, (min-width: 1024px) 50vw, (min-width: 768px) 80vw, 88vw'
-const SIZES: Record<Shot['frame'], string> = {
-  phone: '(min-width: 480px) 280px, 56vw',
-  browser: WIDE,
-  bare: WIDE,
-}
+const round = (n: number) => Math.round(n * 1000) / 1000
 
-// A screenshot in its frame: a plain phone outline, a browser window with
-// the project's address, or bare.
-export function Framed({
-  shot,
-  host,
-  sizes = SIZES[shot.frame],
-  eager = false,
-}: {
-  shot: Shot
-  host?: string
-  sizes?: string
-  eager?: boolean
-}) {
-  const image = (
-    <Image
-      src={shot.src}
-      alt={shot.alt}
-      sizes={sizes}
-      quality={85}
-      loading={eager ? 'eager' : undefined}
-      fetchPriority={eager ? 'high' : undefined}
-      className={styles.image}
-    />
-  )
-  if (shot.frame === 'phone') {
-    return (
-      <div className={styles.phone}>
-        <div className={styles.screen}>{image}</div>
-      </div>
-    )
+// As shares of the width of the hanging.
+function shares(p: Project, cover: Shot | undefined, set = '') {
+  const { shape, spot, y, w, h } = measure({ ...p, cover })
+  const feet = baseOf(shape.d)
+  const style: Record<`--${string}`, number> = {
+    [`--${set}ratio`]: round(w / h),
+    // What is under the shape's feet.
+    [`--${set}sink`]: round((y + h - feet) / w),
   }
-  return (
-    <div className={styles.browser}>
-      {shot.frame === 'browser' && (
-        <div className={styles.bar} aria-hidden="true">
-          <span className={styles.dots}>
-            <span />
-            <span />
-            <span />
-          </span>
-          {host && <span className={styles.url}>{host}</span>}
-        </div>
-      )}
-      {image}
-    </div>
-  )
+  if (cover && spot) {
+    const { width, height } = cover.src
+    const tilt = (Math.abs(spot.tilt) * Math.PI) / 180
+    const lowest =
+      spot.y + spot.w * ((height / width) * Math.cos(tilt) + Math.sin(tilt) / 2)
+    // The screen, and how far under the feet its lowest corner reaches.
+    style[`--${set}screen`] = round(spot.w / w)
+    style[`--${set}over`] = round(Math.max(0, lowest - feet) / w)
+  }
+  return style
 }
 
-// The one big panel of a project page: a calm wash of the project's hue
-// holding its real screenshot. A project with nothing to screenshot gets
-// what it does, set large (the same words its card carries in its well, so
-// the two still morph into each other). The name pairs it with the cover
-// well of this project's ProjectCard.
+// What project.module.css (.measured) needs to know of the cover, for the
+// cover itself and for the plate it hangs over, and of what hangs in its place
+// on a phone.
+export function coverMeasures(p: Project) {
+  const phone = phoneCover(p)
+  const { shape } = measure(p)
+  return {
+    'data-frame': p.cover?.frame ?? 'none',
+    'data-phone': phone ? '' : undefined,
+    style: {
+      ...shares(p, p.cover),
+      ...(phone && {
+        ...shares(p, phone, 'phone-'),
+        // On the shape: the left edge of the screen, and its feet.
+        '--phone-nail': `${round((shape.phone.x / shape.w) * 100)}%`,
+        '--phone-feet': `${round((baseOf(shape.d) / shape.h) * 100)}%`,
+      }),
+    } as CSSProperties,
+  }
+}
+
+// The project's own screen, large on its Контур: what the screen on the
+// board becomes when you press it, the same picture on a phone too. The shape
+// stands on the edge of the plate below, and its screen may hang a little
+// over it.
 export function Cover({ project: p }: { project: Project }) {
+  const phone = phoneCover(p)
   return (
-    <ViewTransition
-      name={coverTransitionName(p.slug)}
-      share="morph"
-      default="none"
-    >
-      <div className={styles.cover} data-frame={p.cover?.frame ?? 'none'}>
-        {p.cover ? (
-          <Framed
-            shot={p.cover}
-            host={p.links.live && domain(p.links.live)}
-            eager
-          />
-        ) : (
-          <p className={styles.typePitch}>{p.pitch}</p>
-        )}
-      </div>
-    </ViewTransition>
+    <div className={`${styles.measured} ${styles.cover}`} {...coverMeasures(p)}>
+      <Hanging
+        project={p}
+        role="cover"
+        eager
+        phone={phone && { shot: phone, sizes: '54vw' }}
+        sizes={
+          p.cover?.frame === 'phone'
+            ? '(min-width: 64rem) 330px, (min-width: 40rem) 27vw, 50vw'
+            : '(min-width: 64rem) 41vw, (min-width: 40rem) 43vw, 72vw'
+        }
+      />
+    </div>
   )
 }

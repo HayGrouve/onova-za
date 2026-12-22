@@ -1,0 +1,230 @@
+/* Подреди, the drawer's other face (arrange.tsx). It stands on the grid of
+   app-drawer.module.css and adds what only it needs. */
+
+/* The arrows of a phone's keyboard, a finger and a mouse all work here, and
+   the sheet's own swipe down does not: only the handle and the header close
+   the drawer from here. */
+.body {
+  padding-bottom: 1rem;
+}
+.body[data-dragging] {
+  cursor: grabbing;
+}
+
+/* Every row of the pins is as tall as the tallest, so a place can be counted
+   from the pointer, and moving one project by one place is always the same
+   distance. */
+.pins {
+  grid-auto-rows: 1fr;
+}
+/* A row of nothing but empty places is still as tall as a project. */
+.place,
+.home {
+  position: relative;
+  min-height: calc(var(--project-icon-size) + 2.25rem);
+}
+.place {
+  translate: calc(var(--dc) * (100% + var(--col-gap)))
+    calc(var(--dr) * (100% + 0.5rem));
+}
+
+.tile {
+  width: 100%;
+  cursor: pointer;
+  user-select: none;
+  /* A finger still scrolls the grid from here. */
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+}
+.tile[data-pinned] {
+  cursor: grab;
+  /* And from here it carries the project at once. */
+  touch-action: none;
+}
+.body[data-dragging] .tile {
+  cursor: grabbing;
+}
+/* Its copy is under the pointer. It stays in the page so that the finger
+   that holds it is not lost. */
+.tile[data-away] {
+  opacity: 0;
+}
+
+/* The lifted one, on a solid ground: no telling what is behind the glass. */
+.tile[data-lifted] {
+  --project-icon-lift: 1;
+
+  background: var(--pane);
+  box-shadow: 0 0 0 3px var(--foreground);
+}
+.tile[data-lifted]:focus-visible {
+  outline-offset: 5px;
+}
+
+/* The pin you would put in it. Decoration: the button says "Закачи". */
+.pin {
+  position: absolute;
+  top: -0.375rem;
+  right: -0.375rem;
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: var(--r-control);
+  background: var(--pane);
+  color: var(--foreground);
+}
+.pin svg {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+/* An empty place, in the shape of what belongs there. */
+.outline {
+  position: absolute;
+  top: 0.5rem;
+  left: calc(50% - var(--project-icon-size) / 2);
+  width: var(--project-icon-size);
+  aspect-ratio: 1;
+  border-radius: var(--r-well);
+  background: color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+@supports (corner-shape: squircle) {
+  .outline {
+    border-radius: var(--r-card);
+    corner-shape: squircle;
+  }
+}
+.home[data-back] .outline {
+  background: color-mix(in oklab, var(--foreground) 38%, transparent);
+}
+
+/* The copy that follows the pointer. */
+.ghost {
+  position: absolute;
+  z-index: 1;
+  height: auto;
+  pointer-events: none;
+  --project-icon-lift: 1;
+}
+.ghost > :first-child {
+  scale: 1.12;
+}
+
+/* What you can do now, always in the same place: under the grid, by the
+   thumb, on solid glass so that it reads as its own floor. */
+.bar {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  align-items: center;
+  min-height: 4rem;
+  padding: 0.5rem var(--line);
+  background: var(--pane);
+}
+.hint,
+.tools {
+  grid-area: 1 / 1;
+}
+.hint {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  hyphens: manual;
+}
+.hint[data-away] {
+  visibility: hidden;
+}
+/* The arrows for whoever has them, the hold for whoever needs it. */
+.forKeys,
+.forTouch {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .forKeys {
+    display: inline;
+  }
+}
+@media (pointer: coarse) {
+  .forTouch {
+    display: inline;
+  }
+}
+.tools,
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+}
+/* Beside the tools it may take two lines, but a word is never broken: when
+   the longest does not fit, the tools go under it. */
+.chosen {
+  flex: 1;
+  min-width: min-content;
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.1;
+  hyphens: manual;
+  overflow-wrap: normal;
+}
+/* On a small phone the name always has the line, so the tools do not jump
+   from one project to the next. */
+@media (max-width: 24.3125rem) {
+  .chosen {
+    flex-basis: 100%;
+  }
+}
+.tool {
+  flex: none;
+}
+
+/* A contrast theme: see app-drawer.module.css. */
+@media (forced-colors: active) {
+  .bar {
+    border-top: 3px solid CanvasText;
+    background: Canvas;
+  }
+  .pin {
+    border: 1px solid ButtonText;
+    background: Canvas;
+  }
+  .outline {
+    border: 2px dashed GrayText;
+  }
+  .home[data-back] .outline {
+    border-color: Highlight;
+  }
+  .tile[data-lifted] {
+    outline: 3px solid Highlight;
+  }
+  .tool {
+    border: 2px solid ButtonText;
+  }
+  .tool[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Only while something is dragged: once it is let go the places are the
+     real ones, and nothing has to go anywhere. */
+  .body[data-dragging] .place {
+    transition: translate 220ms var(--ease-out);
+  }
+  .outline {
+    transition: background-color var(--dur-hover) var(--ease-out);
+  }
+  .ghost > :first-child {
+    transition: scale var(--dur-hover) var(--ease-out);
+  }
+  @starting-style {
+    .ghost > :first-child {
+      scale: 1;
+    }
+  }
+}

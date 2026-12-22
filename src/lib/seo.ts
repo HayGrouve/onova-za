@@ -27,8 +27,20 @@ const siteImage = {
   url: '/opengraph-image',
   width: 1200,
   height: 630,
-  alt: 'онова за: малки приложения и сайтове. Всяко е за нещо.',
+  alt: 'онова за: малки и големи приложения и сайтове. Всяко е за нещо.',
 }
+
+// The one pair of pages in two languages: who I am, what I make and how to
+// write to me. Each names both, itself included, which is what makes the
+// pair count (hreflang here, and again in the sitemap). The home page is not
+// in it on purpose: Google swaps the two by the reader's language settings,
+// and somebody in Bulgaria with an English phone still wants the apps.
+const TRANSLATED = { bg: paths.about(), en: paths.english() }
+
+export const languagesOf = (path: string, url = (p: string) => p) =>
+  Object.values<string>(TRANSLATED).includes(path)
+    ? { languages: { bg: url(TRANSLATED.bg), en: url(TRANSLATED.en) } }
+    : undefined
 
 // Per-page metadata. Next merges `openGraph` shallowly, so every page sends a
 // complete object (image included) instead of relying on the root layout's.
@@ -44,6 +56,7 @@ export function pageMeta({
   absoluteTitle = false,
   noindex = false,
   ownImage = false,
+  locale = site.locale,
 }: {
   path: string
   title: string
@@ -51,16 +64,17 @@ export function pageMeta({
   absoluteTitle?: boolean
   noindex?: boolean
   ownImage?: boolean
+  locale?: string
 }): Metadata {
   const images = ownImage ? {} : { images: [siteImage] }
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, ...languagesOf(path) },
     robots: noindex ? { index: false, follow: true } : undefined,
     openGraph: {
       type: 'website',
-      locale: site.locale,
+      locale,
       siteName: site.name,
       url: path,
       title: absoluteTitle ? title : `${title} | ${site.name}`,
@@ -93,7 +107,7 @@ const ids = {
   brand: `${SITE_URL}/#brand`,
 }
 
-export const personNode: Person = {
+export const personNode = {
   '@type': 'Person',
   '@id': ids.person,
   name: site.author.name,
@@ -106,7 +120,7 @@ export const personNode: Person = {
     addressCountry: 'BG',
   },
   sameAs: Object.values(site.author.profiles),
-}
+} satisfies Person
 
 export function homeGraph(): Graph {
   const website: WebSite = {
@@ -187,7 +201,7 @@ export function projectGraph(p: Project): Graph {
       '@id': subjectId,
       name: p.name,
       description: p.description,
-      inLanguage: p.uiLanguage,
+      inLanguage: p.uiLanguage === 'both' ? ['bg', 'en'] : p.uiLanguage,
       applicationCategory: APP_CATEGORY[p.topics[0]] ?? 'UtilitiesApplication',
       creator: { '@id': ids.person },
       brand: { '@id': ids.brand },
@@ -254,6 +268,31 @@ export function profileGraph(dateModified: string): Graph {
     isPartOf: { '@id': ids.website },
   }
   return { '@context': 'https://schema.org', '@graph': [page, personNode] }
+}
+
+// The same person on the English page, in English.
+export function englishProfileGraph(dateModified: string): Graph {
+  const { author } = site
+  const page: ProfilePage = {
+    '@type': 'ProfilePage',
+    url: absolute(paths.english()),
+    inLanguage: 'en',
+    dateModified,
+    mainEntity: { '@id': ids.person },
+    isPartOf: { '@id': ids.website },
+  }
+  const person: Person = {
+    ...personNode,
+    name: author.latinName,
+    alternateName: [author.name, author.handle],
+    jobTitle: author.latinRole,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: author.latinCity,
+      addressCountry: 'BG',
+    },
+  }
+  return { '@context': 'https://schema.org', '@graph': [page, person] }
 }
 
 // The privacy policy and the terms: a plain WebPage dated by its newest change.

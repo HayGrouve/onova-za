@@ -31,7 +31,3 @@ export function yearsLabel({ from, to }: Project['years']) {
   if (to === undefined) return `от ${from}`
   return to === from ? String(from) : `${from} до ${to}`
 }
-
-// "1 проект", "7 проекта": the count form Bulgarian uses after a number.
-export const projectCount = (n: number) =>
-  `${n} ${n === 1 ? 'проект' : 'проекта'}`

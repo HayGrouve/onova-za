@@ -1,6 +1,5 @@
-/* The project page. Tokens (radii, surfaces, washes, buttons) come from
-   globals.css; the hue comes from the [data-accent] on <main>. The footer
-   brings its own space above it. */
+/* The project page. The board, the thing itself large on it and standing on
+   a plate, its other screens, three more things, and the last word. */
 
 /* ------------------------------------------------------------ breadcrumb */
 
@@ -8,87 +7,48 @@
   font-size: 0.9375rem;
   line-height: 1;
 }
-
 .crumbs ol,
 .crumbs li {
   display: flex;
   align-items: center;
+  gap: 0.5rem;
 }
-
+.crumbs svg {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+}
 /* A 44px tall target, with the text where the page column starts. */
 .crumb {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
   min-height: 2.75rem;
-  font-weight: 600;
+  font-weight: 700;
   text-underline-offset: 0.3em;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 2px;
 }
 .crumb:hover {
   text-decoration-line: underline;
 }
-
-.crumbBack {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-}
-
-/* On a phone: one link back to the level above. */
-.wide {
-  display: none !important;
+.crumbs .here {
+  display: none;
 }
 
 @media (min-width: 48rem) {
   .crumbs {
     padding-top: 0.25rem;
-    font-size: 0.875rem;
   }
-  .wide {
-    display: flex !important;
-  }
-  .crumb {
-    font-weight: 400;
-    color: var(--muted-foreground);
-  }
-  .crumb:hover {
-    color: var(--foreground);
-  }
-  .crumbBack {
-    display: none;
-  }
-  .crumbSep {
-    flex: none;
-    width: 0.75rem;
-    height: 0.75rem;
-    margin-inline: 0.5rem;
-    color: var(--line-strong);
-  }
-  .here {
-    font-weight: 600;
+  .crumbs .here {
+    display: flex;
   }
 }
 
 /* ------------------------------------------------------------------ hero */
 
-/* The same gap under the breadcrumb on every project page, whether the
-   first thing below it is the cover panel or (with nothing to screenshot,
-   or on a phone) the "онова за" line itself: clear of the breadcrumb's
-   44px target and its focus ring. */
 .hero {
   display: grid;
-  gap: 1.75rem;
-  padding-top: 0.75rem;
-}
-
-@media (min-width: 64rem) {
-  .hero {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: center;
-    gap: clamp(2.5rem, 4.5vw, 4.5rem);
-    padding-top: 1.5rem;
-  }
+  gap: 1.5rem;
+  padding-top: 0.25rem;
 }
 
 .intro {
@@ -96,424 +56,709 @@
   container-type: inline-size;
 }
 
+/* "онова за" and the noun, painted to one width, as on the home page. */
 .title {
-  font-weight: 400;
+  --noun-w: min(100cqi, 40rem);
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  /* NOUN_EMS (board/noun.tsx) wide, with a hair to spare. */
+  font-size: calc(var(--noun-w) / 6.5);
+  font-weight: 800;
+  line-height: 1;
 }
-
 .phrase {
   display: block;
-  font-size: clamp(1.125rem, 6cqi, 1.5rem);
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--muted-foreground);
+  margin-left: -0.05em;
+  white-space: nowrap;
 }
 
-/* The за-фраза: the biggest text on the page. It fits one line on a 360px
-   phone, may wrap between words and is never hyphenated. */
-.noun {
-  display: block;
-  margin-top: 0.04em;
-  font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: clamp(4.25rem, 24cqi, 7.5rem);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.012em;
-  overflow-wrap: anywhere;
-}
-
-/* The product's own name, only when it says more than the phrase does. */
 .name {
-  display: block;
-  margin-top: 0.75rem;
-  font-size: clamp(1.25rem, 6cqi, 1.5rem);
+  margin-top: 0.625rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  line-height: 1.2;
-}
-
-.pitch {
-  max-width: 34rem;
-  margin-top: clamp(1rem, 4cqi, 1.5rem);
-  font-size: clamp(1.125rem, 4.4cqi, 1.3125rem);
-  line-height: 1.45;
-}
-
-/* One line of facts with a short rule between them. A rule that would
-   start a wrapped line falls outside the clip, so no line begins with one. */
-.factsClip {
-  overflow: clip;
-  margin-top: 1.125rem;
-}
-
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: 0.375rem;
-  margin-left: -0.75rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.25rem;
+  line-height: 1.25;
   hyphens: manual;
 }
 
-.facts > li {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 1.75rem;
-  padding-inline: 0.75rem;
-}
-.facts > li::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 1px;
-  height: 0.875rem;
-  translate: 0 -50%;
-  background: var(--line-strong);
-}
-
-.host {
-  font-size: 0.8125rem;
+.pitch {
+  max-width: 32rem;
+  margin-top: 0.75rem;
+  font-size: clamp(1.125rem, 1.65vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.4;
+  hyphens: manual;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.625rem 0.875rem;
+  gap: 0.75rem 1.25rem;
 }
-
-.intro .actions,
-.intro .noLink {
-  margin-top: 1.5rem;
+.intro .actions {
+  margin-top: 1.125rem;
 }
-
-/* Where a download comes from, beside its button. */
-.from {
-  font-size: 0.875rem;
-  color: var(--muted-foreground);
-}
-
 .noLink {
-  max-width: 30rem;
-  color: var(--muted-foreground);
+  font-size: 1.125rem;
+  font-weight: 700;
 }
 
-/* ----------------------------------------------------------------- cover */
-
-/* The page's one big panel: a calm wash, the same in light and dark. */
-.cover {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  padding: clamp(1.5rem, 7vw, 2.75rem) clamp(1.125rem, 5vw, 2.75rem);
-  overflow: hidden;
-  border-radius: var(--r-card);
-  background: var(--wash);
-  box-shadow: inset 0 0 0 1px var(--wash-edge);
-  container-type: inline-size;
+.facts {
+  max-width: 32rem;
+  margin-top: 1.125rem;
+  line-height: 1.45;
+  hyphens: manual;
+}
+.facts ul {
+  margin-top: 0.375rem;
+}
+/* A file's name goes to the next line whole. */
+.file {
+  display: inline-block;
+}
+.facts strong {
+  font-weight: 700;
 }
 
-@media (min-width: 48rem) {
-  .cover {
-    border-radius: var(--r-panel);
+/* How large the cover hangs: --cover-w is the width of the whole hanging,
+   shape and screen. A screen must never land here smaller than it left
+   (e2e/motion.spec.ts), so this follows the largest it gets anywhere else.
+   The plate needs the same numbers to keep its words clear of it. */
+.measured {
+  --tall: max(22rem, 62vw);
+  --cover-w: min(100%, var(--tall) * var(--ratio));
+}
+.measured:not([data-frame='phone'], [data-frame='none']) {
+  --cover-w: 100%;
+}
+/* On a phone the same picture hangs as on the board, over half as wide as
+   the page. */
+@media (max-width: 39.99rem) {
+  .measured[data-phone] {
+    --cover-w: calc(52vw / var(--phone-screen));
+  }
+}
+@media (min-width: 40rem) {
+  .measured {
+    --tall: 64vw;
+    --cover-w: min(54vw, var(--tall) * var(--ratio));
+  }
+  .measured:not([data-frame='phone'], [data-frame='none']) {
+    --cover-w: calc(43vw / var(--screen));
+  }
+}
+@media (min-width: 56rem) {
+  .measured {
+    /* A little taller than the hero's stage on the home page. */
+    --tall: clamp(34rem, 100svh - 4rem, 48rem);
+    --cover-w: min(100%, var(--tall) * var(--ratio));
+  }
+}
+@media (min-width: 64rem) {
+  .measured:not([data-frame='phone'], [data-frame='none']) {
+    --cover-w: calc(min(40.5vw, 36.5rem) / var(--screen));
   }
 }
 
-.image {
+/* The shape stands on the plate that comes next: --sink takes away the empty
+   part of its box, and what of the screen reaches lower lies over the plate. */
+.cover {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.cover > div {
+  width: var(--cover-w);
+  margin: 0 auto calc(var(--sink) * -1 * var(--cover-w));
+}
+
+@media (max-width: 39.99rem) {
+  /* The screen is what you read, so it stands whole at the right edge. Its
+     shape is drawn in towards it, or half of it would be off the page. */
+  .cover[data-phone] > div {
+    margin: 0 0.25rem calc(var(--phone-sink) * -1 * var(--cover-w))
+      calc(100% - var(--cover-w) - 0.25rem);
+  }
+  .cover[data-phone] [data-shape] {
+    transform: scale(0.66);
+    transform-origin: var(--phone-nail) var(--phone-feet);
+  }
+}
+
+/* A tablet, as on the home page: the name over all of it, the words under it
+   on the left, and on the right the cover on the edge of the plate. The shape
+   of a window goes on under the words. */
+@media (min-width: 40rem) and (max-width: 55.99rem) {
+  .hero {
+    --beside: 42vw;
+    container-type: inline-size;
+    grid-template-columns: minmax(0, 1fr) calc(var(--beside) - 1.5rem);
+    grid-template-rows: repeat(5, auto) 1fr;
+    gap: 0 1.5rem;
+  }
+  .hero[data-frame='phone'] {
+    --beside: 54vw;
+  }
+  .hero[data-frame='none'] {
+    --beside: 50vw;
+  }
+  /* Its parts stand in the grid themselves, over the shape. */
+  .intro {
+    display: contents;
+  }
+  .intro > * {
+    position: relative;
+    z-index: 2;
+    grid-column: 1;
+  }
+  .intro > .title {
+    grid-column: 1 / -1;
+  }
+  .intro > :last-child {
+    margin-bottom: 1.5rem;
+  }
+  .cover {
+    grid-area: 2 / 2 / span 5;
+    align-self: end;
+    display: grid;
+    justify-content: end;
+    margin-top: 1.25rem;
+    margin-right: -1rem;
+  }
+  .cover > div {
+    margin-inline: 0;
+  }
+  /* Text twice as large needs all of the width, so the cover goes under it. */
+  @container (max-width: 30rem) {
+    .intro > * {
+      grid-column: 1 / -1;
+    }
+    .cover {
+      grid-area: 7 / 1 / auto / -1;
+    }
+  }
+}
+
+@media (min-width: 56rem) {
+  .hero {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+    gap: clamp(2rem, 4vw, 4.5rem);
+    /* The first screen, less the header, the way back and a strip of the
+       plate, and never a stretched one. */
+    min-height: min(100svh - var(--header-h) - 8rem, 50vw, 44rem);
+    padding-top: 0.5rem;
+  }
+  .intro {
+    position: relative;
+    z-index: 2;
+    align-self: center;
+    padding-bottom: 2.5rem;
+  }
+  .name {
+    margin-top: 1rem;
+    font-size: 1.5rem;
+  }
+  .pitch {
+    margin-top: 1.25rem;
+  }
+  .intro .actions {
+    margin-top: 2rem;
+  }
+  .facts {
+    margin-top: 1.5rem;
+  }
+  .cover {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-self: end;
+    /* Up beside the way back, where there is nothing. */
+    margin-top: -3rem;
+    margin-right: calc(-1 * clamp(1rem, 2vw, 2rem));
+  }
+  /* A window hangs from the right edge of the board, and its shape goes on
+     under the words on the left. */
+  .cover:not([data-frame='phone'], [data-frame='none']) > div {
+    justify-self: end;
+    margin-inline: 0;
+  }
+}
+
+/* ----------------------------------------------------------------- plate */
+
+/* Room at the top for what of the cover hangs over the edge, its shadow (up
+   to 0.625rem) and some air. */
+.plate {
+  padding-block: max(
+      clamp(2.5rem, 6vw, 5.5rem),
+      var(--over, 0) * var(--cover-w) + 3rem
+    )
+    clamp(2rem, 4.5vw, 4rem);
+}
+@media (max-width: 39.99rem) {
+  .plate[data-phone] {
+    padding-top: calc(var(--phone-over) * var(--cover-w) + 3rem);
+  }
+}
+.heading {
+  margin-left: -0.05em;
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-size: min(11vw, clamp(1.75rem, 1rem + 3vw, 3.25rem));
+  font-weight: 800;
+  font-stretch: 84%;
+  line-height: 1.04;
+}
+.lead {
+  max-width: 38rem;
+  font-size: clamp(1.125rem, 0.95rem + 0.65vw, 1.5rem);
+  line-height: 1.5;
+}
+
+.aboutGrid,
+.storyGrid {
+  display: grid;
+  gap: 0.75rem;
+}
+.storyGrid {
+  gap: 2rem;
+}
+.task .lead {
+  margin-top: 0.75rem;
+}
+
+/* One grid for what is mine and, in the next free place, what is not. */
+.doneGrid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.doneGrid > ul {
+  display: contents;
+}
+.doneTitle {
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.doneGrid p {
+  max-width: 32rem;
+  margin-top: 0.125rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .aboutGrid,
+  .task {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1.5rem;
+  }
+  .task .lead {
+    margin-top: 0;
+  }
+  .doneGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 2.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .aboutGrid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+    column-gap: clamp(2rem, 4vw, 4.5rem);
+  }
+  .storyGrid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+    gap: clamp(2rem, 4vw, 4.5rem);
+  }
+  .task .lead {
+    max-width: 34rem;
+    margin-top: 1.25rem;
+    font-size: clamp(1.25rem, 0.8rem + 1vw, 1.75rem);
+    line-height: 1.4;
+  }
+  .doneGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 2.5rem;
+    margin-top: 1.5rem;
+  }
+  .doneTitle {
+    font-size: 1.25rem;
+  }
+}
+
+/* --------------------------------------------------------------- screens
+   Straight on the board. On a phone the first one is the big one and the
+   rest take turns at the sides, with their words in the room beside them. */
+
+.screens {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: clamp(2rem, 5vw, 4.5rem);
+}
+
+/* The only screen may hang as the cover on a phone. */
+@media (max-width: 39.99rem) {
+  .screens:has(> .onPhone:empty) {
+    display: none;
+  }
+}
+
+/* One of the two sets is there, never both (screens.tsx). */
+.onWide,
+.onPhone {
+  display: contents;
+}
+@media (max-width: 39.99rem) {
+  .onWide {
+    display: none;
+  }
+}
+@media (min-width: 40rem) {
+  .onPhone {
+    display: none;
+  }
+}
+
+.phones,
+.window {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.shot {
+  min-width: 0;
+}
+
+.shotScreen {
+  overflow: hidden;
+  border-radius: 1.2% / 1.9%;
+  background: var(--contour);
+  box-shadow: 0.375rem 0.5rem 0 0 var(--cast);
+}
+.phones .shotScreen {
+  flex: none;
+  border-radius: 7.5% / 3.5%;
+}
+.shotScreen img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-/* A plain phone outline: no notch, no buttons, nobody's product. */
-.phone {
-  --pw: min(17.5rem, 64cqi);
-  width: var(--pw);
-  padding: calc(var(--pw) * 0.034);
-  border-radius: calc(var(--pw) * 0.15);
-  background: light-dark(#1b1f24, #050709);
-  box-shadow:
-    0 0 0 1px light-dark(oklch(0.4 0.01 250 / 0.5), oklch(0.45 0.01 250 / 0.6)),
-    0 2px 4px var(--shade),
-    0 24px 48px -12px var(--shade),
-    0 60px 90px -40px var(--shade);
+.caption {
+  max-width: 22rem;
+  font-size: clamp(1rem, 0.9rem + 0.35vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.window .caption {
+  margin-top: 1rem;
 }
 
-/* Beside the header on a wide screen, the phone also has to fit the first
-   screen: its width follows the height that is left. */
-@media (min-width: 64rem) {
-  .cover > .phone {
-    --pw: min(17.5rem, 64cqi, max(12rem, calc((100dvh - 16.25rem) * 0.44)));
+@media (max-width: 39.99rem) {
+  /* A desktop window is too small to read here, so the first one is hung
+     larger and runs off the board. */
+  .window:first-child .shotScreen {
+    width: 132%;
+  }
+  .phones .shot {
+    display: flex;
+    align-items: end;
+    gap: 1.125rem;
+  }
+  .phones .shotScreen {
+    width: 60%;
+    margin-inline: -0.5rem 0;
+  }
+  .phones .shot:nth-child(even) {
+    flex-direction: row-reverse;
+  }
+  .phones .shot:nth-child(even) .shotScreen {
+    margin-inline: 0 -0.375rem;
+  }
+  .phones .caption {
+    min-width: 0;
+    font-size: 1rem;
+  }
+  .phones:first-child .shot:first-child {
+    display: block;
+  }
+  .phones:first-child .shot:first-child .shotScreen {
+    width: 80%;
+    margin: 0;
+  }
+  .phones:first-child .shot:first-child .caption {
+    margin-top: 1rem;
   }
 }
 
-.screen {
-  overflow: hidden;
-  border-radius: calc(var(--pw) * 0.118);
-  background: var(--background);
-}
-
-.browser {
-  width: 100%;
-  overflow: hidden;
-  border-radius: var(--r-frame);
-  background: var(--background);
-  box-shadow:
-    0 0 0 1px light-dark(oklch(0.3 0.03 var(--h) / 0.14), oklch(1 0 0 / 0.08)),
-    0 2px 4px var(--shade),
-    0 24px 48px -16px var(--shade),
-    0 60px 90px -40px var(--shade);
-}
-
-.bar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  height: 1.75rem;
-  padding-inline: 0.625rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.dots {
-  display: flex;
-  gap: 0.3125rem;
-}
-.dots > span {
-  width: 0.4375rem;
-  height: 0.4375rem;
-  border-radius: 50%;
-  background: var(--line-strong);
-  opacity: 0.6;
-}
-
-.url {
-  padding: 0.0625rem 0.75rem;
-  border-radius: var(--r-pill);
-  background: var(--background);
-  color: var(--muted-foreground);
-  font-size: 0.6875rem;
-  line-height: 1rem;
-  white-space: nowrap;
-}
-
-@media (min-width: 48rem) {
-  .bar {
-    height: 2.25rem;
-    padding-inline: 0.875rem;
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .phones {
+    grid-template-columns: 1.25fr 1fr 1fr;
+    column-gap: 1.75rem;
   }
-  .dots {
-    gap: 0.375rem;
+  .phones[data-count='2'] {
+    grid-template-columns: 1.25fr 1fr;
+    column-gap: 4rem;
+    padding-inline: 2rem;
   }
-  .dots > span {
-    width: 0.5625rem;
-    height: 0.5625rem;
+  .phones[data-count='1'] {
+    grid-template-columns: 20rem;
   }
-  .url {
-    padding: 0.125rem 0.875rem;
-    font-size: 0.75rem;
-    line-height: 1.25rem;
+  .phones .caption {
+    margin-top: 1rem;
+  }
+  .phones .shot:nth-child(2) {
+    align-self: end;
+  }
+  .window .shot {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    gap: 1.5rem;
+  }
+  .window:nth-child(even) .shot {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
   }
 }
 
-/* Nothing to screenshot: the panel says what the project does, set large,
-   standing on its bottom edge. */
-.cover[data-frame='none'] {
-  place-items: end start;
-  padding: clamp(3.5rem, 14vw, 5rem) clamp(1.5rem, 6vw, 3rem)
-    clamp(1.5rem, 6vw, 3rem);
+/* Windows: the big one on the left, the next smaller, from the right, and so
+   on, each with its words beside it. */
+@media (min-width: 40rem) {
+  .window .shot {
+    display: grid;
+    align-items: end;
+  }
+  .window:nth-child(even) .shotScreen {
+    order: 1;
+  }
+  .window .caption {
+    margin-top: 0;
+  }
+  .window:nth-child(even) .caption {
+    align-self: start;
+    justify-self: end;
+  }
 }
 
 @media (min-width: 64rem) {
-  .cover[data-frame='none'] {
-    align-self: stretch;
-    min-height: 27rem;
+  .screens {
+    gap: 3rem;
+  }
+
+  /* A row of phones: the big one with its words at its foot, the next with
+     its words below, the last with its words above. */
+  .phones {
+    --big: clamp(17rem, 24.5vw, 22rem);
+    --small: clamp(13.5rem, 20vw, 18rem);
+    display: flex;
+    justify-content: space-between;
+  }
+  .phones .shotScreen {
+    width: var(--small);
+  }
+  .phones .shot {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .phones .shot:not(:first-child) {
+    width: var(--small);
+  }
+  .phones .shot:first-child {
+    flex-direction: row;
+    align-items: end;
+    gap: 1.75rem;
+  }
+  .phones .shot:first-child .shotScreen {
+    width: var(--big);
+  }
+  .phones .shot:first-child .caption {
+    width: clamp(9rem, 15vw, 14rem);
+  }
+  .phones .shot:nth-child(3) {
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    align-self: end;
+  }
+  /* Two hang side by side as a pair, each with its words on its outer side:
+     at the foot of the big one, at the head of the other. */
+  .phones[data-count='2'] {
+    --big: clamp(17rem, 26.5vw, 24rem);
+    --small: clamp(14.5rem, 22vw, 20rem);
+    justify-content: center;
+    gap: 4rem;
+  }
+  .phones[data-count='2'] .caption {
+    width: clamp(8.5rem, 16vw, 15rem);
+    font-size: clamp(1.125rem, 0.6rem + 1vw, 1.5rem);
+  }
+  .phones[data-count='2'] .shot:first-child {
+    flex-direction: row-reverse;
+  }
+  .phones[data-count='2'] .shot:last-child {
+    flex-direction: row;
+    align-self: end;
+    align-items: start;
+    gap: 1.75rem;
+    width: auto;
+  }
+
+  .window .shot {
+    grid-template-columns: minmax(0, 66fr) minmax(0, 34fr);
+    gap: 2rem;
+  }
+  .window:nth-child(even) .shot {
+    grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
+  }
+  .window .caption {
+    font-size: clamp(1.125rem, 0.6rem + 1vw, 1.5rem);
   }
 }
 
-.typePitch {
-  max-width: 15ch;
-  font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: clamp(2.25rem, 11cqi, 4.5rem);
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.008em;
-  text-wrap: balance;
-  /* Display type: a split word reads as a bug. */
-  hyphens: manual;
-}
+/* ------------------------------------------------------- Какво може */
 
-/* ------------------------------------------------------------- the story */
-
-/* One column from the page's left edge, like every heading below it: the
-   heading, then the text at a width to read. More screens, when there are
-   any, take the full width under them. */
-.story {
+.can {
   display: grid;
-  gap: clamp(1rem, 1.6vw, 1.25rem);
-  margin-top: clamp(3rem, 7vw, 5.5rem);
+  gap: 1rem;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
 }
-
-.heading {
-  font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: clamp(2rem, 3.2vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.005em;
-}
-
-.storyBody {
-  min-width: 0;
-}
-
-.about {
-  max-width: 65ch;
-  font-size: clamp(1.0625rem, 1.35vw, 1.1875rem);
-  line-height: 1.6;
-}
-
-/* More screens: phones side by side (two, three, or two rows of two),
-   windows one under another. On a phone, one column. */
-.screens {
+.canList {
   display: grid;
-  align-items: start;
-  gap: 1.5rem 1rem;
-  margin-top: clamp(1.75rem, 4vw, 2.5rem);
+  gap: 1rem;
+  font-size: clamp(1.1875rem, 1rem + 0.75vw, 1.625rem);
+  line-height: 1.35;
+}
+.canList > li {
+  max-width: 36rem;
+}
+.canList strong {
+  font-weight: 800;
 }
 
 @media (min-width: 40rem) {
-  .screens {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .screens[data-phones='1'] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .screens[data-phones='3'] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .shot:not([data-frame='phone']) {
-    grid-column: 1 / -1;
+  .can {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: 1.5rem;
   }
 }
-
-.shot {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  min-width: 0;
-}
-
-.shotMat {
-  display: grid;
-  place-items: center;
-  padding: clamp(1.125rem, 5vw, 2rem);
-  overflow: hidden;
-  border-radius: var(--r-card);
-  background: var(--wash);
-  box-shadow: inset 0 0 0 1px var(--wash-edge);
-  container-type: inline-size;
-}
-
-.shotMat .phone {
-  --pw: min(13rem, 76cqi);
-}
-
-.caption {
-  max-width: 52ch;
-  padding-inline: 0.25rem;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-  color: var(--muted-foreground);
-}
-
-/* --------------------------------------------------------------- closing */
-
-/* The action again where the story ends, on a small wash of the hue. */
-.closing {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: clamp(3rem, 7vw, 5.5rem);
-  padding: clamp(1.25rem, 4vw, 2.25rem) clamp(1.25rem, 4vw, 2.5rem);
-  border-radius: var(--r-card);
-  background: var(--wash);
-  box-shadow: inset 0 0 0 1px var(--wash-edge);
-}
-
-@media (min-width: 48rem) {
-  .closing {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 2.5rem;
+@media (min-width: 64rem) {
+  .can {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+    column-gap: clamp(2rem, 4vw, 4.5rem);
   }
-}
-
-.closingText {
-  min-width: 0;
-}
-
-.closingTitle {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  line-height: 1;
-  hyphens: manual;
-}
-
-.closingPhrase {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--muted-foreground);
-}
-
-.closingNoun {
-  font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: clamp(2.5rem, 5vw, 3.5rem);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.008em;
-  overflow-wrap: anywhere;
-}
-
-.closingFacts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.875rem;
-  max-width: 44rem;
-  margin-top: 0.75rem;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-
-.closingHost {
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 
 /* --------------------------------------------------------------- related */
 
 .related {
-  margin-top: clamp(3rem, 7vw, 5.5rem);
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+.board {
+  display: grid;
+  gap: 0.875rem;
+  margin-top: 0.75rem;
 }
 
-.cards {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1.25rem;
+/* Three across: the screens stand on one line and the words start on the
+   next, whatever hangs. */
+@media (min-width: 40rem) {
+  .board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(1.25rem, 5vw, 5rem);
+    row-gap: 1rem;
+  }
+  .board > li {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+  .board > li > :first-child {
+    align-self: end;
+  }
+  .board > li > :last-child {
+    align-self: start;
+  }
+}
+
+/* --------------------------------------------------------------- closing */
+
+.closing {
+  position: relative;
+  isolation: isolate;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  padding-bottom: 1.75rem;
+}
+.closingTitle {
+  --noun-w: min(66vw, 17rem);
+}
+.ask {
+  max-width: 9em;
+  margin-left: -0.05em;
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-size: clamp(1.75rem, 1rem + 3.6vw, 4rem);
+  font-weight: 800;
+  font-stretch: 84%;
+  line-height: 1.04;
+}
+.closingText {
+  hyphens: manual;
+  max-width: 32rem;
+  margin-top: 0.625rem;
+  line-height: 1.45;
+}
+.closing .actions {
+  margin-top: 1.125rem;
+}
+.email {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+  text-underline-offset: 0.25em;
+}
+.email:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+/* On the footer, with its feet on the edge (--sink is what its box leaves
+   empty under them). */
+.standing {
+  --stand: 6rem;
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: calc(var(--sink) * -1 * var(--stand) - 1px);
+  height: var(--stand);
+  color: var(--contour);
+}
+/* Clear of the address beside it. */
+@media (max-width: 24rem) {
+  .standing {
+    --stand: 4rem;
+  }
 }
 
 @media (min-width: 40rem) {
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .standing {
+    --stand: 9rem;
   }
 }
 
 @media (min-width: 64rem) {
-  .cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .closing {
+    padding: 0 clamp(16rem, 30vw, 27rem) 4rem 0;
+  }
+  .closingTitle {
+    --noun-w: 34rem;
+  }
+  .closingText {
+    margin-top: 1rem;
+    font-size: 1.25rem;
+  }
+  .closing .actions {
+    margin-top: 1.75rem;
+  }
+  .standing {
+    --stand: clamp(15rem, 22vw, 20rem);
+    right: 1rem;
   }
 }
 
@@ -532,10 +777,7 @@
   gap: 1rem;
   padding: 0.625rem clamp(1.25rem, 4vw, 2.5rem)
     calc(0.625rem + env(safe-area-inset-bottom, 0px));
-  background: var(--raised);
-  box-shadow:
-    0 -1px 0 var(--hairline-strong),
-    0 -12px 28px -14px var(--shadow-c2);
+  background: var(--contour);
   visibility: hidden;
 }
 .sticky[data-shown] {
@@ -558,17 +800,16 @@
 }
 
 .stickyPhrase {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--muted-foreground);
 }
 
 .stickyNoun {
   overflow: hidden;
   font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: 1.625rem;
+  font-size: 1.25rem;
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

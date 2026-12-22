@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react'
 
-import { accent } from '@/lib/accent'
 import { domain } from '@/lib/domain'
 
 import type { PanelProject } from './types'
 
-// What one Акаунт opens, on /akaunt: every project that uses it, as a strip
-// on its own hue with the за-фраза, the address and an "Отвори". (Вход lists
-// the same projects as plain rows: there they are only to read.)
+// What one Акаунт opens, on /akaunt: every project that uses it, by
+// its Контур, with the за-фраза, the address and an "Отвори". (On Вход
+// the same shapes are only to look at.)
 export function AkauntProjects({
   projects,
   action,
@@ -18,21 +17,25 @@ export function AkauntProjects({
   className?: string
 }) {
   return (
-    <ul className={`grid gap-2 ${className}`}>
+    <ul className={`grid gap-5 ${className}`}>
       {projects.map((p) => (
         <li
           key={p.slug}
-          {...accent(p.hue)}
-          className="bg-wash rounded-control flex min-h-16 flex-wrap items-center gap-x-4 gap-y-1 py-2.5 pr-2.5 pl-4 shadow-[inset_0_0_0_1px_var(--wash-edge)]"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-4"
         >
+          <div className="grid w-14 place-items-center text-[light-dark(var(--board),#1d5a86)] sm:w-20 [&_svg]:h-11 sm:[&_svg]:h-14">
+            {p.shape}
+          </div>
           <div className="min-w-0 flex-1">
             <span className="block leading-none whitespace-nowrap">
-              <span className="text-muted-foreground text-sm">онова за</span>{' '}
-              <span className="font-display text-[1.75rem] leading-none font-extrabold">
+              <span className="text-muted-foreground block text-sm sm:inline">
+                онова за
+              </span>{' '}
+              <span className="font-display text-[1.25rem] leading-none font-extrabold">
                 {p.za}
               </span>
             </span>
-            <span className="text-muted-foreground mt-1 block font-mono text-xs">
+            <span className="text-muted-foreground address mt-1 block text-sm">
               {domain(p.origin)}
             </span>
           </div>

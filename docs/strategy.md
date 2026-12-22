@@ -1,6 +1,6 @@
 # онова за: strategy
 
-Synthesis of `docs/research/01` to `05`. This is the brief every page is built against.
+Synthesis of `docs/research/01` to `05`. The December 2026 redesign, `docs/redesign-brief.md` (Табло), replaces the visual parts, the home page order and the rules about paid work; where they differ, the brief wins.
 
 **Design read:** a personal project hub and portfolio for Bulgarian visitors (and, second, hiring managers and clients), with a playful but disciplined Bulgarian label and signage language, leaning toward native CSS and Tailwind v4 tokens, Sofia Sans with Bulgarian letterforms, and View Transition motion.
 
@@ -11,7 +11,7 @@ Synthesis of `docs/research/01` to `05`. This is the brief every page is built a
 "Онова за..." is what a Bulgarian says when the name of a thing escapes them but its purpose does not: "дай ми онова за отваряне на бутилки". The brand takes that literally: **every project is named by what it is for.** The product may have its own name (Dictum, Pops and Love); on this site it is also "онова за приказките", "онова за кейк попсовете".
 
 - The **за-phrase** (`za` in data) is the brand's unit. One lowercase noun phrase per project. It is the biggest text on every card and the first thing on every project page.
-- Brand line: "Малки приложения и сайтове. Всяко е за нещо." Short, true, and it puns on "за".
+- Brand line: "Малки и големи приложения и сайтове. Всяко е за нещо." Short, true, and it puns on "за".
 - Definition block (About and footer): "**онова за** _разг._ Каквото казваш, когато не помниш как се казва нещо, но знаеш за какво е."
 - Voice: informal "ти", verbs first, concrete nouns, no corporate filler, no hype words (иновативен, революционен, страстен). Plain functional copy beats cute copy.
 - Bulgarian letterforms are the "from here" cue: Sofia Sans (Lettersoup, Sofia) draws Bulgarian Cyrillic by default; `lang="bg"` everywhere. No шевици, no tricolour, no folk kitsch.

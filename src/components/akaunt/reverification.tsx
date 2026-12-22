@@ -188,7 +188,7 @@ function ReverifyDialog({
               onChange={(e) => setCode(e.target.value)}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? 'reverify-error' : undefined}
-              className="font-mono text-lg tracking-[0.3em]"
+              className="text-lg tracking-[0.3em] tabular-nums"
             />
             {error && (
               <p

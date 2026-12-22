@@ -1,43 +1,233 @@
-/* The closing reads as one more shelf: the same title, the same lead, then
-   two things to do. */
+/* The last passage of the home page (closing.tsx): Какво ново and Кой прави
+   това on the left, the question on the right. */
 
 .closing {
+  --tall: 50rem;
   display: grid;
-  gap: 1.25rem;
-  margin-top: clamp(3rem, 6vw, 4.5rem);
+  gap: 1.125rem;
+  padding-top: clamp(1.25rem, 3.5vw, 3rem);
 }
 
-.text {
-  display: grid;
-  gap: 0.375rem;
-}
-
-.title {
+.heading,
+.question {
   font-family: var(--font-display), var(--font-text), sans-serif;
   font-weight: 800;
-  font-size: clamp(2rem, 3.4vw, 2.75rem);
-  line-height: 1;
-  letter-spacing: -0.005em;
+  font-stretch: 84%;
+}
+.heading {
+  font-size: clamp(1.75rem, 9vw, 2.125rem);
+  line-height: 1.05;
+}
+.question {
+  max-width: 14em;
+  margin-left: -0.05em;
+  font-size: clamp(1.75rem, 9vw, max(2.2rem, min(1rem + 3vw, 3.25rem)));
+  line-height: 1.04;
 }
 
-.maker {
-  max-width: 44ch;
-  color: var(--muted-foreground);
-  font-size: 1.0625rem;
-  line-height: 1.45;
-}
+/* ------------------------------------------------------------ Какво ново */
 
-.links {
+.lines {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+.line {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0.625rem;
+}
+.shape {
+  width: 100%;
+  height: 2.25rem;
+  margin-top: 0.25rem;
+  color: var(--contour);
+}
+.about {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: baseline;
+  column-gap: 0.75rem;
+}
+/* A full touch, in the room of one line. */
+.about a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-block: -0.625rem;
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  /* Never wider than a phone, however large its text. */
+  font-size: min(1.125rem, 7.5vw);
+  font-weight: 800;
+  font-stretch: 84%;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.25em;
+  hyphens: manual;
+}
+.about a:hover {
+  text-underline-offset: 0.15em;
+}
+.about time {
+  color: var(--muted-foreground);
+}
+.line p {
+  max-width: 32rem;
+  margin-top: 0.125rem;
+  line-height: 1.35;
+  hyphens: manual;
 }
 
-/* With room, the actions sit at the end of the line the text is on. */
-@media (min-width: 48rem) {
+/* ------------------------------------------------- Кой прави това, contact */
+
+.maker p,
+.contact p {
+  hyphens: manual;
+  max-width: 32rem;
+  margin-top: 0.5rem;
+  line-height: 1.45;
+}
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+.contact {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 1.25rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1.5rem;
+  margin-top: 1rem;
+}
+.email {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+  text-underline-offset: 0.25em;
+}
+.email:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.box {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: -1px;
+  width: 6.25rem;
+  color: var(--contour);
+}
+
+/* A phone has room for three of the four. */
+@media (max-width: 39.99rem) {
+  .line:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* A tablet: the lines in two columns, then the other two side by side. */
+@media (min-width: 40rem) and (max-width: 74.99rem) {
   .closing {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    column-gap: 2rem;
+    --tall: 36rem;
+    /* Clear of the last apps: this is something else. */
+    padding-top: 2.5rem;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 1.125rem clamp(1.5rem, 4vw, 3rem);
+  }
+  .news {
+    grid-column: 1 / -1;
+  }
+  .maker > .heading {
+    font-size: 1.625rem;
+  }
+  /* The last word is the largest. */
+  .question {
+    font-size: clamp(3rem, 5.75vw, 4rem);
+    line-height: 1;
+  }
+  .actions {
+    margin-top: 0.75rem;
+  }
+  /* The words stand clear of the box. */
+  .contact {
+    --box: min(12vw, 6.25rem);
+  }
+  .contact .actions {
+    max-width: calc(100% - var(--box) - 0.5rem);
+  }
+  .box {
+    width: var(--box);
+  }
+  /* Two columns, or one with very large text. */
+  .lines {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, max(17rem, 35%)), 1fr)
+    );
+    gap: 0.875rem clamp(1.5rem, 4vw, 3rem);
+  }
+}
+
+@media (min-width: 60rem) and (max-width: 74.99rem) {
+  .closing {
+    --tall: 31rem;
+  }
+}
+
+@media (min-width: 75rem) {
+  .closing {
+    --tall: 40rem;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    grid-template-rows: auto 1fr;
+    gap: 2.25rem clamp(2.5rem, 6vw, 6rem);
+  }
+  .news,
+  .maker {
+    grid-column: 1;
+  }
+  .maker {
+    padding-bottom: 3rem;
+  }
+  /* The question takes the whole height of the two, and its box as much of
+     it as the words leave. */
+  .contact {
+    grid-area: 1 / 2 / 3 / 3;
+    padding-bottom: 3rem;
+  }
+  .question {
+    font-size: clamp(3.5rem, 6.4vw, 5.75rem);
+    line-height: 1;
+  }
+  .contact p {
+    max-width: 21em;
+    margin-top: 1.25rem;
+    font-size: 1.25rem;
+  }
+  .actions {
+    margin-top: 1.5rem;
+  }
+  .maker p {
+    margin-top: 0.75rem;
+    font-size: 1.125rem;
+  }
+  .lines {
+    gap: 0.875rem;
+    margin-top: 1rem;
+  }
+  .line {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .shape {
+    height: 3.25rem;
+  }
+  .box {
+    width: clamp(14rem, 25vw, 24rem);
   }
 }

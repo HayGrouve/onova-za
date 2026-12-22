@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { ProjectCard } from '@/components/project-card/project-card'
+import { BoardItem } from '@/components/board/board-item'
 import { buttonVariants } from '@/components/ui/button'
 import { paths } from '@/lib/paths'
 import { projects } from '@/lib/projects'
@@ -12,22 +12,22 @@ export const metadata: Metadata = {
 }
 
 // The first few projects in the registry's order (newest and most alive on
-// top), skipping anything archived. As many as fit one row of cards.
-const suggested = projects.filter((p) => p.status !== 'archived').slice(0, 4)
+// top), skipping anything archived. As many as fit one row.
+const suggested = projects.filter((p) => p.status !== 'archived').slice(0, 3)
 
 export default function NotFound() {
   return (
     <main
       id="main"
-      className="shell pt-[clamp(2rem,5vw,3.5rem)] pb-[clamp(3rem,7vw,5rem)]"
+      className="shell overflow-x-clip pt-[clamp(2rem,5vw,3.5rem)] pb-[clamp(3rem,7vw,5rem)]"
     >
-      <h1 className="font-display text-[clamp(3rem,7vw,5.5rem)] leading-[0.95] font-extrabold tracking-[-0.01em]">
+      <h1 className="font-display text-[clamp(2.125rem,5.5vw,4.5rem)] leading-[1.02] font-extrabold">
         Няма такава страница.
       </h1>
       <p className="mt-4 max-w-[34rem] text-lg">
         Или линкът е стар, или някъде има сбъркана буква.
       </p>
-      <div className="mt-7 flex flex-wrap gap-2">
+      <div className="mt-7 flex flex-wrap gap-4">
         <Link href={paths.home()} className={buttonVariants({ size: 'lg' })}>
           Към началото
         </Link>
@@ -44,16 +44,16 @@ export default function NotFound() {
           aria-labelledby="mozhe-bi"
           className="mt-[clamp(3rem,6vw,4.5rem)]"
         >
-          {/* Each card below finishes the sentence: "онова за сметката". */}
+          {/* Each noun below finishes the sentence: "онова за сметката". */}
           <h2
             id="mozhe-bi"
-            className="font-display text-[clamp(2rem,3.4vw,2.75rem)] leading-none font-extrabold"
+            className="font-display text-[clamp(1.5rem,3vw,2.5rem)] leading-none font-extrabold"
           >
             Може би търсиш онова за…
           </h2>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-6 grid gap-8 lg:grid-cols-3 lg:gap-12">
             {suggested.map((p) => (
-              <ProjectCard key={p.slug} project={p} headingLevel="h3" />
+              <BoardItem key={p.slug} project={p} layout="under" />
             ))}
           </ul>
         </section>

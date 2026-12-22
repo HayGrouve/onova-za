@@ -30,6 +30,12 @@ export default defineProject({
   pitch: 'TODO: какво прави, в едно изречение.',
   description:
     'TODO: едно или две изречения за търсачките и за споделяне: какво е, за кого е и защо е полезно.',
+  // For the English page, /en: "the thing for ___" in lowercase, and one plain
+  // sentence. Work for a client also has client: its name in Latin letters.
+  en: {
+    za: 'todo',
+    line: 'TODO: what it does, in one plain English sentence.',
+  },
   owner: 'own',
   type: 'app',
   status: 'building',
@@ -38,8 +44,12 @@ export default defineProject({
   updatedAt: '${today}',
   links: {},
   hue: ${hue},
-  // Allowed icon keys live in src/lib/project-icons.ts.
-  icon: 'squares-four',
+  // TODO: its painted shape on the Табло. Draw one in src/lib/silhouettes.ts
+  // and name it here. The box only holds the place: the build refuses it.
+  silhouette: 'box',
+  // Words people would type in the app drawer to find it, in Bulgarian and in
+  // English. Only what it really does.
+  search: ['TODO: дума', 'TODO: word'],
   // cover: {
   //   src: cover,
   //   frame: 'browser',
@@ -48,7 +58,41 @@ export default defineProject({
   body: {
     about: 'TODO: какво е и какъв проблем решава. Между 20 и 70 думи, с твоите думи.',
   },
+  // Work for a client tells a story instead of body, and only what its site
+  // or repo shows. Set owner: 'client', client: { name } and en.client, delete
+  // body and uncomment this. Until the site is live, "can" says "ще".
+  // story: {
+  //   task: 'TODO: какво трябваше да се направи и за кого.',
+  //   done: [
+  //     { title: 'TODO: нещо направено', text: 'TODO: какво върши.' },
+  //     { title: 'TODO: второ', text: 'TODO: какво върши.' },
+  //     { title: 'TODO: трето', text: 'TODO: какво върши.' },
+  //   ],
+  //   notMine: 'TODO: лого, снимки, текстове. Махни го, ако няма такова.',
+  //   can: [
+  //     '**TODO: кой** какво може сега.',
+  //     '**TODO: кой** още какво може.',
+  //   ],
+  // },
 })
 `
   return { hue, source }
+}
+
+/**
+ * The registry with the new project in it. The scaffold makes an own project
+ * (owner: 'own'), and the newest own work stands on top, so it goes first.
+ * @param {string} registry src/content/registry.ts
+ * @param {string} slug
+ */
+export function register(registry, slug) {
+  const ident = slug.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())
+  const list = /\nexport const registry = \[\n/
+  if (!list.test(registry))
+    throw new Error('No list in src/content/registry.ts')
+  return registry.replace(
+    list,
+    (start) =>
+      `import ${ident} from './projects/${slug}'\n${start}  ${ident},\n`,
+  )
 }

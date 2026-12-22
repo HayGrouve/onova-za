@@ -1,80 +1,80 @@
+import { NOUN_EMS, Noun } from '@/components/board/noun'
+import { STATUSES, TYPES } from '@/content/taxonomy'
 import { nameAddsSomething, nameIsClient } from '@/lib/project-facts'
-import { Status } from '@/components/project-card/status'
-import { OWNERS, TYPES } from '@/content/taxonomy'
-import { domain } from '@/lib/domain'
 import type { Project } from '@/lib/project-schema'
-import { cn } from '@/lib/utils'
+import { stretch } from '@/lib/stretch'
+import { waysIn } from '@/lib/ways-in'
 
 import { Actions } from './actions'
 import { Cover } from './cover'
 import { signIn, uiLanguageLabel } from './facts'
 import styles from './project.module.css'
 
-// The facts you decide on, in one line: Статус, Вид, the address, whether
-// you sign in and, when it is not Bulgarian, the language of its screens.
-// Each has its name for a screen reader.
+const listed = new Intl.ListFormat('bg', { type: 'conjunction' })
+
+// What you decide on, in a few words: what kind of thing it is or which
+// computers it runs on, a Статус that is not "На живо", whether you sign in,
+// where the button leads and which file to take there, and, when it is not
+// Bulgarian, the language of its screens. With no button there is nothing to
+// decide: its place says why.
 function Facts({ project: p }: { project: Project }) {
-  const entry = signIn(p)
-  const language = uiLanguageLabel(p)
+  const [way] = waysIn(p)
+  if (!way) return null
+  const words = [
+    p.files
+      ? `За ${listed.format(p.files.map((f) => f.system))}`
+      : TYPES[p.type].label,
+    p.status !== 'live' && STATUSES[p.status].label,
+    signIn(p)?.label,
+    uiLanguageLabel(p),
+  ].filter(Boolean)
   return (
-    <div className={styles.factsClip}>
-      <ul className={styles.facts}>
-        <li>
-          <span className="sr-only">Статус: </span>
-          <Status status={p.status} />
-        </li>
-        {/* The H1 already names a client the project is named after. */}
-        {p.client && (
-          <li>
-            {nameIsClient(p) ? OWNERS.client.label : `За ${p.client.name}`}
-          </li>
-        )}
-        <li>
-          <span className="sr-only">Вид: </span>
-          {TYPES[p.type].label}
-        </li>
-        {p.links.live && (
-          <li>
-            <span className="sr-only">Адрес: </span>
-            <span className={cn('font-mono', styles.host)}>
-              {domain(p.links.live)}
-            </span>
-          </li>
-        )}
-        {entry && <li>{entry.label}</li>}
-        {language && (
-          <li>
-            <span className="sr-only">Език: </span>
-            {language}
-          </li>
-        )}
-      </ul>
+    <div className={styles.facts}>
+      <p>
+        <strong>{words.join('. ')}.</strong>{' '}
+        {way.kind === 'open' ? 'Отваря се' : 'Сваля се'}{' '}
+        <span className="address">{way.where}</span>.
+      </p>
+      {p.files && (
+        <ul>
+          {p.files.map((f) => (
+            <li key={f.name}>
+              За {f.system} вземи <span className={styles.file}>{f.name}</span>.
+              {f.note && ` ${f.note}`}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
 
-// The first screen holds the decision: "онова за {за}" (the H1, with the
-// product's own name when it has one), what it does, the facts, the one
-// thing to do, and the real screen beside it.
+// The first screen holds the decision: "онова за {за}" painted to one width,
+// whose it is, what it does, the one thing to do, and the real screen on its
+// Контур beside it, standing on the plate below.
 export function Hero({ project: p }: { project: Project }) {
+  const client = p.client && !nameIsClient(p) ? `, ${p.client.name}` : ''
   return (
     <header className={styles.hero} data-frame={p.cover?.frame ?? 'none'}>
       <div className={styles.intro}>
         <h1 className={styles.title}>
-          <span className={styles.phrase}>онова за</span>{' '}
-          <span className={styles.noun}>{p.za}</span>
-          {nameAddsSomething(p) && (
-            <>
-              <span className="sr-only">: </span>
-              <span className={styles.name}>{p.name}</span>
-            </>
-          )}
+          <span
+            className={styles.phrase}
+            style={{ fontStretch: `${stretch('онова за', NOUN_EMS)}%` }}
+          >
+            онова за
+          </span>{' '}
+          <Noun za={p.za} />
         </h1>
-        {/* Without a screenshot the panel carries the pitch, so the longer
-            description stands here instead (as on the project's card). */}
-        <p className={styles.pitch}>{p.cover ? p.pitch : p.description}</p>
+        {nameAddsSomething(p) && (
+          <p className={styles.name}>
+            {p.name}
+            {client}
+          </p>
+        )}
+        <p className={styles.pitch}>{p.pitch}</p>
+        <Actions project={p} size="lg" slot="hero" />
         <Facts project={p} />
-        <Actions project={p} size="lg" slot="hero" note />
       </div>
       <Cover project={p} />
     </header>

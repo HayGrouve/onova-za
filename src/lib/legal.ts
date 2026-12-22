@@ -36,6 +36,10 @@ export type LegalChange = {
 export const privacyChanges: readonly LegalChange[] = [
   {
     date: '2026-12-22',
+    text: 'Допълнено какво помни „Приложения“ в браузъра ти: закачените проекти, последно отваряните, видените новини и дали са се отворили сами.',
+  },
+  {
+    date: '2026-12-22',
     text: 'Допълнено какво пазят Онова за сметката (името на банковата сметка, отстъпка, такса обслужване и плащане в брой) и Онова за кухнята (порции, линк към източника, купеното от списъка и копието му на устройството).',
   },
   {
@@ -140,6 +144,17 @@ export function legalNotices(
     )
     .sort((a, b) => b.date.localeCompare(a.date))
 }
+
+// Until the day it takes effect a page "се променя"; from that day on it is
+// changed. `many`: a page whose name is in the plural.
+export const changeVerb = (date: string, today: string, many: boolean) =>
+  date > today
+    ? many
+      ? 'се променят'
+      : 'се променя'
+    : many
+      ? 'са променени'
+      : 'е променена'
 
 const dateFormat = new Intl.DateTimeFormat('bg', {
   day: 'numeric',

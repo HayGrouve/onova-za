@@ -4,6 +4,7 @@ import { paths } from '@/lib/paths'
 import { projects } from '@/lib/projects'
 import { site } from '@/lib/site'
 
+import { InLanguage } from './language'
 import { NavAkaunt } from './nav-akaunt'
 import styles from './site-footer.module.css'
 
@@ -12,6 +13,10 @@ import styles from './site-footer.module.css'
 // Google's brand verification checks that the home page links the privacy
 // policy, at the same URL as the OAuth consent screen.
 export function SiteFooter() {
+  return <InLanguage bg={<BulgarianFooter />} en={<EnglishFooter />} />
+}
+
+function BulgarianFooter() {
   const { author } = site
   return (
     <footer className={styles.footer}>
@@ -27,21 +32,14 @@ export function SiteFooter() {
         <div className={styles.map}>
           <nav aria-labelledby="footer-proekti" className={styles.projects}>
             <h2 id="footer-proekti" className={styles.heading}>
-              Проекти
+              Онова за
             </h2>
             <ul className={`${styles.list} ${styles.projectList}`}>
               {projects.map((p) => (
                 <li key={p.slug}>
-                  <Link
-                    href={paths.project(p.slug)}
-                    className="link-quiet"
-                    // The phrase and the noun sit in separate boxes, which
-                    // screen readers otherwise run together.
-                    aria-label={`онова за ${p.za}`}
-                  >
-                    <span>
-                      <span className={styles.phrase}>онова за</span> {p.za}
-                    </span>
+                  <Link href={paths.project(p.slug)} className="link-quiet">
+                    <span className="sr-only">онова за </span>
+                    {p.za}
                   </Link>
                 </li>
               ))}
@@ -65,6 +63,16 @@ export function SiteFooter() {
               </li>
               <li>
                 <NavAkaunt look="footer" />
+              </li>
+              <li>
+                <Link
+                  href={paths.english()}
+                  lang="en"
+                  hrefLang="en"
+                  className="link-quiet"
+                >
+                  In English
+                </Link>
               </li>
             </ul>
           </nav>
@@ -92,30 +100,7 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          {/* Contact first, then profiles: the same order on every page. */}
-          <div className={styles.contact}>
-            <h2 className={styles.heading}>Връзка</h2>
-            <ul className={styles.list}>
-              <li>
-                <a
-                  href={`mailto:${author.email}`}
-                  className={`link-quiet ${styles.address}`}
-                >
-                  {author.email}
-                </a>
-              </li>
-              <li>
-                <a href={author.profiles.github} className="link-quiet">
-                  GitHub
-                </a>
-              </li>
-              <li>
-                <a href={author.profiles.linkedin} className="link-quiet">
-                  LinkedIn
-                </a>
-              </li>
-            </ul>
-          </div>
+          <Contact heading="Връзка" />
         </div>
 
         <p className={styles.maker}>
@@ -123,5 +108,74 @@ export function SiteFooter() {
         </p>
       </div>
     </footer>
+  )
+}
+
+// The English page's own footer: the ways to reach me and what else is here.
+// The projects are in the page above it.
+function EnglishFooter() {
+  const { author } = site
+  return (
+    <footer className={styles.footer}>
+      <div className={`shell ${styles.english}`}>
+        <Contact heading="Contact" />
+        <nav aria-labelledby="footer-bulgarian">
+          <h2 id="footer-bulgarian" className={styles.heading}>
+            In Bulgarian
+          </h2>
+          <ul className={styles.list}>
+            <li>
+              <Link href={paths.home()} hrefLang="bg" className="link-quiet">
+                The whole site
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={paths.projects()}
+                hrefLang="bg"
+                className="link-quiet"
+              >
+                Every project
+              </Link>
+            </li>
+            <li>
+              <Link href={paths.privacy()} hrefLang="bg" className="link-quiet">
+                Privacy
+              </Link>
+            </li>
+          </ul>
+        </nav>
+        <p className={styles.maker}>
+          Made by {author.latinName} in {author.latinCity}.
+        </p>
+      </div>
+    </footer>
+  )
+}
+
+// Contact first, then profiles: the same order on every page.
+function Contact({ heading }: { heading: string }) {
+  const { author } = site
+  return (
+    <div className={styles.contact}>
+      <h2 className={styles.heading}>{heading}</h2>
+      <ul className={styles.list}>
+        <li>
+          <a href={`mailto:${author.email}`} className="address link-quiet">
+            {author.email}
+          </a>
+        </li>
+        <li>
+          <a href={author.profiles.github} className="link-quiet">
+            GitHub
+          </a>
+        </li>
+        <li>
+          <a href={author.profiles.linkedin} className="link-quiet">
+            LinkedIn
+          </a>
+        </li>
+      </ul>
+    </div>
   )
 }

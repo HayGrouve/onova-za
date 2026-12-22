@@ -1,19 +1,16 @@
 import type { Metadata } from 'next'
 
-import { GroupHeading } from '@/components/group-heading'
 import { ProjectIndex } from '@/components/index/project-index'
 import { JsonLd } from '@/components/json-ld'
-import { Status } from '@/components/project-card/status'
-import { OWNERS, STATUSES } from '@/content/taxonomy'
+import { AskForSite } from '@/components/project/closing'
+import { OWNERS } from '@/content/taxonomy'
 import { paths } from '@/lib/paths'
-import { projectCount } from '@/lib/project-facts'
-import type { Project } from '@/lib/project-schema'
-import { clientProjects, ownProjects, projects } from '@/lib/projects'
+import { clientProjects, ownProjects } from '@/lib/projects'
 import { collectionGraph, pageMeta } from '@/lib/seo'
 
 // The page says in its lede what it promises in search results.
 const DESCRIPTION =
-  'Всичко правено дотук, подредено на редове: за какво е, дали работи и откога е.'
+  'Всичко, което е на сайта, ред по ред: за какво е, откога го има и как да го отвориш.'
 
 export const metadata: Metadata = pageMeta({
   path: paths.projects(),
@@ -21,82 +18,28 @@ export const metadata: Metadata = pageMeta({
   description: DESCRIPTION,
 })
 
+// In the order of the home page: work for others first.
 const groups = [
-  { id: 'moi', title: OWNERS.own.plural, items: ownProjects },
   { id: 'za-klienti', title: OWNERS.client.plural, items: clientProjects },
+  { id: 'moi', title: OWNERS.own.plural, items: ownProjects },
 ].filter((g) => g.items.length > 0)
-
-// How many projects there are in each Статус, in the taxonomy's order.
-const statusCounts = (Object.keys(STATUSES) as Project['status'][])
-  .map((status) => ({
-    status,
-    count: projects.filter((p) => p.status === status).length,
-  }))
-  .filter((s) => s.count > 0)
 
 export default function ProjectsPage() {
   return (
     <main id="main" className="shell">
-      <JsonLd data={collectionGraph(projects)} />
-      <header className="pt-[clamp(2rem,5vw,3.5rem)] pb-[clamp(1.75rem,3.5vw,2.5rem)]">
-        <h1 className="font-display text-[clamp(3rem,7vw,5.5rem)] leading-[0.95] font-extrabold tracking-[-0.01em]">
+      <JsonLd data={collectionGraph(groups.flatMap((g) => g.items))} />
+      <header className="grid gap-x-16 gap-y-3 pt-[clamp(1rem,3vw,2.5rem)] pb-[clamp(1.5rem,3vw,2.25rem)] lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end">
+        <h1 className="font-display -ml-[0.05em] text-[min(13.5vw,clamp(2.125rem,1rem+4.6vw,5rem))] leading-[1.02] font-extrabold [font-stretch:84%]">
           Всички проекти
         </h1>
-        <p className="text-muted-foreground mt-4 max-w-[36rem] text-[1.0625rem] leading-normal sm:text-lg">
+        <p className="max-w-[26rem] text-lg leading-snug font-medium md:max-w-none lg:max-w-[26rem] lg:pb-2">
           {DESCRIPTION}
         </p>
-        {projects.length > 0 && (
-          // The dashboard line: how many there are, and how many in each
-          // Статус. With one Статус for all of them, it says so in a plain
-          // sentence.
-          <ul
-            aria-label="Общо"
-            className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem]"
-          >
-            {statusCounts.length === 1 ? (
-              <li>
-                <span className="font-semibold">
-                  {projectCount(projects.length)},
-                </span>{' '}
-                {
-                  STATUSES[statusCounts[0].status][
-                    projects.length === 1 ? 'one' : 'all'
-                  ]
-                }
-              </li>
-            ) : (
-              <>
-                <li className="font-semibold">
-                  {projectCount(projects.length)}
-                </li>
-                {statusCounts.map(({ status, count }) => (
-                  <li key={status} className="flex items-center gap-1.5">
-                    <span className="tabular-nums">{count}</span>
-                    <Status status={status} />
-                  </li>
-                ))}
-              </>
-            )}
-          </ul>
-        )}
       </header>
-
-      {projects.length === 0 ? (
-        <p className="text-lg">Още няма проекти. Първият е на път.</p>
-      ) : (
-        groups.map((g) => (
-          <section
-            key={g.id}
-            aria-labelledby={g.id}
-            className="mt-12 first-of-type:mt-0"
-          >
-            <GroupHeading id={g.id} only={groups.length === 1}>
-              {g.title}
-            </GroupHeading>
-            <ProjectIndex projects={g.items} labelledBy={g.id} />
-          </section>
-        ))
-      )}
+      {groups.map((g) => (
+        <ProjectIndex key={g.id} id={g.id} title={g.title} projects={g.items} />
+      ))}
+      <AskForSite />
     </main>
   )
 }

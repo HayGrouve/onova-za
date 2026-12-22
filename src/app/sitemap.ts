@@ -8,7 +8,7 @@ import {
 } from '@/lib/legal'
 import { paths } from '@/lib/paths'
 import { projects } from '@/lib/projects'
-import { absolute } from '@/lib/seo'
+import { absolute, languagesOf } from '@/lib/seo'
 
 // lastModified comes from real content dates only; Google ignores
 // priority and changefreq, so they are left out.
@@ -27,7 +27,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
         url: absolute(paths.project(p.slug)),
         lastModified: p.updatedAt,
       })),
-    { url: absolute(paths.about()) },
+    ...[paths.about(), paths.english()].map((path) => ({
+      url: absolute(path),
+      alternates: languagesOf(path, absolute),
+    })),
     {
       url: absolute(paths.privacy()),
       lastModified: modifiedDate(privacyChanges),

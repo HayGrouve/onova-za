@@ -78,7 +78,7 @@ export function ProfileTab({ user }: { user: UserResource }) {
         <div className="min-w-0">
           <p
             data-testid="akaunt-name"
-            className="font-display text-[1.75rem] leading-none font-extrabold break-words"
+            className="font-display text-[1.375rem] leading-none font-extrabold break-words"
           >
             {fullName || <span className="text-muted-foreground">Без име</span>}
           </p>

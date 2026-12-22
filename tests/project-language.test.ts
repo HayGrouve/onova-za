@@ -4,6 +4,12 @@ import { uiLanguageLabel } from '@/components/project/facts'
 import { projects } from '@/lib/projects'
 
 describe('uiLanguageLabel', () => {
+  it('names both languages of a project with a switch', () => {
+    expect(uiLanguageLabel({ uiLanguage: 'both' })).toBe(
+      'На български и на английски',
+    )
+  })
+
   it('says nothing for a project in Bulgarian', () => {
     expect(uiLanguageLabel({ uiLanguage: 'bg' })).toBeUndefined()
   })

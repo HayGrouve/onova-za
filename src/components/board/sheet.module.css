@@ -1,0 +1,44 @@
+/* The pages you use or read rather than look at: Вход, Акаунт and the legal
+   pages. The board keeps what they are about, on the left; one large plate
+   holds the form or the text and runs off the right edge of the screen, down
+   to the footer. On a phone the plate takes the full width. */
+
+.page {
+  --gutter: max(clamp(1.25rem, 4vw, 2.5rem), env(safe-area-inset-left, 0px));
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr) var(--gutter);
+}
+.page > * {
+  grid-column: 2;
+  min-width: 0;
+}
+.page > .sheet {
+  grid-column: 1 / -1;
+  padding: 1.5rem var(--gutter) 2.5rem;
+}
+
+.title {
+  margin-left: -0.05em;
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-weight: 800;
+  font-stretch: 84%;
+  line-height: 1.04;
+  hyphens: manual;
+}
+
+@media (min-width: 64rem) {
+  .page {
+    /* The page column (`shell`, 90rem) and what is left on both sides of it.
+       --rail is what the board gets. */
+    --column: calc(90rem - 2 * var(--gutter));
+    grid-template-columns:
+      minmax(var(--gutter), 1fr)
+      minmax(0, var(--rail))
+      minmax(0, calc(var(--column) - var(--rail)))
+      minmax(var(--gutter), 1fr);
+  }
+  .page > .sheet {
+    grid-column: 3 / -1;
+    padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) 5rem clamp(2rem, 4vw, 4rem);
+  }
+}

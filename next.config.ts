@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { PHASE_PRODUCTION_SERVER } from 'next/constants'
 
 // `onovaza.com/<name>` to `https://<name>.onovaza.com`, path and query kept.
 const subdomainRedirects = (names: string[]) =>
@@ -175,13 +176,10 @@ export const securityHeaders = [
 
 const nextConfig: NextConfig = {
   typedRoutes: true,
-  images: {
-    formats: ['image/avif', 'image/webp'],
-    qualities: [75, 85],
-    deviceSizes: [384, 640, 828, 1080, 1440, 1920],
-    // Label and masthead screenshots render 168 to 640px wide.
-    imageSizes: [96, 168, 256, 320, 480],
-  },
+  // Screenshots are resized before the build and served as static files
+  // (scripts/screenshots.mjs). This turns `/_next/image` off, so nothing can
+  // spend Vercel's quota or fail when it is gone.
+  images: { unoptimized: true },
   experimental: {
     optimizePackageImports: ['@phosphor-icons/react'],
   },
@@ -191,7 +189,27 @@ const nextConfig: NextConfig = {
     ...hostedRedirects,
     productionHostRedirect,
   ],
-  headers: async () => [{ source: '/:path*', headers: securityHeaders }],
+  headers: async () => [
+    { source: '/:path*', headers: securityHeaders },
+    // Named by their content, so a new picture is always a new address.
+    {
+      source: '/screenshots/:file*',
+      headers: [
+        {
+          key: 'Cache-Control',
+          value: 'public, max-age=31536000, immutable',
+        },
+      ],
+    },
+  ],
 }
 
-export default nextConfig
+// Before anything else, make the screenshots the pages import. The phase is
+// also "build" for `next typegen`, so a clean clone passes its type check.
+export default async function config(phase: string) {
+  if (phase !== PHASE_PRODUCTION_SERVER) {
+    const { makeScreenshots } = await import('./scripts/screenshots.mjs')
+    await makeScreenshots()
+  }
+  return nextConfig
+}

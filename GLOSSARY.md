@@ -9,26 +9,38 @@ One thing the owner made, own or for a client, with its own page at `/proekti/<s
 _Avoid_: product (too narrow), case study, work item, portfolio piece
 
 **За-фраза** (`za`):
-The lowercase noun phrase that completes "онова за ___" for a project: "сметката", "кафето", "мебелите". The brand's unit; the biggest text on every card.
+The lowercase noun phrase that completes "онова за ___" for a project: "сметката", "кафето", "мебелите". The brand's unit; the biggest text beside every Контур.
 _Avoid_: tagline, subtitle, category
 
 **Име** (`name`):
 The product's own name ("Dictum", "Pops and Love"). Shown next to the за-фраза, never instead of it.
 
 **Pitch**:
-What the project does, in one plain sentence. Shown on cards.
+What the project does, in one plain sentence. Shown wherever the project hangs.
 _Avoid_: description (that is the meta description, a different field)
 
-**Библиотека** (library):
-The homepage, the hub's front door: "онова за ___" over a real screenshot, then every project on its Рафт.
-_Avoid_: portfolio, dashboard, feed
+**Табло** (board):
+The painted surface every page stands on, like a workshop wall where each tool has its outline. Projects hang on it.
+_Avoid_: card grid, wall, dashboard
 
-**Рафт** (shelf, `src/lib/shelves.ts`):
-A group on the homepage by how you use a project: С един Акаунт, Без Вход, За компютъра, За клиенти. Derived from the data, registry order inside, empty ones hidden.
-_Avoid_: category, section
+**Контур** (`silhouette`):
+A project's own painted shape on the Табло: the pot, the cup, the tent. It says what the thing is when the name is missing.
+_Avoid_: icon (that is the lit tile in the drawer), logo
+
+**Табелка** (plate):
+A calm sheet on the Табло that holds long text or a form.
+_Avoid_: card, panel
+
+**История** (`story`):
+What a client project's page tells: Задачата, Какво направих, Какво може сега (Какво ще може, until the site is live).
+_Avoid_: case study, testimonial
+
+**Новина** (`news`):
+One dated sentence about a real change in a project. Shown in Какво ново and as "Ново" in the app drawer, gone after 90 days.
+_Avoid_: changelog, post
 
 **Индекс** (index):
-`/proekti`, the dense table of every project with status, type, years and domain.
+`/proekti`, the dense list of every project: its Контур, noun, pitch, Вид, years and the way to it.
 
 **Чие** (`owner`):
 `own` (Мое) or `client` (За клиент). Client work always names the client.
@@ -40,7 +52,7 @@ _Avoid_: category, section
 `app` (Приложение), `site` (Сайт), `system` (Система, a business back-office), `desktop` (Десктоп).
 
 **Тема** (`topics`):
-Internal grouping used for related projects and, once a topic has 3+ projects, topic pages. Never shown on cards.
+Internal grouping used for related projects and, once a topic has 3+ projects, topic pages. Never shown to visitors.
 
 **Акаунт** (account):
 One person's онова за identity, shared by every own project that has sign-in. Each project keeps its own data and its own payments.

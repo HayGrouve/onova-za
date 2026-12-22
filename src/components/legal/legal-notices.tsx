@@ -4,19 +4,24 @@ import type { Route } from 'next'
 import Link from 'next/link'
 import { useSyncExternalStore } from 'react'
 
-import { formatLegalDate, legalNotices, type LegalChanges } from '@/lib/legal'
+import {
+  changeVerb,
+  formatLegalDate,
+  legalNotices,
+  type LegalChanges,
+} from '@/lib/legal'
 import { paths } from '@/lib/paths'
 
 const PAGES = {
   privacy: {
     name: 'Поверителността',
-    verb: 'се променя',
+    many: false,
     href: paths.privacy(),
   },
-  terms: { name: 'Условията', verb: 'се променят', href: paths.terms() },
+  terms: { name: 'Условията', many: true, href: paths.terms() },
   processing: {
     name: 'Условията за обработване на данни в онова за клиентите',
-    verb: 'се променят',
+    many: true,
     href: paths.processing(),
   },
 } as const
@@ -31,16 +36,16 @@ export function LegalNotices({ changes }: { changes: LegalChanges }) {
   const day = useSyncExternalStore(never, today, () => null)
   if (!day) return null
   return legalNotices(new Date(day), changes).map((notice) => {
-    const { name, verb, href } = PAGES[notice.page]
+    const { name, many, href } = PAGES[notice.page]
     return (
       <aside
         key={`${notice.page} ${notice.date} ${notice.text}`}
         aria-label={`Промяна: ${name}`}
-        className="bg-surface rounded-card mt-6 max-w-[48rem] p-4 shadow-[inset_0_0_0_1px_var(--hairline-strong)] sm:px-5"
+        className="bg-surface rounded-control mt-4 max-w-[48rem] p-4 leading-normal"
       >
         <p>
           <strong>
-            {name} {verb} от{' '}
+            {name} {changeVerb(notice.date, day, many)} от{' '}
             {/* Ends in "г.", so the sentence needs no full stop. */}
             <time dateTime={notice.date}>{formatLegalDate(notice.date)}</time>
           </strong>{' '}

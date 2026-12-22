@@ -1,36 +1,16 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
+import { atRest, drawer, openDrawer, trigger } from './drawer'
 import { projectSlugs } from './pages'
 
 // The app drawer: the tab on the bottom edge of every page and the sheet of
 // every project it pulls up. Installed, the hub starts in it (/?drawer=1 is
 // the manifest's start_url).
 
-const trigger = (page: Page) => page.locator('button[aria-haspopup="dialog"]')
-const drawer = (page: Page) => page.getByRole('dialog')
-
-// The sheet has stopped moving: risen, or eased back after a short drag,
-// with every icon arrived on it. Asked again until nothing is left: an icon
-// that slides out from under a still pointer drops its transition for a new
-// one, and a dropped one never finishes.
-const atRest = (page: Page) =>
-  drawer(page).evaluate(async (el) => {
-    for (;;) {
-      const moving = el
-        .getAnimations({ subtree: true })
-        .filter((a) => a.playState !== 'finished')
-      if (moving.length === 0) return
-      await Promise.allSettled(moving.map((a) => a.finished))
-    }
-  })
-
-async function openDrawer(page: Page) {
-  await page.goto('/')
-  await trigger(page).click()
-  await expect(drawer(page)).toBeVisible()
-  await atRest(page)
-}
+// The one way out: the X in the header, or the launcher's at its foot.
+const wayOut = (page: Page) =>
+  drawer(page).getByRole('button', { name: /^(Затвори|Към сайта)$/ })
 
 // A point on the grid of icons, inside the first one.
 async function onGrid(page: Page) {
@@ -60,8 +40,10 @@ test('the tab opens the drawer with both groups and every project', async ({
   ])
   await expect(sheet.getByRole('link')).toHaveCount(projectSlugs.length)
   // One way out, and on the site it is the X: "Към сайта" is the launcher's.
-  await expect(sheet.getByRole('button')).toHaveCount(1)
-  await expect(sheet.getByRole('button', { name: 'Затвори' })).toBeVisible()
+  await expect(wayOut(page)).toHaveCount(1)
+  await expect(wayOut(page)).toHaveAccessibleName('Затвори')
+  // The only other button is the way into Подреди.
+  await expect(sheet.getByRole('button')).toHaveText(['', 'Подреди'])
 })
 
 test('a live project opens where it lives, in a new tab', async ({ page }) => {
@@ -82,18 +64,16 @@ test('the project you point at finishes the phrase in the header', async ({
   await openDrawer(page)
   const sheet = drawer(page)
   // For the eye only: the blank after "онова за".
-  const blank = sheet.locator('[aria-hidden="true"]').filter({
-    has: page.locator(':scope > span:only-child'),
-  })
+  const blank = sheet.locator('[aria-hidden="true"]:has(+ input)')
   await expect(blank).toHaveText('')
   await expect(sheet).not.toHaveAttribute('data-pointed')
 
-  // The keyboard points with its focus.
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
+  // The keyboard points with its focus. Before the projects come the field,
+  // the way out and Подреди.
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab')
   const first = sheet.getByRole('link').first()
   await expect(first).toBeFocused()
-  await expect(blank).toHaveText('сметката')
+  await expect(blank).toHaveText(await first.innerText())
   await expect(first).toHaveAttribute('data-pointed', '')
   // The title is still the whole name of the dialog, and no more.
   await expect(sheet).toHaveAccessibleName('Приложенията на онова за')
@@ -115,16 +95,236 @@ test('a long за-фраза is fitted to the header, never cut', async ({ page 
   const sheet = drawer(page)
   await expect(sheet).toBeVisible()
   await atRest(page)
+  // Measured first: the others step back from the one you point at.
+  const icon = await sheet
+    .locator('li:nth-child(4) [data-accent]')
+    .first()
+    .boundingBox()
   await sheet
     .getByRole('link', { name: /Повече за онова за детската градина/ })
     .focus()
   const noun = sheet.locator('[aria-hidden="true"] > [data-accent]')
   await expect(noun).toHaveText('детската градина')
   await atRest(page)
-  // It ends before the one button in the header begins.
+  // It ends where the blank and the last icon of a row do.
   const right = (await noun.boundingBox()) ?? { x: 0, width: 999 }
-  const button = await sheet.getByRole('button').boundingBox()
-  expect(right.x + right.width).toBeLessThanOrEqual((button?.x ?? 0) + 0.5)
+  expect(right.x + right.width).toBeLessThanOrEqual(
+    (icon?.x ?? 0) + (icon?.width ?? 0) + 1,
+  )
+})
+
+test('Tab goes through every project and back', async ({ page }) => {
+  await openDrawer(page)
+  const links = drawer(page).getByRole('link')
+  await drawer(page).getByRole('button', { name: 'Подреди' }).focus()
+  // At a person's pace: what a blur leaves behind has the time to go.
+  const press = async (key: string) => {
+    await page.keyboard.press(key)
+    await page.waitForTimeout(90)
+  }
+  for (let i = 0; i < projectSlugs.length; i++) {
+    await press('Tab')
+    await expect(links.nth(i)).toBeFocused()
+    await expect(links.nth(i)).toHaveAttribute('data-pointed', '')
+  }
+  for (let i = projectSlugs.length - 2; i >= 0; i--) {
+    await press('Shift+Tab')
+    await expect(links.nth(i)).toBeFocused()
+  }
+  await press('Shift+Tab')
+  await expect(
+    drawer(page).getByRole('button', { name: 'Подреди' }),
+  ).toBeFocused()
+  // Nothing is pointed at any more, and the focus stays where it is.
+  await expect(drawer(page).locator('[data-pointed]')).toHaveCount(0)
+})
+
+test('what you type stands on the line, beside "онова за"', async ({
+  page,
+}) => {
+  await openDrawer(page)
+  const field = drawer(page).getByRole('textbox')
+  // Where the letters of the title and of the field stand, and the rule.
+  const measure = () =>
+    drawer(page).evaluate((el) => {
+      const baseline = (at: Element) => {
+        const mark = document.createElement('span')
+        mark.style.cssText = 'display:inline-block;width:0;height:0'
+        at.append(mark)
+        const y = mark.getBoundingClientRect().bottom
+        mark.remove()
+        return y
+      }
+      const input = el.querySelector('input')!
+      const box = input.getBoundingClientRect()
+      // An input has no inside to measure: the same line in a block of its
+      // font and height stands where its text does.
+      const line = input.parentElement!
+      const twin = document.createElement('div')
+      twin.style.cssText = `position:absolute;top:0;font:${getComputedStyle(input).font};line-height:${box.height}px`
+      twin.textContent = 'о'
+      line.append(twin)
+      const typed = baseline(twin) - twin.getBoundingClientRect().top + box.top
+      twin.remove()
+      const rule = getComputedStyle(line, '::after')
+      return {
+        title: baseline(el.querySelector('h2')!),
+        typed,
+        height: line.getBoundingClientRect().height,
+        rule:
+          line.getBoundingClientRect().bottom -
+          Number.parseFloat(rule.bottom) -
+          Number.parseFloat(rule.height),
+      }
+    })
+  const empty = await measure()
+  await page.keyboard.press('ArrowDown')
+  await expect(drawer(page).locator('[data-pointed]')).toHaveCount(1)
+  const pointed = await measure()
+  await field.focus()
+  await page.keyboard.type('smet')
+  await expect(field).toHaveValue('smet')
+  const typed = await measure()
+  for (const now of [empty, pointed, typed]) {
+    expect(Math.abs(now.typed - now.title)).toBeLessThanOrEqual(1)
+    // The rule is under the letters, never through them.
+    expect(now.rule).toBeGreaterThan(now.typed + 2)
+    expect(now.height).toBe(empty.height)
+  }
+})
+
+test('Back closes the drawer and stays on the page', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('header').getByRole('link', { name: 'Проекти' }).click()
+  await expect(page).toHaveURL(/\/proekti$/)
+  await trigger(page).click()
+  await expect(drawer(page)).toBeVisible()
+  await atRest(page)
+
+  // Подреди steps back first, as it does for Escape.
+  await drawer(page).getByRole('button', { name: 'Подреди' }).click()
+  await expect(
+    drawer(page).getByRole('button', { name: 'Готово' }),
+  ).toBeVisible()
+  const back = () => page.evaluate(() => window.history.back())
+  await back()
+  await expect(
+    drawer(page).getByRole('button', { name: 'Подреди' }),
+  ).toBeVisible()
+  await page.keyboard.press('Shift')
+  await drawer(page).getByRole('heading', { level: 3 }).first().click()
+  await back()
+  await expect(drawer(page)).toBeHidden()
+  await expect(page).toHaveURL(/\/proekti$/)
+
+  // Closed, Back is Back again.
+  await back()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('h1')).toBeVisible()
+})
+
+test("a phone's Back asks the open drawer first", async ({ page }) => {
+  // The close request itself comes from the system, so the browser's own
+  // watchers are kept at hand and asked the way it asks them.
+  await page.addInitScript(() => {
+    type Watcher = EventTarget & { requestClose: () => void }
+    const all = window as unknown as {
+      CloseWatcher: new () => Watcher
+      watchers: Watcher[]
+    }
+    all.watchers = []
+    const Own = all.CloseWatcher
+    all.CloseWatcher = class extends Own {
+      constructor() {
+        super()
+        all.watchers.push(this)
+      }
+    }
+  })
+  const ask = () =>
+    page.evaluate(() =>
+      (
+        window as unknown as { watchers: { requestClose: () => void }[] }
+      ).watchers
+        .at(-1)
+        ?.requestClose(),
+    )
+  await openDrawer(page)
+  await drawer(page).getByRole('button', { name: 'Подреди' }).click()
+  await expect(
+    drawer(page).getByRole('button', { name: 'Готово' }),
+  ).toBeVisible()
+  await ask()
+  await expect(
+    drawer(page).getByRole('button', { name: 'Подреди' }),
+  ).toBeVisible()
+  await ask()
+  await expect(drawer(page)).toBeHidden()
+
+  // The launcher that opened by itself leaves Back to the phone.
+  await page.goto('/?drawer=1')
+  await expect(drawer(page)).toBeVisible()
+  await atRest(page)
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { watchers: unknown[] }).watchers.length,
+    ),
+  ).toBe(0)
+})
+
+test('on /en the tab speaks English, and the sheet says it does not', async ({
+  page,
+  hasTouch,
+}) => {
+  await page.goto('/en')
+  await expect(trigger(page)).toHaveAccessibleName('Apps (in Bulgarian)')
+  await expect(trigger(page)).toContainText('Apps')
+  expect(
+    await trigger(page).evaluate(
+      (el) => el.closest('[lang]')?.getAttribute('lang') ?? '',
+    ),
+  ).toBe('en')
+  await trigger(page).click()
+  const note = drawer(page).getByText('This list is in Bulgarian')
+  await expect(note).toBeVisible()
+  await expect(note).toHaveAttribute('lang', 'en')
+  // A finger cannot start a search, so it is not told about one.
+  await expect(drawer(page).getByText('Search it in English')).toBeVisible({
+    visible: !hasTouch,
+  })
+  expect(
+    await drawer(page)
+      .getByRole('link')
+      .first()
+      .evaluate((el) => el.closest('[lang]')?.getAttribute('lang')),
+  ).toBe('bg')
+})
+
+test('a contrast theme keeps every edge and mark of the drawer', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await openDrawer(page)
+  const edges = await drawer(page).evaluate((sheet) => {
+    const border = (el: Element | null) =>
+      el ? Number.parseFloat(getComputedStyle(el).borderTopWidth) : 0
+    const rule = getComputedStyle(
+      sheet.querySelector('input')!.parentElement!,
+      '::after',
+    )
+    return {
+      sheet: border(sheet),
+      tiles: [...sheet.querySelectorAll('li [data-accent]')].map(border),
+      badge: border(sheet.querySelector('li [title]')),
+      rule: rule.backgroundColor,
+      canvas: getComputedStyle(sheet).backgroundColor,
+    }
+  })
+  expect(edges.sheet).toBeGreaterThan(0)
+  expect(edges.tiles).toHaveLength(projectSlugs.length)
+  for (const tile of edges.tiles) expect(tile).toBeGreaterThan(0)
+  expect(edges.badge).toBeGreaterThan(0)
+  expect(edges.rule).not.toBe(edges.canvas)
 })
 
 test('a project that is not live goes to its page and closes the drawer', async ({
@@ -295,7 +495,7 @@ test('/?drawer=1 starts in the drawer, offers the site and cleans the URL', asyn
   expect(await page.evaluate(() => window.history.state)).not.toBeNull()
 
   // One way out here too, and it says where it leads.
-  await expect(sheet.getByRole('button')).toHaveCount(1)
+  await expect(wayOut(page)).toHaveCount(1)
   await sheet.getByRole('button', { name: 'Към сайта' }).click()
   await expect(sheet).toBeHidden()
   await expect(page.locator('h1')).toBeVisible()
@@ -388,7 +588,8 @@ test('a 360px phone fits the open drawer without sideways scroll', async ({
       }
     }),
   )
-  expect(targets.length).toBe(projectSlugs.length + 1)
+  // Every project, the way out and Подреди.
+  expect(targets.length).toBe(projectSlugs.length + 2)
   for (const t of targets) {
     expect(t.width, t.name ?? '').toBeGreaterThanOrEqual(44)
     expect(t.height, t.name ?? '').toBeGreaterThanOrEqual(44)
@@ -397,14 +598,29 @@ test('a 360px phone fits the open drawer without sideways scroll', async ({
     expect(t.clipped, t.name ?? '').toBe(false)
   }
 
-  // "Към сайта" ends on the right edge of the last icon in a row.
-  const edges = await sheet.evaluate((el) => ({
-    button: el.querySelector('button')?.getBoundingClientRect().right,
-    icon: el
-      .querySelector('li:nth-child(4) [data-accent]')
-      ?.getBoundingClientRect().right,
-  }))
-  expect(Math.abs((edges.button ?? 0) - (edges.icon ?? 99))).toBeLessThan(1)
+  // The blank and the word "Подреди" end on the right edge of the last icon
+  // in a row, and "Към сайта" stands at the foot, by the thumb. That leaves
+  // the за-фраза room to be read.
+  const edges = await sheet.evaluate((el) => {
+    const button = el.querySelector('button')!
+    const range = document.createRange()
+    range.selectNodeContents(button)
+    const blank = el.querySelector('input')!.parentElement!
+    return {
+      word: range.getBoundingClientRect().right,
+      blank: blank.getBoundingClientRect().right,
+      room: blank.getBoundingClientRect().width,
+      icon: el
+        .querySelector('li:nth-child(4) [data-accent]')!
+        .getBoundingClientRect().right,
+    }
+  })
+  expect(Math.abs(edges.word - edges.icon)).toBeLessThanOrEqual(1)
+  expect(Math.abs(edges.blank - edges.icon)).toBeLessThanOrEqual(1)
+  expect(edges.room).toBeGreaterThanOrEqual(110)
+  const out = await wayOut(page).boundingBox()
+  expect(out?.y).toBeGreaterThan(740 - 100)
+  expect((out?.y ?? 0) + (out?.height ?? 0)).toBeLessThanOrEqual(740)
 
   // Closed, the tab is a 44px target too, clear of both sides. It shows
   // 36px above the bottom edge and takes the rest through ::after.
@@ -493,13 +709,69 @@ test('the manifest installs the hub as a launcher', async ({ request }) => {
     display: string
     start_url: string
     icons: { src: string; type: string }[]
+    shortcuts: { url: string; icons: { src: string }[] }[]
   }
   expect(manifest.display).toBe('standalone')
   expect(manifest.start_url).toBe('/?drawer=1')
   expect(manifest.icons.length).toBeGreaterThan(0)
-  for (const icon of manifest.icons) {
+  expect(manifest.shortcuts.length).toBeGreaterThan(0)
+  for (const icon of [
+    ...manifest.icons,
+    ...manifest.shortcuts.flatMap((s) => s.icons),
+  ]) {
     const image = await request.get(icon.src)
     expect(image.status(), icon.src).toBe(200)
     expect(image.headers()['content-type'], icon.src).toBe('image/png')
+  }
+})
+
+test('a shortcut of the installed hub leads out to its project', async ({
+  request,
+}) => {
+  const manifest = (await (
+    await request.get('/manifest.webmanifest')
+  ).json()) as { shortcuts: { url: string }[] }
+  for (const { url } of manifest.shortcuts) {
+    // Inside the hub, as a manifest demands, and out from there.
+    expect(url).toMatch(/^\/otvori\/[a-z0-9-]+$/)
+    const response = await request.get(url, { maxRedirects: 0 })
+    expect(response.status(), url).toBe(307)
+    expect(response.headers().location).toMatch(/^https:\/\/\w+\.onovaza\.com/)
+    expect(response.headers()['x-robots-tag']).toBe('noindex')
+  }
+
+  // One that does not open anywhere goes to its page, as in the drawer.
+  const stays = await request.get('/otvori/dictum', { maxRedirects: 0 })
+  expect(stays.headers().location).toBe('/proekti/dictum')
+  for (const path of ['/otvori/nyama', '/otvori/nyama/icon', '/otvori']) {
+    expect((await request.get(path)).status(), path).toBe(404)
+  }
+})
+
+// The names under the icons wrap between words and never inside one.
+test('no за-фраза is broken in the middle of a word on a small phone', async ({
+  page,
+}) => {
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 740 })
+    await page.goto('/?drawer=1')
+    await atRest(page)
+    const broken = await drawer(page)
+      .getByRole('link')
+      .evaluateAll((links) =>
+        links.flatMap((link) => {
+          const label = link.lastElementChild
+          const text = label?.firstChild
+          if (!label || !text) return ['no label']
+          const range = document.createRange()
+          range.selectNodeContents(text)
+          const lines = new Set(
+            [...range.getClientRects()].map((r) => Math.round(r.top)),
+          )
+          const words = (label.textContent ?? '').split(' ').length
+          return lines.size > words ? [label.textContent] : []
+        }),
+      )
+    expect(broken, `${width}px`).toEqual([])
   }
 })

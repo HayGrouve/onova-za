@@ -14,7 +14,7 @@ type Look = 'header' | 'footer'
 
 // The one Акаунт link, without loading Clerk. The static HTML always says
 // "Вход"; once the page runs, Clerk's cookie decides whether it says
-// "Акаунт" instead. In the header it is a small pill, with your initial
+// "Акаунт" instead. In the header it is a small block, with your initial
 // when signed in; in the footer it is a plain link.
 export function NavAkaunt({ look = 'header' }: { look?: Look }) {
   const pathname = usePathname()

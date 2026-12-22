@@ -10,8 +10,11 @@ import {
   type DrawerGroupId,
   type DrawerItem,
   drawerGroups,
+  drawerSections,
+  freshNews,
+  launchTarget,
+  shortcutProjects,
 } from '@/lib/app-drawer'
-import { PROJECT_ICONS, type ProjectIcon } from '@/lib/project-icons'
 import { projects } from '@/lib/projects'
 
 describe('drawerGroups', () => {
@@ -73,15 +76,130 @@ describe('drawerGroups', () => {
     })
   })
 
-  it('gives every project a valid icon from PROJECT_ICONS and stays JSON-serializable', () => {
-    const allowed = new Set<ProjectIcon>(PROJECT_ICONS)
+  it('stays JSON-serializable', () => {
     const groups = drawerGroups(projects)
-
-    for (const p of projects) {
-      expect(allowed.has(p.icon), p.slug).toBe(true)
-    }
-
     expect(JSON.parse(JSON.stringify(groups))).toEqual(groups)
+  })
+})
+
+describe('drawerSections', () => {
+  const groups = drawerGroups(projects)
+  const slugs = (pins: string[], recent: string[] = []) =>
+    drawerSections(groups, { pins, recent }).map(
+      (s) => [s.id, s.items.map((i) => i.slug)] as const,
+    )
+  const own = groups[0].items.map((i) => i.slug)
+  const client = groups[1].items.map((i) => i.slug)
+
+  it('is the two groups for someone who has pinned and opened nothing', () => {
+    expect(slugs([])).toEqual([
+      ['own', own],
+      ['client', client],
+    ])
+  })
+
+  it('puts the pins first, in your order, and each project once', () => {
+    const pins = ['dictum', 'a-el-key', own[0]]
+    const sections = slugs(pins)
+    expect(sections[0]).toEqual(['pins', pins])
+    const everything = sections.flatMap(([, items]) => items)
+    expect(everything.toSorted()).toEqual([...own, ...client].toSorted())
+    // What is left keeps the order of the registry.
+    expect(sections[1]).toEqual(['own', own.filter((s) => !pins.includes(s))])
+  })
+
+  it('returns an unpinned project to its place', () => {
+    expect(slugs(['dictum'])[1][1]).not.toContain('dictum')
+    expect(slugs([])[0][1]).toEqual(own)
+  })
+
+  it('shows the last opened after the pins and moves nothing for them', () => {
+    expect(slugs(['dictum'], ['a-el-key', 'dictum']).slice(0, 3)).toEqual([
+      ['pins', ['dictum']],
+      ['recent', ['a-el-key']],
+      ['own', own.filter((s) => s !== 'dictum')],
+    ])
+  })
+
+  it('leaves the last opened out when the pins hold all of them', () => {
+    const ids = slugs(['dictum', 'a-el-key'], ['a-el-key']).map(([id]) => id)
+    expect(ids).toEqual(['pins', 'own', 'client'])
+  })
+
+  it('passes over projects that are gone and groups with nothing left', () => {
+    expect(slugs(['gone'], ['gone-too'])).toEqual([
+      ['own', own],
+      ['client', client],
+    ])
+    expect(slugs(client).map(([id]) => id)).toEqual(['pins', 'own'])
+  })
+})
+
+describe('freshNews', () => {
+  const [item] = drawerGroups(projects)[0].items
+  const now = new Date('2027-03-01T12:00:00Z')
+  const withNews = (date: string) => [
+    { ...item, news: { date, text: 'Нещо ново.' } },
+  ]
+  const visit = (news: Record<string, string>) => ({ news, launcher: false })
+
+  it('marks nothing for someone who has never opened the drawer', () => {
+    expect(freshNews(withNews('2027-02-28'), null, now)).toEqual([])
+  })
+
+  it('marks what was not there at your last visit, until you see it', () => {
+    const items = withNews('2027-02-28')
+    for (const before of [
+      {},
+      { [item.slug]: '' },
+      { [item.slug]: '2027-01-05' },
+    ])
+      expect(freshNews(items, visit(before), now)).toEqual([item.slug])
+    expect(freshNews(items, visit({ [item.slug]: '2027-02-28' }), now)).toEqual(
+      [],
+    )
+  })
+
+  it('lets old news be', () => {
+    expect(freshNews(withNews('2026-11-01'), visit({}), now)).toEqual([])
+  })
+})
+
+describe('shortcuts', () => {
+  it('are the first own live projects with an Акаунт, three at most', () => {
+    const picked = shortcutProjects(projects)
+    expect(picked.length).toBeGreaterThan(0)
+    expect(picked.length).toBeLessThanOrEqual(3)
+    for (const p of picked) {
+      expect(p).toMatchObject({ owner: 'own', status: 'live' })
+      expect(p.akaunt).toBeDefined()
+    }
+    expect(picked.map((p) => p.slug)).toEqual(
+      projects
+        .filter((p) => p.akaunt && p.links.live)
+        .slice(0, 3)
+        .map((p) => p.slug),
+    )
+    expect(shortcutProjects([])).toEqual([])
+  })
+
+  it('stand in the manifest, inside its scope, each with its icon', () => {
+    const { shortcuts = [] } = manifest()
+    expect(shortcuts.map((s) => s.url)).toEqual(
+      shortcutProjects(projects).map((p) => `/otvori/${p.slug}`),
+    )
+    for (const s of shortcuts) {
+      expect(s.name).toMatch(/^Онова за /)
+      expect(s.short_name?.length).toBeLessThanOrEqual(12)
+      expect(s.icons?.map((i) => i.purpose)).toEqual(['any', 'maskable'])
+    }
+  })
+
+  it('lead where the drawer leads', () => {
+    const items = drawerGroups(projects).flatMap((g) => g.items)
+    for (const p of projects) {
+      expect(launchTarget(p)).toBe(items.find((i) => i.slug === p.slug)?.href)
+    }
   })
 })
 
@@ -92,8 +210,8 @@ describe('manifest', () => {
     expect(m.scope).toBe('/')
     expect(m.display).toBe('standalone')
     expect(m.start_url).toBe(`/?${DRAWER_QUERY_PARAM}=1`)
-    expect(m.background_color).toBe('#f5f7f9')
-    expect(m.theme_color).toBe('#f5f7f9')
+    expect(m.background_color).toBe('#1a69a4')
+    expect(m.theme_color).toBe('#1a69a4')
 
     expect(m.icons).toEqual(
       expect.arrayContaining([
@@ -117,15 +235,15 @@ describe('manifest', () => {
   })
 })
 
-// The sheet and its tab are frosted glass (app-drawer.module.css): --raised
+// The sheet and its tab are frosted glass (app-drawer.module.css): --pane
 // with some of it taken away, over whatever the page shows, blurred and
 // saturated. The text on them has to hold on any page, so every colour a
 // page can show is put behind the glass here, black to white, and the worst
 // of them still has to give 4.5:1. A blur only averages what is behind, so
 // it cannot make anything these do not cover.
 //
-// The amounts are read from the stylesheet, the frost and the colours are
-// globals.css's.
+// The amounts and the pane are read from the stylesheet, the frost and the
+// ink are globals.css's.
 describe('the glass', () => {
   type Rgb = [number, number, number]
   const css = readFileSync(
@@ -133,11 +251,7 @@ describe('the glass', () => {
     'utf8',
   )
   const themes = ['light', 'dark'] as const
-  const RAISED: Record<string, Rgb> = {
-    light: [251, 252, 253],
-    dark: [21, 25, 28],
-  }
-  const FOREGROUND = { light: '#101419', dark: '#eceff1' }
+  const FOREGROUND = { light: '#ffffff', dark: '#eaf4fb' }
 
   // "--name: light-dark(a, b)" as [a, b], each as the stylesheet wrote it.
   function pair(name: string, value: RegExp) {
@@ -146,8 +260,12 @@ describe('the glass', () => {
     expect(found, `--${name}`).toHaveLength(2)
     return found
   }
+  const hex = pair('pane', /#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/g).map(
+    (m) => m.slice(1).map((c) => parseInt(c, 16)) as Rgb,
+  )
+  const PANE = { light: hex[0], dark: hex[1] }
   const glass = (name: string) =>
-    pair(name, /var\(--raised\)\s+(\d+)%,\s*transparent/g).map(
+    pair(name, /var\(--pane\)\s+(\d+)%,\s*transparent/g).map(
       (m) => Number(m[1]) / 100,
     )
   const scrim = pair(
@@ -195,7 +313,7 @@ describe('the glass', () => {
           )
           return contrast(
             FOREGROUND[theme],
-            over(RAISED[theme], amounts[t], behind),
+            over(PANE[theme], amounts[t], behind),
           )
         }),
       )
@@ -210,8 +328,8 @@ describe('the glass', () => {
     const sheet = glass('sheet-glass')
     const head = glass('head-glass')
     const tint = (h: number) => [
-      clampChroma({ mode: 'oklch' as const, l: 0.5, c: 0.17, h }, 'oklch'),
-      clampChroma({ mode: 'oklch' as const, l: 0.76, c: 0.14, h }, 'oklch'),
+      clampChroma({ mode: 'oklch' as const, l: 0.86, c: 0.1, h }, 'oklch'),
+      clampChroma({ mode: 'oklch' as const, l: 0.8, c: 0.13, h }, 'oklch'),
     ]
     const hues = Array.from({ length: 360 }, (_, h) => h).filter(
       (h) => h < 270 || h > 320,
@@ -225,10 +343,10 @@ describe('the glass', () => {
         ] as Rgb[]
       ).map((page) =>
         over(
-          RAISED[theme],
+          PANE[theme],
           head[t],
           over(
-            RAISED[theme],
+            PANE[theme],
             sheet[t],
             saturate(over(scrim[t].rgb, scrim[t].alpha, page), saturation),
           ),
@@ -256,7 +374,7 @@ describe('the glass', () => {
         ...pages.map((page) =>
           contrast(
             FOREGROUND[theme],
-            over(RAISED[theme], amounts[t], saturate(page, saturation)),
+            over(PANE[theme], amounts[t], saturate(page, saturation)),
           ),
         ),
       )
@@ -267,8 +385,7 @@ describe('the glass', () => {
 
 // The project under the pointer puts a glow of its own hue in the glass
 // (app-drawer.module.css, --glow). Painted at full strength, with nothing of
-// the sheet showing through, it is still a wash: text in --muted-foreground,
-// quieter than anything that stands on the sheet, keeps 4.5:1 on it for
+// the sheet showing through, it is still a wash: the text on the sheet keeps 4.5:1 on it for
 // every hue a project can have. The same colours as globals.css and the
 // stylesheet.
 describe('the glow under the pointer', () => {
@@ -280,8 +397,8 @@ describe('the glow under the pointer', () => {
 
   it('keeps text readable for every hue, light and dark', () => {
     const failing = allowedHues.filter((h) => {
-      const light = wcagContrast('#54585f', glow(0.9, 0.085, h))
-      const dark = wcagContrast('#a0a5ac', glow(0.32, 0.09, h))
+      const light = wcagContrast('#ffffff', glow(0.46, 0.1, h))
+      const dark = wcagContrast('#eaf4fb', glow(0.36, 0.09, h))
       return light < 4.5 || dark < 4.5
     })
     expect(failing).toEqual([])

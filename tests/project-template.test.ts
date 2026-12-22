@@ -4,10 +4,11 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { registry } from '@/content/registry'
-import { PROJECT_ICONS, type ProjectIcon } from '@/lib/project-icons'
+import { projectSchema } from '@/lib/project-schema'
+import { SILHOUETTE_NAMES } from '@/lib/silhouettes'
 
 import { huesIn, pickHue } from '../scripts/pick-hue.mjs'
-import { projectTemplate } from '../scripts/project-template.mjs'
+import { projectTemplate, register } from '../scripts/project-template.mjs'
 
 // What pnpm new:project writes (scripts/new-project.mjs).
 const scaffold = (sources: string[] = []) =>
@@ -34,6 +35,16 @@ describe('pnpm new:project', () => {
     expect(source).toContain('years: { from: 2027 },')
   })
 
+  it('asks for the English line', () => {
+    expect(scaffold().source).toMatch(/^ {2}en: \{$/m)
+  })
+
+  it('starts on the box, a Контур that exists', () => {
+    const name = /^ {2}silhouette: '(.+)',/m.exec(scaffold().source)?.[1]
+    expect(name).toBe('box')
+    expect(SILHOUETTE_NAMES).toContain(name)
+  })
+
   it('starts with the cover import and block commented out', () => {
     const { source } = scaffold()
     // Until cover.webp is there, an import of it would break the build.
@@ -41,6 +52,47 @@ describe('pnpm new:project', () => {
     expect(source).toMatch(/^ {2}\/\/ cover: \{$/m)
     expect(source).toMatch(/^ {2}\/\/ {3}src: cover,$/m)
     expect(code(source)).not.toMatch(/\bcover\b/)
+  })
+
+  it('offers a story for client work, commented out', () => {
+    const { source } = scaffold()
+    for (const field of ['story', 'task', 'done', 'notMine', 'can']) {
+      expect(source).toMatch(new RegExp(`^ {2}// +${field}: `, 'm'))
+    }
+    expect(code(source)).not.toMatch(/\bstory\b/)
+    expect(code(source)).toMatch(/\babout: /)
+  })
+
+  // What the build says about a file nobody has touched yet: the same things
+  // the comments and the "Next" message ask for, and nothing else.
+  it('is refused until the words, the English line and the shape are done', () => {
+    const object = /defineProject\((\{[\s\S]*\})\)/.exec(
+      code(scaffold().source),
+    )
+    const fresh = new Function(`return ${object?.[1]}`)()
+    const refused = (project: object) =>
+      projectSchema
+        .safeParse(project)
+        .error?.issues.map((issue) => issue.path.join('.'))
+    expect(refused(fresh)).toEqual(['', 'silhouette', 'body.about'])
+
+    const done = {
+      ...fresh,
+      name: 'Новото нещо',
+      pitch: 'Помни новото нещо вместо теб.',
+      description:
+        'Пробно описание за търсачките, достатъчно дълго, за да мине през проверката на схемата.',
+      en: { za: 'the new thing', line: 'It remembers the new thing for you.' },
+      silhouette: 'cup',
+      search: ['новото', 'something new'],
+      body: { about: 'дума '.repeat(25) },
+    }
+    expect(refused(done)).toBeUndefined()
+    expect(refused({ ...done, en: { ...done.en, za: 'todo' } })).toEqual([''])
+    // The word, not the letters.
+    expect(
+      refused({ ...done, en: { ...done.en, za: 'todos' } }),
+    ).toBeUndefined()
   })
 
   it('takes the hue from pickHue', () => {
@@ -62,13 +114,30 @@ describe('pnpm new:project', () => {
     expect(huesIn([source])).toEqual([hue])
   })
 
-  it('writes no em or en dashes', () => {
-    expect(scaffold().source).not.toMatch(/[–—]/)
+  it('stands first in the registry, on top of the own work', () => {
+    const file = readFileSync(
+      new URL('../src/content/registry.ts', import.meta.url),
+      'utf8',
+    )
+    const slugsOf = (text: string) => {
+      const from = new Map(
+        [...text.matchAll(/import (\w+) from '\.\/projects\/(.+)'/g)].map(
+          ([, ident, slug]) => [ident, slug],
+        ),
+      )
+      const list = /registry = \[([^\]]*)\]/.exec(text)?.[1] ?? ''
+      return [...list.matchAll(/\w+/g)].map(([ident]) => from.get(ident))
+    }
+    const before = slugsOf(file)
+    expect(before).toEqual(registry.map((p) => p.slug))
+    expect(slugsOf(register(file, 'novo-neshto'))).toEqual([
+      'novo-neshto',
+      ...before,
+    ])
+    expect(() => register('nothing here', 'novo-neshto')).toThrow()
   })
 
-  it('picks a valid icon from PROJECT_ICONS', () => {
-    const match = scaffold().source.match(/icon:\s*'([^']+)'/)
-    expect(match).not.toBeNull()
-    expect(PROJECT_ICONS).toContain(match?.[1] as ProjectIcon)
+  it('writes no em or en dashes', () => {
+    expect(scaffold().source).not.toMatch(/[–—]/)
   })
 })

@@ -3,7 +3,8 @@ import { z } from 'zod'
 
 import { OWNERS, STATUSES, TOPICS, TYPES } from '@/content/taxonomy'
 
-import { PROJECT_ICONS } from './project-icons'
+import { sofiaDate } from './news'
+import { SILHOUETTE_NAMES } from './silhouettes'
 
 const keys = <T extends object>(o: T) =>
   Object.keys(o) as [Extract<keyof T, string>, ...Extract<keyof T, string>[]]
@@ -32,6 +33,14 @@ const image = z.custom<StaticImageData>(
   'Must be a static image import',
 )
 
+// The same page of the site on a phone, for a desktop window that could not
+// be read on one. Below 40rem it stands in the window's place.
+const onPhone = z.object({
+  src: image,
+  alt: z.string().trim().min(12).max(160),
+  caption: z.string().max(140),
+})
+
 const shot = z.object({
   src: image,
   // Screenshots always carry information, so alt text is never empty.
@@ -39,10 +48,71 @@ const shot = z.object({
   // How the image is framed on the page: a phone, a browser window or bare.
   frame: z.enum(['phone', 'browser', 'bare']),
   caption: z.string().max(140).optional(),
+  onPhone: onPhone.optional(),
 })
+
+// The cover has no caption anywhere, so its phone shot takes none.
+const cover = shot.extend({
+  onPhone: onPhone.omit({ caption: true }).optional(),
+})
+
+const screen = shot.extend({
+  // On a phone this one hangs on the Табло in place of the cover, or its
+  // `onPhone` does. One per project. Without it the cover's own `onPhone`.
+  hangsOnPhone: z.literal(true).optional(),
+})
+
+// One dated sentence about a real change (Новина in GLOSSARY.md). Nothing is
+// announced before it is out.
+const news = z.object({
+  date: isoDate.refine((d) => d <= sofiaDate(new Date()), 'Not out yet'),
+  text: z
+    .string()
+    .trim()
+    .min(12)
+    .max(120)
+    .regex(/^[\p{Lu}\p{N}„].*[.!?]$/u, 'One sentence, with its full stop')
+    .refine((s) => !/[.!?]\s/.test(s), 'One sentence only')
+    .refine((s) => /\p{Script=Cyrillic}/u.test(s), 'In Bulgarian'),
+})
+
+const english = z
+  .string()
+  .trim()
+  .min(2)
+  .refine((s) => !/\p{Script=Cyrillic}/u.test(s), 'In English')
 
 // One line of copy that may contain **bold**, `code` and [links](https://...).
 const inline = z.string().trim().min(1)
+
+// История (GLOSSARY.md): what a client's page tells instead of "За какво е".
+// Only what a source shows: the client's site or its repo. No results, no
+// quotes, nothing about how the client felt.
+const story = z.object({
+  // Задачата: what was to be made, and for whom. One to three sentences.
+  task: inline.min(40).max(260),
+  // Какво направих: concrete things, each with a few words for a title.
+  done: z
+    .array(
+      z.object({
+        title: z.string().trim().min(3).max(44),
+        text: inline.min(20).max(170),
+      }),
+    )
+    .min(3)
+    .max(5),
+  // Какво не е мое: a logo, photos, texts. Left out when nobody said so.
+  notMine: inline.max(140).optional(),
+  // Какво може сега, or Какво ще може while the site is not live yet, and
+  // then in the future tense: abilities anyone can check, never results. Each
+  // starts with who can do it, in **bold**.
+  can: z
+    .array(
+      inline.regex(/^\*\*[^*]+\*\*/, 'Start with who, in **bold**').max(150),
+    )
+    .min(2)
+    .max(4),
+})
 
 export const projectSchema = z
   .object({
@@ -59,6 +129,22 @@ export const projectSchema = z
     pitch: z.string().min(10).max(80),
     // Meta description and structured-data description.
     description: z.string().min(70).max(165),
+    // The same project on the English page (/en).
+    en: z.object({
+      // Completes "the thing for ___", as `za` does in Bulgarian.
+      za: english.max(28).refine((s) => s === s.toLowerCase(), 'Lowercase'),
+      // What it does, in one plain sentence.
+      line: english
+        .min(20)
+        .max(110)
+        .regex(/[.!?]$/, 'With its full stop'),
+      // The client's name in Latin letters, for client work only.
+      client: english.max(48).optional(),
+      // What the cover shows, where the page hangs it (client work), and what
+      // hangs in its place on a phone.
+      alt: english.min(12).max(160).optional(),
+      altOnPhone: english.min(12).max(160).optional(),
+    }),
     owner: z.enum(keys(OWNERS)),
     client: z.object({ name: z.string() }).optional(),
     type: z.enum(keys(TYPES)),
@@ -72,8 +158,18 @@ export const projectSchema = z
       to: z.number().int().min(2018).max(2100).optional(),
     }),
     updatedAt: isoDate,
-    // Interface language of the product itself, when it is not Bulgarian.
-    uiLanguage: z.enum(['bg', 'en']).default('bg'),
+    // Newest first. Shown for 90 days (lib/news).
+    news: z
+      .array(news)
+      .min(1)
+      .refine(
+        (list) => list.every((n, i) => i === 0 || n.date <= list[i - 1].date),
+        'Newest first',
+      )
+      .optional(),
+    // Interface language of the product itself, when it is not only Bulgarian.
+    // `both` has a switch between Bulgarian and English.
+    uiLanguage: z.enum(['bg', 'en', 'both']).default('bg'),
     links: z
       .object({
         live: httpsUrl.optional(),
@@ -81,7 +177,19 @@ export const projectSchema = z
         download: httpsUrl.optional(),
       })
       .default({}),
-    featured: z.boolean().default(false),
+    // What to take from links.download, one file per system: `system` goes on
+    // from "За", like "Windows" in "За Windows вземи dictum-windows-x64.zip".
+    files: z
+      .array(
+        z.object({
+          system: z.string().min(2),
+          name: z.string().min(3),
+          // What will stop you the first time you open it, and the way past it.
+          note: z.string().min(10).max(100).optional(),
+        }),
+      )
+      .min(1)
+      .optional(),
     // Set once the project uses the Акаунт and lives at
     // `<subdomain>.onovaza.com` (ADR 0001). Each project's cutover sets its own.
     akaunt: z
@@ -106,16 +214,36 @@ export const projectSchema = z
       .min(0)
       .max(360)
       .refine((h) => h < 270 || h > 320, 'Hue 270 to 320 is off limits'),
-    // Phosphor icon name shown for the project in the app drawer.
-    icon: z.enum(PROJECT_ICONS),
+    // Контурът: the shape painted on the Табло that this project hangs on, and
+    // the glyph on its icon in the app drawer (src/lib/silhouettes.ts).
+    silhouette: z.enum(SILHOUETTE_NAMES),
+    // Words that find it in the app drawer, Bulgarian and English: what people
+    // would type for the thing. Only what it really does; the name, the
+    // за-фраза and en.za find it anyway. A longer form finds the shorter one
+    // (дивани for диван), Latin letters find Cyrillic (lib/drawer-search).
+    search: z.array(z.string().trim().min(3).max(24)).min(1).max(20),
     // Left out when the project has nothing worth a screenshot, like an app
     // that runs from a hotkey. Its label and page header are then text only.
-    cover: shot.optional(),
-    screens: z.array(shot).max(4).default([]),
-    body: z.object({
-      // "За какво ти е": what it is and the problem it solves. 20 to 70 words.
-      about: inline,
-    }),
+    cover: cover.optional(),
+    screens: z
+      .array(screen)
+      .max(4)
+      .refine(
+        (list) => list.filter((s) => s.hangsOnPhone).length < 2,
+        'Only one screen hangs on a phone',
+      )
+      .refine(
+        (list) =>
+          list.every(
+            (s) => !s.hangsOnPhone || s.frame === 'phone' || s.onPhone,
+          ),
+        'What hangs on a phone is a phone capture',
+      )
+      .default([]),
+    // "За какво ти е": what it is and the problem it solves. 20 to 70 words.
+    // Every project has it, unless a story takes its place.
+    body: z.object({ about: inline }).optional(),
+    story: story.optional(),
     related: z.array(slug).max(3).optional(),
     seo: z
       .object({
@@ -127,18 +255,41 @@ export const projectSchema = z
       .optional(),
   })
   .superRefine((p, ctx) => {
-    // `pnpm new:project` marks every placeholder with TODO.
-    if (JSON.stringify(p).includes('TODO')) {
+    // `pnpm new:project` marks every placeholder with TODO, or todo where only
+    // lowercase is allowed.
+    if (/\btodo\b/i.test(JSON.stringify(p))) {
       ctx.addIssue({
         code: 'custom',
         path: [],
         message: 'Replace every TODO placeholder before publishing',
       })
     }
+    if (p.silhouette === 'box') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['silhouette'],
+        message:
+          'Draw it a shape of its own in src/lib/silhouettes.ts; the box is only where a new project starts',
+      })
+    }
+    if (Boolean(p.files) !== Boolean(p.links.download)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['files'],
+        message: 'Say which file to take, for a download and only then',
+      })
+    }
     if ((p.owner === 'client') !== Boolean(p.client)) {
       ctx.addIssue({
         code: 'custom',
         path: ['client'],
+        message: 'The client name is required for client work, and only then',
+      })
+    }
+    if ((p.owner === 'client') !== Boolean(p.en.client)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['en', 'client'],
         message: 'The client name is required for client work, and only then',
       })
     }
@@ -149,13 +300,6 @@ export const projectSchema = z
         message: 'Only own projects use the Акаунт',
       })
     }
-    if (p.featured && !p.cover) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['featured'],
-        message: 'A featured label shows the cover, so it needs one',
-      })
-    }
     if (p.years.to && p.years.to < p.years.from) {
       ctx.addIssue({
         code: 'custom',
@@ -163,8 +307,22 @@ export const projectSchema = z
         message: 'Ends before it starts',
       })
     }
-    const words = p.body.about.split(/\s+/).length
-    if (words < 20 || words > 70) {
+    if (p.story && p.owner !== 'client') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['story'],
+        message: 'Only client work has a story',
+      })
+    }
+    if (Boolean(p.story) === Boolean(p.body)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['body'],
+        message: 'Give it either body.about or a story, not both',
+      })
+    }
+    const words = p.body?.about.split(/\s+/).length ?? 0
+    if (p.body && (words < 20 || words > 70)) {
       ctx.addIssue({
         code: 'custom',
         path: ['body', 'about'],

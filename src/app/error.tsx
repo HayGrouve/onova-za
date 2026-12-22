@@ -28,13 +28,13 @@ export default function ErrorPage({
       className="shell pt-[clamp(2rem,5vw,3.5rem)] pb-[clamp(3rem,7vw,5rem)]"
     >
       <title>Нещо се счупи | онова за</title>
-      <h1 className="font-display text-[clamp(3rem,7vw,5.5rem)] leading-[0.95] font-extrabold tracking-[-0.01em]">
+      <h1 className="font-display text-[clamp(2.125rem,5.5vw,4.5rem)] leading-[1.02] font-extrabold">
         Нещо се счупи.
       </h1>
       <p className="mt-4 max-w-[34rem] text-lg">
         Страницата не можа да зареди. Опитай пак след малко.
       </p>
-      <div className="mt-7 flex flex-wrap gap-2">
+      <div className="mt-7 flex flex-wrap gap-4">
         <button
           type="button"
           className={button.primary}

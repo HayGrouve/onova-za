@@ -26,7 +26,7 @@ function renderPart(part: string, key: number): ReactNode {
   }
   if (part.startsWith('`') && part.endsWith('`')) {
     return (
-      <code key={key} className="bg-surface px-1 py-0.5 font-mono text-[0.9em]">
+      <code key={key} className="bg-surface px-1 py-0.5 text-[0.95em]">
         {part.slice(1, -1)}
       </code>
     )
@@ -34,8 +34,7 @@ function renderPart(part: string, key: number): ReactNode {
   const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part)
   if (link) {
     const [, label, href] = link
-    const className =
-      'underline decoration-line-strong underline-offset-4 hover:decoration-foreground'
+    const className = 'link-prose'
     return href.startsWith('/') ? (
       <Link key={key} href={href as never} className={className}>
         {label}

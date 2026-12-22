@@ -1,5 +1,3 @@
-import { ArrowUpRight } from '@phosphor-icons/react/dist/ssr'
-
 import { buttonVariants } from '@/components/ui/button'
 
 import { AkauntProjects } from './akaunt-projects'
@@ -26,7 +24,6 @@ export function ProjectsTab({ projects }: { projects: PanelProject[] }) {
             className={buttonVariants({ variant: 'secondary', size: 'sm' })}
           >
             Отвори<span className="sr-only"> онова за {p.za}</span>
-            <ArrowUpRight weight="bold" aria-hidden="true" />
           </a>
         )}
       />

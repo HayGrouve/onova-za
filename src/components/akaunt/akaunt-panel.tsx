@@ -11,11 +11,14 @@ import {
   type ReactNode,
 } from 'react'
 
+import { Plate } from '@/components/board/plate'
+import sheet from '@/components/board/sheet.module.css'
 import { ClerkStuck, useClerkStuck } from '@/components/clerk-stuck'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { paths } from '@/lib/paths'
 
+import styles from './akaunt-panel.module.css'
 import { DeleteTab } from './delete-tab'
 import { OtherDevices } from './other-devices'
 import { ProfileTab } from './profile-tab'
@@ -41,13 +44,10 @@ const isTab = (value: string): value is TabId =>
 const h2 =
   'font-display text-[clamp(1.75rem,2.5vw,2.25rem)] leading-none font-extrabold'
 
-// The page under the heading: the tabs and Изход in a rail, the open tab in
-// a raised card beside it. On a phone the rail's two parts go above and
-// below the card.
-const LAYOUT =
-  'mt-8 grid gap-4 md:grid-cols-[15rem_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-8'
-const CARD =
-  'bg-raised shadow-raised rounded-card min-h-[24rem] p-5 sm:p-7 md:row-span-2 md:p-8'
+// The page under the heading: the tabs and Изход on the board, the open tab
+// on the plate beside them. On a phone the tabs stand on the plate and Изход
+// comes after it.
+const LAYOUT = `${sheet.page} ${styles.page}`
 
 type Props = { projects: PanelProject[] }
 
@@ -82,7 +82,14 @@ export function AkauntPanel({ projects }: Props) {
   if (!isLoaded || !isSignedIn) {
     return (
       <Frame>
-        <p role="status" className="text-muted-foreground">
+        {/* Without JavaScript nothing is on its way, so it does not say so. */}
+        <noscript>
+          <p>
+            Акаунтът работи с JavaScript. Включи го в браузъра си и презареди
+            страницата.
+          </p>
+        </noscript>
+        <p role="status" className="text-muted-foreground noscript:hidden">
           {leaving ??
             (isLoaded ? 'Пращам те към Вход.' : 'Зареждам Акаунта ти.')}
         </p>
@@ -93,25 +100,25 @@ export function AkauntPanel({ projects }: Props) {
   return <SignedIn user={user} projects={projects} leave={setLeaving} />
 }
 
-// The panel's shape before there is a person to show: the rail as quiet
-// blocks, the card with one line saying what is happening.
+// The panel's shape before there is a person to show: the tabs with no words
+// on them, the plate with one line saying what is happening.
 function Frame({ children }: { children: ReactNode }) {
   return (
     <div className={LAYOUT}>
-      <div
-        aria-hidden="true"
-        className="bg-surface rounded-control grid grid-cols-2 gap-1 p-1 md:grid-cols-1"
-      >
+      <div aria-hidden="true" className={styles.tabs}>
         {TABS.map((t) => (
-          <span key={t.id} className="min-h-11" />
+          <span key={t.id} className={styles.tab} />
         ))}
       </div>
-      <div className={CARD}>{children}</div>
+      <Plate as="div" className={`${sheet.sheet} ${styles.sheet}`}>
+        {children}
+      </Plate>
     </div>
   )
 }
 
-const WIDE = '(min-width: 48rem)'
+// As in the stylesheet.
+const WIDE = '(min-width: 64rem)'
 
 function subscribeWide(onChange: () => void) {
   const query = window.matchMedia(WIDE)
@@ -151,18 +158,20 @@ function SignedIn({
         orientation={wide ? 'vertical' : 'horizontal'}
         className={LAYOUT}
       >
-        <TabsList
-          aria-label="Акаунт"
-          className="grid h-auto w-full grid-cols-2 gap-1 md:flex md:flex-col md:items-stretch"
-        >
+        <TabsList aria-label="Акаунт" className={styles.tabs}>
           {TABS.map((t) => (
-            <TabsTrigger key={t.id} value={t.id} className="md:justify-start">
+            <TabsTrigger key={t.id} value={t.id} className={styles.tab}>
               {t.label}
             </TabsTrigger>
           ))}
         </TabsList>
         {TABS.map((t) => (
-          <TabsContent key={t.id} value={t.id} className={CARD}>
+          <TabsContent
+            key={t.id}
+            value={t.id}
+            data-plate=""
+            className={`bg-background ${sheet.sheet} ${styles.sheet}`}
+          >
             <h2 className={`${h2} mb-6`}>{t.label}</h2>
             {t.id === 'profil' && <ProfileTab user={user} />}
             {t.id === 'vhod' && <VhodTab user={user} />}
@@ -180,14 +189,11 @@ function SignedIn({
         ))}
         {/* Изход, with what it does said on it: it is one Акаунт, so you
             leave every project at once, but only in this browser. */}
-        <section
-          aria-labelledby="akaunt-izhod"
-          className="rounded-card self-start p-4 shadow-[inset_0_0_0_1px_var(--hairline-strong)] md:col-start-1 md:row-start-2"
-        >
+        <section aria-labelledby="akaunt-izhod" className={styles.leave}>
           <h2 id="akaunt-izhod" className="font-bold">
             Изход
           </h2>
-          <p className="text-muted-foreground mt-1 text-[0.9375rem] leading-normal">
+          <p className="mt-1 leading-snug">
             Излизаш от всички проекти наведнъж, само в този браузър.
           </p>
           <Button
@@ -202,7 +208,7 @@ function SignedIn({
             Изход
           </Button>
           <h3 className="mt-6 font-bold">Влязъл си и другаде?</h3>
-          <p className="text-muted-foreground mt-1 text-[0.9375rem] leading-normal">
+          <p className="mt-1 leading-snug">
             Изгубил си телефон или си влизал от чужд компютър? Излез оттам с
             един бутон.
           </p>

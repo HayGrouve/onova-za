@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import {
   nameAddsSomething,
   nameIsClient,
-  projectCount,
   yearsLabel,
 } from '@/lib/project-facts'
 
@@ -75,13 +74,5 @@ describe('yearsLabel', () => {
 
   it('gives one year when it started and ended in the same one', () => {
     expect(yearsLabel({ from: 2023, to: 2023 })).toBe('2023')
-  })
-})
-
-describe('projectCount', () => {
-  it('uses the count form after a number', () => {
-    expect(projectCount(1)).toBe('1 проект')
-    expect(projectCount(2)).toBe('2 проекта')
-    expect(projectCount(7)).toBe('7 проекта')
   })
 })

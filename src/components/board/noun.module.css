@@ -1,0 +1,33 @@
+.noun {
+  display: block;
+  /* NOUN_EMS in noun.tsx, with a hair to spare for kerning. */
+  font-size: calc(var(--noun-w, 100cqi) / 6.5);
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-weight: 800;
+  line-height: 1;
+  hyphens: manual;
+  /* Letters as wide as the font says (lib/stretch.ts counts on it). Without
+     this some systems round each one to a whole pixel, and a long word at a
+     small size runs a tenth wider than its blank. */
+  text-rendering: geometricPrecision;
+}
+
+.line {
+  display: block;
+  /* Its first letter stands on the edge of the text below it. */
+  margin-left: -0.05em;
+  font-size: var(--size);
+  font-stretch: var(--at);
+  white-space: nowrap;
+}
+
+@media (max-width: 39.99rem) {
+  /* TIGHT_EMS in noun.tsx. */
+  .noun[data-tight] {
+    font-size: calc(var(--noun-w, 100cqi) / 5.48);
+  }
+  .noun[data-tight] .line {
+    font-size: var(--tight-size);
+    font-stretch: var(--tight-at);
+  }
+}

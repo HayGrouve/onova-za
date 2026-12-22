@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { Silhouette } from '@/components/board/silhouette'
 import { LegalNotices } from '@/components/legal/legal-notices'
 import { VhodForm } from '@/components/vhod/vhod-form'
 import { akauntProjects } from '@/lib/akaunt'
@@ -19,13 +20,13 @@ export const metadata: Metadata = pageMeta({
 // browser, reads redirect_url there and sends you back once you are in.
 export default function VhodPage() {
   return (
-    <main id="main" className="shell pb-24">
-      <LegalNotices changes={materialChanges} />
+    <main id="main" data-flush="">
       <VhodForm
         projects={akauntProjects.map((p) => ({
           ...vhodProject(p),
-          hue: p.hue,
+          shape: <Silhouette name={p.silhouette} />,
         }))}
+        notices={<LegalNotices changes={materialChanges} />}
       />
     </main>
   )
