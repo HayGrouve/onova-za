@@ -1,33 +1,22 @@
 // Facets every project is described by. Labels are the Bulgarian words shown
 // in the UI; keys are stable ids used in data, URLs and CSS hooks.
 
-// `one` and `all` say the Статус inside a sentence, about one project or
-// about every one of several: "1 проект, на живо", "7 проекта, всичките на
-// живо".
 export const STATUSES = {
   live: {
     label: 'На живо',
     hint: 'Работи и се ползва.',
-    one: 'на живо',
-    all: 'всичките на живо',
   },
   building: {
     label: 'В правене',
     hint: 'Още го правя.',
-    one: 'в правене',
-    all: 'всичките в правене',
   },
   experiment: {
     label: 'Експеримент',
     hint: 'Проба, която може и да не порасне.',
-    one: 'експеримент',
-    all: 'всичките експерименти',
   },
   archived: {
     label: 'Архив',
     hint: 'Вече не го поддържам. Стои тук за спомен.',
-    one: 'в архива',
-    all: 'всичките в архива',
   },
 } as const
 
