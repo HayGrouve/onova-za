@@ -1,45 +1,80 @@
-import { domain } from '@/lib/domain'
+import type { CSSProperties } from 'react'
+
+import { Noun } from '@/components/board/noun'
+import { Silhouette } from '@/components/board/silhouette'
+import { buttonVariants } from '@/components/ui/button'
+import { mailto, siteRequestMailto } from '@/lib/contact'
+import { baseOf } from '@/lib/hanging'
 import type { Project } from '@/lib/project-schema'
-import { cn } from '@/lib/utils'
+import { SILHOUETTES, type SilhouetteName } from '@/lib/silhouettes'
+import { site } from '@/lib/site'
 
 import { Actions } from './actions'
 import { projectActions, signIn } from './facts'
 import styles from './project.module.css'
 
-// The action again, where the story ends: the project, its address, whether
-// you sign in, and the button. Left out when there is nothing to open (the
-// header already says why).
+// A shape with its feet on the edge of the footer.
+function Standing({ name }: { name: SilhouetteName }) {
+  const { h, d } = SILHOUETTES[name]
+  const sink = Math.round((1 - baseOf(d) / h) * 1000) / 1000
+  return (
+    <div
+      className={styles.standing}
+      style={{ '--sink': sink } as CSSProperties}
+    >
+      <Silhouette name={name} className="h-full" />
+    </div>
+  )
+}
+
+// The last word of the page, with a shape standing on the footer. For work
+// of mine it is the action again; for a client's site it is yours: a box
+// nobody has named yet, and how to write to me about it.
 export function Closing({ project: p }: { project: Project }) {
+  if (p.owner === 'client') {
+    return (
+      <section
+        aria-labelledby="podobno"
+        data-flush=""
+        className={styles.closing}
+      >
+        <h2 id="podobno" className={styles.ask}>
+          Искаш нещо подобно?
+        </h2>
+        <p className={styles.closingText}>
+          Напиши ми с какво се занимаваш и какво трябва да може човек на сайта
+          ти. Казвам ти какво мога да направя и какво не.
+        </p>
+        <div className={styles.actions} data-cta="closing">
+          <a
+            href={siteRequestMailto}
+            className={buttonVariants({ size: 'lg' })}
+          >
+            Искам сайт
+          </a>
+          <a href={mailto} className={`address ${styles.email}`}>
+            {site.author.email}
+          </a>
+        </div>
+        <Standing name="box" />
+      </section>
+    )
+  }
   const [action] = projectActions(p)
   if (!action) return null
-  const entry = signIn(p)
-  const { live, download } = p.links
   return (
     <section
       aria-label={`${action.label} онова за ${p.za}`}
+      data-flush=""
       className={styles.closing}
     >
-      <div className={styles.closingText}>
-        <p className={styles.closingTitle}>
-          <span className={styles.closingPhrase}>онова за</span>{' '}
-          <span className={styles.closingNoun}>{p.za}</span>
-        </p>
-        <p className={styles.closingFacts}>
-          {live ? (
-            <span className={cn('address', styles.closingHost)}>
-              {domain(live)}
-            </span>
-          ) : (
-            download && (
-              <span>
-                Сваля се от <span className="address">{domain(download)}</span>.
-              </span>
-            )
-          )}
-          {entry && <span>{entry.note}</span>}
-        </p>
-      </div>
+      <p className={styles.closingTitle}>
+        <span className="sr-only">онова за </span>
+        <Noun za={p.za} />
+      </p>
+      <p className={styles.closingText}>{signIn(p)?.note}</p>
       <Actions project={p} size="lg" slot="closing" />
+      <Standing name={p.silhouette} />
     </section>
   )
 }

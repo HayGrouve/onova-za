@@ -43,7 +43,8 @@ export function BoardItem({
 }: {
   project: Project
   headingLevel?: 'h2' | 'h3'
-  layout?: 'side' | 'under'
+  // `stack` is `under` with the words in one column, for a narrow place.
+  layout?: 'side' | 'under' | 'stack'
   // Its share of a row on a wide screen, 0 to 1 (lib/board.ts).
   share?: number
   sizes?: string
@@ -55,6 +56,9 @@ export function BoardItem({
   const name = p.client?.name ?? (nameAddsSomething(p) ? p.name : undefined)
   return (
     <li
+      // The way back from its page leads here (/#slug), so its screen drops
+      // onto its outline where you can see it.
+      id={p.slug}
       data-hangs=""
       data-kind={kindOf(p)}
       data-layout={layout}

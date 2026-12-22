@@ -50,6 +50,15 @@ describe('pnpm new:project', () => {
     expect(code(source)).not.toMatch(/\bcover\b/)
   })
 
+  it('offers a story for client work, commented out', () => {
+    const { source } = scaffold()
+    for (const field of ['story', 'task', 'done', 'notMine', 'can']) {
+      expect(source).toMatch(new RegExp(`^ {2}// +${field}: `, 'm'))
+    }
+    expect(code(source)).not.toMatch(/\bstory\b/)
+    expect(code(source)).toMatch(/\babout: /)
+  })
+
   it('takes the hue from pickHue', () => {
     const taken = ['  hue: 0,\n', '  hue: 100,\n']
     expect(scaffold(taken).hue).toBe(pickHue([0, 100]))

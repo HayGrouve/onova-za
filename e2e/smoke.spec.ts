@@ -270,3 +270,49 @@ test('Вход reads redirect_url from a hash query', async ({ page }) => {
     page.locator('main').getByText('за да продължиш към онова за сметката'),
   ).toBeVisible()
 })
+
+// A project's own page leads back to its place on the board, where its
+// screen drops onto its outline.
+test('the way back from a project ends at its place on the board', async ({
+  page,
+}) => {
+  await page.goto('/proekti/onova-za-kuhnyata')
+  await page
+    .getByRole('navigation', { name: 'Трохи' })
+    .getByRole('link', { name: 'Начало' })
+    .click()
+  await expect(page).toHaveURL(/\/#onova-za-kuhnyata$/)
+  await expect(page.locator('#onova-za-kuhnyata')).toBeInViewport()
+})
+
+// A client's page ends by asking for your site, and so does the bar that
+// follows a phone down the page. Works without a live link too.
+test('a client page asks for a site, also from the sticky bar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  for (const slug of ['pops-and-love', 'ilindenche']) {
+    await page.goto(`/proekti/${slug}`)
+    for (const name of [
+      'Задачата',
+      'Какво направих',
+      'Какво може сега',
+      'Искаш нещо подобно?',
+    ]) {
+      await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible()
+    }
+    const bar = page.locator('[data-sticky-cta]')
+    await expect(bar).toBeHidden()
+    await page.evaluate(() => window.scrollTo(0, 1200))
+    await expect(bar.getByRole('link', { name: 'Искам сайт' })).toHaveAttribute(
+      'href',
+      /^mailto:/,
+    )
+    await expect(bar).toBeVisible()
+
+    const ask = page.locator('[data-cta="closing"]')
+    await ask.scrollIntoViewIfNeeded()
+    await expect(ask.getByRole('link', { name: 'Искам сайт' })).toBeVisible()
+    await expect(bar).toBeHidden()
+  }
+})

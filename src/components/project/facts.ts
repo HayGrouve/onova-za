@@ -1,5 +1,3 @@
-import { ArrowUpRight, DownloadSimple } from '@phosphor-icons/react/dist/ssr'
-
 import { domain } from '@/lib/domain'
 import type { Project } from '@/lib/project-schema'
 
@@ -14,7 +12,6 @@ export type ProjectAction = {
   label: string
   // Said to a screen reader after the label and "онова за {за}".
   where: string
-  Icon: typeof ArrowUpRight
 }
 
 export function projectActions(p: Project): ProjectAction[] {
@@ -25,7 +22,6 @@ export function projectActions(p: Project): ProjectAction[] {
       href: live,
       label: 'Отвори',
       where: `на ${domain(live)}`,
-      Icon: ArrowUpRight,
     })
   }
   if (download) {
@@ -33,7 +29,6 @@ export function projectActions(p: Project): ProjectAction[] {
       href: download,
       label: 'Свали',
       where: `от ${domain(download)}`,
-      Icon: DownloadSimple,
     })
   }
   return actions
@@ -65,6 +60,7 @@ export function noLinkReason(p: Project) {
   if (p.status === 'archived') return 'Вече не е онлайн. Стои тук за спомен.'
   if (p.type === 'system')
     return 'Затворена система, само за хората, които я ползват.'
+  if (p.owner === 'client') return 'Още не е пуснат.'
   return 'Още няма публична версия.'
 }
 

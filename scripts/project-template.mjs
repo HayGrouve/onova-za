@@ -51,6 +51,22 @@ export default defineProject({
   body: {
     about: 'TODO: какво е и какъв проблем решава. Между 20 и 70 думи, с твоите думи.',
   },
+  // Work for a client tells a story instead of body, and only what its site
+  // or repo shows. Set owner: 'client' and client: { name }, delete body and
+  // uncomment this.
+  // story: {
+  //   task: 'TODO: какво трябваше да се направи и за кого.',
+  //   done: [
+  //     { title: 'TODO: нещо направено', text: 'TODO: какво върши.' },
+  //     { title: 'TODO: второ', text: 'TODO: какво върши.' },
+  //     { title: 'TODO: трето', text: 'TODO: какво върши.' },
+  //   ],
+  //   notMine: 'TODO: лого, снимки, текстове. Махни го, ако няма такова.',
+  //   can: [
+  //     '**TODO: кой** какво може сега.',
+  //     '**TODO: кой** още какво може.',
+  //   ],
+  // },
 })
 `
   return { hue, source }
