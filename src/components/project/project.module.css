@@ -119,11 +119,35 @@
   font-weight: 700;
 }
 
+/* How large the cover hangs: --cover-w is the width of the whole hanging,
+   shape and screen. A screen must never land here smaller than it left
+   (e2e/motion.spec.ts), so this follows the largest it gets anywhere else.
+   The plate needs the same numbers to keep its words clear of it. */
+.measured {
+  --tall: max(22rem, 62vw);
+  --cover-w: min(100%, var(--tall) * var(--ratio));
+}
+.measured:not([data-frame='phone'], [data-frame='none']) {
+  --cover-w: 100%;
+}
+@media (min-width: 40rem) {
+  .measured {
+    --tall: max(30rem, 56vw);
+  }
+}
+@media (min-width: 64rem) {
+  .measured {
+    /* A little taller than the hero's stage on the home page. */
+    --tall: clamp(34rem, 100svh - 4rem, 48rem);
+  }
+  .measured:not([data-frame='phone'], [data-frame='none']) {
+    --cover-w: calc(min(40.5vw, 36.5rem) / var(--screen));
+  }
+}
+
 /* The shape stands on the plate that comes next: --sink takes away the empty
    part of its box, and what of the screen reaches lower lies over the plate. */
 .cover {
-  --cover-w: min(100%, var(--tall) * var(--ratio));
-  --tall: 22rem;
   position: relative;
   z-index: 1;
   min-width: 0;
@@ -143,6 +167,8 @@
     padding-top: 0.5rem;
   }
   .intro {
+    position: relative;
+    z-index: 2;
     align-self: center;
     padding-bottom: 2.5rem;
   }
@@ -160,18 +186,31 @@
     margin-top: 1.5rem;
   }
   .cover {
-    --tall: clamp(30rem, 100svh - 13rem, 40rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-self: end;
-    /* A window runs a little off the edge of the board. */
+    /* Up beside the way back, where there is nothing. */
+    margin-top: -3rem;
     margin-right: calc(-1 * clamp(1rem, 2vw, 2rem));
+  }
+  /* A window hangs from the right edge of the board, and its shape goes on
+     under the words on the left. */
+  .cover:not([data-frame='phone'], [data-frame='none']) > div {
+    justify-self: end;
+    margin-inline: 0;
   }
 }
 
 /* ----------------------------------------------------------------- plate */
 
-/* Room at the top for what of the cover hangs over the edge. */
+/* Room at the top for what of the cover hangs over the edge, its shadow (up
+   to 0.625rem) and some air. */
 .plate {
-  padding-block: clamp(2.5rem, 6vw, 5.5rem) clamp(2rem, 4.5vw, 4rem);
+  padding-block: max(
+      clamp(2.5rem, 6vw, 5.5rem),
+      var(--over, 0) * var(--cover-w) + 3rem
+    )
+    clamp(2rem, 4.5vw, 4rem);
 }
 .heading {
   margin-left: -0.05em;

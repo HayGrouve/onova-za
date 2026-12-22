@@ -5,8 +5,12 @@
    shape, in a mirror. */
 .hanging {
   position: relative;
-  width: 100%;
   aspect-ratio: var(--ratio);
+}
+/* Weightless, so a className with a width of its own wins, in whatever order
+   the stylesheets of a page arrive. */
+:where(.hanging) {
+  width: 100%;
 }
 
 /* Two screenshots, one for a phone: the box takes the measures of the one
@@ -90,28 +94,6 @@
 @media (min-width: 64rem) {
   .screen {
     --drop: 0.5rem;
-  }
-}
-
-/* Pointed at, it swings from its nail and settles. */
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  :global([data-hangs]):hover .nail {
-    animation: swing 1000ms cubic-bezier(0.45, 0, 0.55, 1);
-  }
-}
-
-@keyframes swing {
-  16% {
-    rotate: 1.8deg;
-  }
-  38% {
-    rotate: -1.2deg;
-  }
-  60% {
-    rotate: 0.6deg;
-  }
-  80% {
-    rotate: -0.25deg;
   }
 }
 

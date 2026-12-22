@@ -558,25 +558,22 @@
 
   /* Lift and hang. A screen carries its project's name from the board to
      its page and back (<ViewTransition name="cover-<slug>">, see
-     board/hanging.tsx). The browser moves, turns and resizes it as one
-     thing: `lift` on the way to a page, `drop` onto an outline, with the
-     board's spring. */
+     board/cover-owner.tsx): `lift` on the way to a page, `drop` onto an
+     outline. Here is how long it takes; board/flight.ts flies it: off its
+     nail, straight through the air, onto the next nail. */
   ::view-transition-group(.lift),
   ::view-transition-group(.drop) {
     /* Over the page that rises around it, under the header and the tab. */
     z-index: 1;
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.35, 0, 0.15, 1);
   }
   ::view-transition-group(site-header),
   ::view-transition-group(app-drawer-trigger) {
     z-index: 2;
   }
-  ::view-transition-group(.lift) {
-    animation-duration: 420ms;
-    animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
-  }
   ::view-transition-group(.drop) {
     animation-duration: var(--dur-hang);
-    animation-timing-function: var(--spring);
   }
   /* The browser fades one picture into the other by adding up their light,
      and a frame where both are whole is twice as bright. Most of these are
@@ -591,6 +588,17 @@
   ::view-transition-old(.drop) {
     z-index: 1;
     animation: 160ms ease-out both page-fade reverse;
+    mix-blend-mode: normal;
+  }
+  /* The page that was left. React keeps the root out of a transition by
+     hiding its group, but the browser has already taken its picture: one
+     screen, not the whole page. So it may as well leave softly, on top of
+     the page that rises under it, and the board is never empty. */
+  ::view-transition-group(root) {
+    opacity: 1 !important;
+  }
+  ::view-transition-old(root) {
+    animation: 130ms linear both page-fade reverse;
     mix-blend-mode: normal;
   }
   ::view-transition-new(site-header),
@@ -608,7 +616,12 @@
      the place a screen is flying to along with it. /proekti has a template
      of its own inside the root's; only the inner one fades. */
   .page-in:not(:has(> .page-in)) {
-    animation: 200ms ease-out backwards page-fade;
+    animation: 200ms ease-out backwards page-in;
+  }
+  /* Under the page that is leaving, it waits for that to thin out, so two
+     texts are never read at once. */
+  :root:active-view-transition .page-in:not(:has(> .page-in)) {
+    animation: 170ms ease-out 50ms backwards page-in;
   }
 }
 
@@ -643,6 +656,14 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Not from nothing: at 0 the browser does not paint what is inside, and the
+   screen in the air is a live picture of the one inside. */
+@keyframes page-in {
+  from {
+    opacity: 0.01;
   }
 }
 

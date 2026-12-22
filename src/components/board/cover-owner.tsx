@@ -11,6 +11,8 @@ import {
   useState,
 } from 'react'
 
+import { fly } from './flight'
+
 // A screen carries its project's name through a page change, so the browser
 // lifts it off the board and sets it down as the cover of the project's
 // page, and hangs it back on the way home.
@@ -54,6 +56,7 @@ export function HungScreen({
       key={named ? 'named' : 'lent'}
       name={named ? `cover-${slug}` : undefined}
       share={role === 'cover' ? 'lift' : 'drop'}
+      onShare={fly}
       default="none"
     >
       {children}
