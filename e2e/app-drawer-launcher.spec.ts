@@ -544,12 +544,9 @@ test.describe('последно отваряни', () => {
     await page.goto('/?drawer=1')
     await expect(section(page, 'Закачени')).toBeVisible()
     await expect(section(page, 'Последно отваряни')).toBeHidden()
-    // From the second time on they are there.
+    // From the second time on they are there, without the pinned ones.
     await page.goto('/proekti?drawer=1')
-    await expect(words(page, 'Последно отваряни')).toHaveText([
-      'мебелите',
-      'приказките',
-    ])
+    await expect(words(page, 'Последно отваряни')).toHaveText(['мебелите'])
   })
 })
 
