@@ -30,6 +30,40 @@ describe('searchDrawer', () => {
     expect(find(typed)[0]).toBe(slug)
   })
 
+  it.each([
+    ['рецепти', 'onova-za-kuhnyata'],
+    ['retsepti', 'onova-za-kuhnyata'],
+    ['recipes', 'onova-za-kuhnyata'],
+    ['дневник', 'onova-za-kafeto'],
+    ['coffee', 'onova-za-kafeto'],
+  ])('finds what it is about: %s', (typed, slug) => {
+    expect(find(typed)[0]).toBe(slug)
+  })
+
+  it('finds every project by each of its own words', () => {
+    for (const p of projects) {
+      expect(p.search, p.slug).toBeDefined()
+      for (const typed of p.search ?? []) {
+        expect(find(typed), typed).toContain(p.slug)
+      }
+    }
+  })
+
+  it('puts a name before a word about a thing', () => {
+    const item = (slug: string, za: string, search: string[]) => ({
+      ...items[0],
+      slug,
+      name: za,
+      za,
+      search,
+    })
+    const two = [item('a', 'кухнята', ['кафе']), item('b', 'кафето', [])]
+    expect(searchDrawer(two, 'кафе').map((i) => i.slug)).toEqual(['b', 'a'])
+    // One letter finds names only.
+    expect(searchDrawer(two, 'к').map((i) => i.slug)).toEqual(['a', 'b'])
+    expect(searchDrawer([item('a', 'x', ['кафе'])], 'к')).toEqual([])
+  })
+
   it('finds every project by its за-фраза, name and slug', () => {
     for (const p of projects) {
       for (const typed of [p.za, fold(p.za), p.name, p.slug]) {

@@ -74,6 +74,9 @@ test.describe('Подреди', () => {
     const problems = watchConsole(page)
     await openDrawer(page)
     await arrange(page)
+    await expect(drawer(page)).toContainText(
+      'Натисни проект, за да го закачиш. Натисни закачен, за да го преместиш или откачиш.',
+    )
 
     // A press pins it, and the bar offers what to do with it.
     await tile(page, 'кафето').click()
@@ -295,10 +298,13 @@ test.describe('Подреди', () => {
       'кафето',
     ])
 
-    // A swipe over the rest scrolls, and pins nothing.
+    // A swipe over the rest scrolls, and pins nothing. "Готово" stays.
+    const done = drawer(page).getByRole('button', { name: 'Готово' })
+    const doneAt = await done.boundingBox()
     const kitchen = await middle(tile(page, 'кухнята'))
     await swipe(kitchen, { x: kitchen.x, y: kitchen.y - 120 })
     await expect.poll(scrolled).toBeGreaterThan(20)
+    expect(await done.boundingBox()).toEqual(doneAt)
     await expect(words(page, 'Закачени')).toHaveCount(3)
     await page.evaluate(() =>
       document.querySelector('#app-drawer-body')?.scrollTo(0, 0),
@@ -615,6 +621,12 @@ test.describe('the keyboard', () => {
     await expect(drawer(page).getByRole('textbox')).toBeFocused()
     await page.keyboard.press('ArrowDown')
     await at('сметката')
+  })
+
+  test('finds a project by what it is about', async ({ page }) => {
+    await openDrawer(page)
+    await page.keyboard.type('recipes')
+    await expect(drawer(page).getByRole('link')).toHaveText(['кухнята'])
   })
 
   test('a finger never brings up the phone keyboard', async ({

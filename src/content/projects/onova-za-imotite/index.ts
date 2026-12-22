@@ -27,8 +27,8 @@ export default defineProject({
     github: 'https://github.com/HayGrouve/onova-za-imotite',
   },
   hue: 350,
-  icon: 'buildings',
   silhouette: 'house',
+  search: ['обяви', 'жилище', 'къща', 'карта', 'квартали', 'listings', 'map'],
   cover: {
     src: cover,
     frame: 'browser',

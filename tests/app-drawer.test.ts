@@ -15,7 +15,6 @@ import {
   launchTarget,
   shortcutProjects,
 } from '@/lib/app-drawer'
-import { PROJECT_ICONS, type ProjectIcon } from '@/lib/project-icons'
 import { projects } from '@/lib/projects'
 
 describe('drawerGroups', () => {
@@ -77,14 +76,8 @@ describe('drawerGroups', () => {
     })
   })
 
-  it('gives every project a valid icon from PROJECT_ICONS and stays JSON-serializable', () => {
-    const allowed = new Set<ProjectIcon>(PROJECT_ICONS)
+  it('stays JSON-serializable', () => {
     const groups = drawerGroups(projects)
-
-    for (const p of projects) {
-      expect(allowed.has(p.icon), p.slug).toBe(true)
-    }
-
     expect(JSON.parse(JSON.stringify(groups))).toEqual(groups)
   })
 })

@@ -11,14 +11,6 @@
   cursor: grabbing;
 }
 
-/* 2.25rem to look at like every small button, and as wide as the word needs;
-   it ends where the last icon of a row does. */
-.done {
-  margin-right: calc(var(--line) - var(--pad));
-  /* Clear of the ring around a lifted project under it. */
-  margin-bottom: 0.75rem;
-}
-
 /* Every row of the pins is as tall as the tallest, so a place can be counted
    from the pointer, and moving one project by one place is always the same
    distance. */
@@ -125,19 +117,40 @@
   position: relative;
   z-index: 1;
   flex: none;
-  display: flex;
+  display: grid;
   align-items: center;
   min-height: 4rem;
   padding: 0.5rem var(--line);
   background: var(--pane);
+}
+.hint,
+.tools {
+  grid-area: 1 / 1;
 }
 .hint {
   font-size: 0.9375rem;
   line-height: 1.3;
   hyphens: manual;
 }
+.hint[data-away] {
+  visibility: hidden;
+}
+/* The arrows for whoever has them, the hold for whoever needs it. */
+.forKeys,
+.forTouch {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .forKeys {
+    display: inline;
+  }
+}
+@media (pointer: coarse) {
+  .forTouch {
+    display: inline;
+  }
+}
 .tools {
-  flex: 1;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -154,6 +167,34 @@
 }
 .tool {
   flex: none;
+}
+
+/* A contrast theme: see app-drawer.module.css. */
+@media (forced-colors: active) {
+  .bar {
+    border-top: 3px solid CanvasText;
+    background: Canvas;
+  }
+  .pin {
+    border: 1px solid ButtonText;
+    background: Canvas;
+  }
+  .outline {
+    border: 2px dashed GrayText;
+  }
+  .home[data-back] .outline {
+    border-color: Highlight;
+  }
+  .tile[data-lifted] {
+    outline: 3px solid Highlight;
+  }
+  .tool {
+    border: 2px solid ButtonText;
+  }
+  .tool[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

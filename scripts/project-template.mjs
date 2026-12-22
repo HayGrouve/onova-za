@@ -43,11 +43,11 @@ export default defineProject({
   updatedAt: '${today}',
   links: {},
   hue: ${hue},
-  // Allowed icon keys live in src/lib/project-icons.ts.
-  icon: 'squares-four',
   // Its painted shape on the Табло: draw one in src/lib/silhouettes.ts and
   // name it here. The box is the one for a thing with no shape yet.
   silhouette: 'box',
+  // More words that find it in the app drawer, in Bulgarian and in English.
+  // search: ['TODO: дума', 'TODO: word'],
   // cover: {
   //   src: cover,
   //   frame: 'browser',

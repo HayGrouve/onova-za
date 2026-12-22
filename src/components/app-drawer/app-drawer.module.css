@@ -434,14 +434,21 @@
 .fill {
   position: relative;
   flex: 1;
-  display: flex;
+  display: grid;
   align-items: baseline;
+  min-width: 0;
+}
+/* The noun and the field share one line, whichever of them is there, so
+   the letters stand on the line of "онова за" and the rule stays put. */
+.blank,
+.field {
+  grid-area: 1 / 1;
   min-width: 0;
 }
 .fill::after {
   content: '';
   position: absolute;
-  inset: calc(100% + 0.125rem) 0 auto;
+  inset: auto 0 -1px;
   height: 3px;
   background: color-mix(in oklab, var(--foreground) 45%, transparent);
 }
@@ -449,21 +456,14 @@
 .fill:focus-within::after {
   background: var(--foreground);
 }
-.blank {
-  flex: 1;
-  min-width: 0;
-}
 /* What you type stands in the blank itself, in the same letters. A finger
    goes through to the header, which drags the sheet; a phone's keyboard comes
    up only for someone who goes to the field on purpose, with a key or a
    screen reader. */
 .field {
-  position: absolute;
-  top: 50%;
-  left: 0;
+  position: relative;
   width: 100%;
   height: 2.25rem;
-  margin-top: -1.125rem;
   padding: 0;
   border: 0;
   background: none;
@@ -516,7 +516,7 @@
 }
 /* Its word, not its edge, ends where the last icon of a row does. */
 .arrange {
-  margin: -0.5rem calc(var(--line) - var(--pad) - 0.875rem) -0.125rem 0;
+  margin: -0.5rem calc(var(--line) - var(--pad) - 0.25rem) -0.125rem 0;
 }
 
 .groupTitle {
@@ -608,6 +608,11 @@
   gap: 0.25rem;
   padding-block: 0.25rem;
 }
+/* The place of an icon that is a moment behind the sheet. */
+[data-section='recent'] .iconWrap:empty {
+  width: var(--project-icon-size);
+  aspect-ratio: 1;
+}
 [data-section='recent'] .label {
   font-size: 0.8125rem;
   font-weight: 500;
@@ -626,6 +631,14 @@
   z-index: 1;
   flex: none;
   margin: 0 var(--line) 1rem;
+}
+
+/* The launcher's way out, where the thumb is. */
+.foot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding: 0.25rem var(--line) 1rem;
 }
 
 /* The one you point at steps forward and the rest step back: by a mouse
@@ -668,6 +681,56 @@
 .scrim[data-state='closed'],
 .sheet[data-state='closed'] {
   pointer-events: none;
+}
+
+/* ----------------------------------------------------------- forced colours
+   A contrast theme takes every shadow and every fill away, so what they drew
+   gets a border: the edge of the pane, the lines on it and the marks. */
+@media (forced-colors: active) {
+  .trigger,
+  .sheet {
+    border: 3px solid CanvasText;
+    border-bottom: 0;
+    background: Canvas;
+  }
+  .trigger {
+    /* Its own height takes the border in. */
+    padding-top: 0.5625rem;
+    border-color: ButtonText;
+  }
+  .grab,
+  .handle {
+    top: -3px;
+    background: Highlight;
+  }
+  .light,
+  .grip::before {
+    display: none;
+  }
+  .fill::after {
+    background: GrayText;
+  }
+  .fill:focus-within::after {
+    background: Highlight;
+  }
+  .badge,
+  .fresh {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .fresh {
+    border-color: Highlight;
+  }
+  .app[data-pointed] .label {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.2em;
+  }
+  .foot button,
+  .done {
+    border: 2px solid ButtonText;
+  }
 }
 
 /* ----------------------------------------------------------------- motion */
@@ -726,8 +789,12 @@
 
   /* The icons and the names of their groups arrive one after another, in
      the order they stand (the delay is the component's). Only as the drawer
-     opens: what you type or arrange is there at once. */
-  .sheet[data-state='open'][data-arriving] :is(.cell, .groupHead) {
+     opens: what you type or arrange is there at once. The last few you
+     opened ride in on the sheet: a row of small copies has nothing to
+     announce, and a phone has less to do. */
+  .sheet[data-state='open'][data-arriving]
+    section:not([data-section='recent'])
+    :is(.cell, .groupHead) {
     animation: arrive 560ms var(--spring) backwards;
   }
   .sheet[data-state='open'][data-arriving] .groupHead {

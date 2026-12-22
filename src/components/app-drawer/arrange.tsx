@@ -38,15 +38,16 @@ export function Arrange({
   groups,
   pins: saved,
   escapeRef,
+  doneRef,
   onPins,
-  onDone,
 }: {
   groups: readonly DrawerGroup[]
   pins: readonly string[]
   // Escape comes here first; it answers whether it was needed.
   escapeRef: RefObject<(() => boolean) | null>
+  // Готово, in the header: where the focus starts.
+  doneRef: RefObject<HTMLButtonElement | null>
   onPins: (pins: string[]) => void
-  onDone: () => void
 }) {
   const all = groups.flatMap((group) => group.items)
   const bySlug = new Map(all.map((item) => [item.slug, item]))
@@ -64,7 +65,6 @@ export function Arrange({
   const rootRef = useRef<HTMLDivElement>(null)
   const pinsRef = useRef<HTMLUListElement>(null)
   const ghostRef = useRef<HTMLDivElement>(null)
-  const doneRef = useRef<HTMLButtonElement>(null)
   // A project that changes groups is drawn anew; the focus goes with it.
   const focusNext = useRef<string | null>(null)
   const mark = useFlip(rootRef)
@@ -152,7 +152,7 @@ export function Arrange({
     return true
   })
 
-  useEffect(() => doneRef.current?.focus({ preventScroll: true }), [])
+  useEffect(() => doneRef.current?.focus({ preventScroll: true }), [doneRef])
 
   useLayoutEffect(() => {
     const slug = focusNext.current
@@ -260,14 +260,6 @@ export function Arrange({
             <h3 id="app-drawer-pins" className={drawer.groupTitle}>
               Закачени
             </h3>
-            <Button
-              ref={doneRef}
-              size="sm"
-              className={styles.done}
-              onClick={onDone}
-            >
-              Готово
-            </Button>
           </div>
           <ul ref={pinsRef} className={`${drawer.grid} ${styles.pins}`}>
             {pins.map((slug, n) => {
@@ -326,9 +318,20 @@ export function Arrange({
       </div>
 
       <div className={styles.bar}>
-        <p id={HINT} className={styles.hint} hidden={chosen !== undefined}>
-          Избери проект, за да го закачиш. Закачените местиш с влачене или със
-          стрелките.
+        {/* It keeps its room while the tools stand over it, so the sheet
+            does not change its height under your finger. */}
+        <p
+          id={HINT}
+          className={styles.hint}
+          data-away={chosen ? '' : undefined}
+        >
+          Натисни проект, за да го закачиш. Натисни закачен, за да го преместиш
+          или откачиш.
+          <span className={styles.forKeys}> Местиш го и със стрелките.</span>
+          <span className={styles.forTouch}>
+            {' '}
+            Можеш и да влачиш: незакачен първо задръж.
+          </span>
         </p>
         {chosen && lifted && (
           <div
@@ -393,7 +396,7 @@ function Face({ item, pinned }: { item: DrawerItem; pinned: boolean }) {
   return (
     <>
       <span className={drawer.iconWrap}>
-        <ProjectIcon icon={item.icon} hue={item.hue} />
+        <ProjectIcon silhouette={item.silhouette} hue={item.hue} />
         {!pinned && (
           <span className={styles.pin} aria-hidden="true">
             <PushPinSimpleIcon weight="bold" />

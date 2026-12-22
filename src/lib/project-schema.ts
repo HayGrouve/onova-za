@@ -4,7 +4,6 @@ import { z } from 'zod'
 import { OWNERS, STATUSES, TOPICS, TYPES } from '@/content/taxonomy'
 
 import { sofiaDate } from './news'
-import { PROJECT_ICONS } from './project-icons'
 import { SILHOUETTE_NAMES } from './silhouettes'
 
 const keys = <T extends object>(o: T) =>
@@ -183,11 +182,13 @@ export const projectSchema = z
       .min(0)
       .max(360)
       .refine((h) => h < 270 || h > 320, 'Hue 270 to 320 is off limits'),
-    // Phosphor icon name shown for the project in the app drawer.
-    icon: z.enum(PROJECT_ICONS),
-    // Контурът: the shape painted on the Табло that this project hangs on
-    // (src/lib/silhouettes.ts).
+    // Контурът: the shape painted on the Табло that this project hangs on, and
+    // the glyph on its icon in the app drawer (src/lib/silhouettes.ts).
     silhouette: z.enum(SILHOUETTE_NAMES),
+    // More words that find it in the app drawer, Bulgarian and English: what
+    // people would call the thing. Only what its page already says; the name,
+    // the за-фраза and en.za find it anyway.
+    search: z.array(z.string().trim().min(3).max(24)).min(1).max(8).optional(),
     // Left out when the project has nothing worth a screenshot, like an app
     // that runs from a hotkey. Its label and page header are then text only.
     cover: shot.optional(),

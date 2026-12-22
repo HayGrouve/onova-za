@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { registry } from '@/content/registry'
-import { PROJECT_ICONS, type ProjectIcon } from '@/lib/project-icons'
 import { SILHOUETTE_NAMES } from '@/lib/silhouettes'
 
 import { huesIn, pickHue } from '../scripts/pick-hue.mjs'
@@ -84,11 +83,5 @@ describe('pnpm new:project', () => {
 
   it('writes no em or en dashes', () => {
     expect(scaffold().source).not.toMatch(/[–—]/)
-  })
-
-  it('picks a valid icon from PROJECT_ICONS', () => {
-    const match = scaffold().source.match(/icon:\s*'([^']+)'/)
-    expect(match).not.toBeNull()
-    expect(PROJECT_ICONS).toContain(match?.[1] as ProjectIcon)
   })
 })

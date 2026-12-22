@@ -1,4 +1,10 @@
-import type { ComponentProps, CSSProperties, ReactNode, Ref } from 'react'
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+  useDeferredValue,
+} from 'react'
 
 import { type DrawerItem, type DrawerSection } from '@/lib/app-drawer'
 import { rememberOpened } from '@/lib/drawer-memory'
@@ -23,6 +29,7 @@ export function Shelves({
   fresh,
   pointed,
   typed,
+  arriving,
   bodyRef,
   grid,
   arrange,
@@ -39,6 +46,8 @@ export function Shelves({
   pointed: Pointed | null
   // These are the matches of what you typed, best first.
   typed: boolean
+  // The drawer is on its way up.
+  arriving: boolean
   bodyRef: Ref<HTMLDivElement>
   // The sheet's own gestures over the grid.
   grid: ComponentProps<'div'>
@@ -48,10 +57,18 @@ export function Shelves({
   onUnpoint: (after?: number) => void
   onOpen: (item: DrawerItem, app: HTMLElement) => void
 }) {
-  // Where each group starts in the count of every project on the sheet.
+  // Where each group starts in the count of the projects that arrive one
+  // after another. The last few you opened are not among them.
   const starts = sections.map((_, s) =>
-    sections.slice(0, s).reduce((n, section) => n + section.items.length, 0),
+    sections
+      .slice(0, s)
+      .filter((section) => section.id !== 'recent')
+      .reduce((n, section) => n + section.items.length, 0),
   )
+  // Those are copies of what is on the sheet anyway, so they do not hold it
+  // back: first only their words, in their places, and the icons and the
+  // links right after, before the sheet is up.
+  const copies = useDeferredValue(true, !arriving)
 
   return (
     <div ref={bodyRef} id="app-drawer-body" className={styles.body} {...grid}>
@@ -77,24 +94,35 @@ export function Shelves({
                 <li
                   key={item.slug}
                   className={styles.cell}
-                  style={arrival(starts[s] + n)}
+                  style={
+                    section.id === 'recent' ? undefined : arrival(starts[s] + n)
+                  }
                 >
-                  <AppLink
-                    item={item}
-                    fresh={section.id !== 'recent' && fresh.includes(item.slug)}
-                    small={section.id === 'recent'}
-                    // While you type, the one that Enter opens steps forward.
-                    pointed={
-                      pointed
-                        ? pointed.item.slug === item.slug &&
-                          pointed.place === section.id
-                        : typed && n === 0
-                    }
-                    onPoint={(at) => onPoint(item, section.id, at)}
-                    onUnpoint={onUnpoint}
-                    onOpen={(app) => onOpen(item, app)}
-                    onOpenAside={() => rememberOpened(item.slug)}
-                  />
+                  {section.id === 'recent' && !copies ? (
+                    <span className={styles.app}>
+                      <span className={styles.iconWrap} />
+                      <span className={styles.label}>{item.za}</span>
+                    </span>
+                  ) : (
+                    <AppLink
+                      item={item}
+                      fresh={
+                        section.id !== 'recent' && fresh.includes(item.slug)
+                      }
+                      small={section.id === 'recent'}
+                      // While you type, the one that Enter opens steps forward.
+                      pointed={
+                        pointed
+                          ? pointed.item.slug === item.slug &&
+                            pointed.place === section.id
+                          : typed && n === 0
+                      }
+                      onPoint={(at) => onPoint(item, section.id, at)}
+                      onUnpoint={onUnpoint}
+                      onOpen={(app) => onOpen(item, app)}
+                      onOpenAside={() => rememberOpened(item.slug)}
+                    />
+                  )}
                 </li>
               ))}
             </ul>

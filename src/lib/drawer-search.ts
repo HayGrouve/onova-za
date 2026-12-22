@@ -1,7 +1,9 @@
 import type { DrawerItem } from './app-drawer'
 
 // Typing in the app drawer: the за-фраза, the name, "онова за" and the
-// за-фраза, and the slug all find a project, in Cyrillic or in Latin.
+// за-фраза, and the slug all find a project, in Cyrillic or in Latin. So do
+// the words people call the thing itself, in Bulgarian and in English
+// (`search` in the project's file).
 
 // The official Bulgarian transliteration, a letter at a time.
 const LATIN: Record<string, string> = {
@@ -53,15 +55,19 @@ export function fold(text: string) {
 }
 
 // 0: the за-фраза starts with it. 1: some word starts with it. 2: it is
-// somewhere inside a word. Undefined: not this project.
+// somewhere inside a word. 3: it starts a word of `search`. Undefined: not
+// this project.
 function rank(item: DrawerItem, query: string) {
   if (fold(item.za).startsWith(query)) return 0
   const words = [`онова за ${item.za}`, item.name, item.slug].map(
     (text) => ` ${fold(text)}`,
   )
   if (words.some((text) => text.includes(` ${query}`))) return 1
-  // One letter in the middle of a word says nothing.
-  if (query.length > 1 && words.some((text) => text.includes(query))) return 2
+  // One letter says nothing about what is inside or about a thing's kind.
+  if (query.length < 2) return undefined
+  if (words.some((text) => text.includes(query))) return 2
+  if (item.search.some((word) => ` ${fold(word)}`.includes(` ${query}`)))
+    return 3
   return undefined
 }
 
