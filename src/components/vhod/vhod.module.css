@@ -57,6 +57,13 @@
   line-height: 1.45;
 }
 
+/* On the narrowest phones a whole address still fits half the width. */
+@media (max-width: 24.99rem) {
+  .projects :global(.address) {
+    font-size: 0.875rem;
+  }
+}
+
 @media (min-width: 64rem) {
   .page {
     --rail: 49.5rem;
