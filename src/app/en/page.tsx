@@ -92,7 +92,11 @@ export default function EnglishPage() {
 
       <Entry
         id="the-name"
-        title="Why “онова за”"
+        title={
+          <>
+            Why “<span lang="bg">онова за</span>”
+          </>
+        }
         usage={
           <>
             <span className={styles.said}>onova za</span>{' '}

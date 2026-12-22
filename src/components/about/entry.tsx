@@ -28,7 +28,7 @@ export function Entry({
   id: string
   // The section's name, for a screen reader: the word itself is the title
   // you see.
-  title: string
+  title: ReactNode
   usage: ReactNode
   meaning: ReactNode
   example: ReactNode

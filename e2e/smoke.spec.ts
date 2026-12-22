@@ -324,7 +324,8 @@ test('a 360px phone fits every page without sideways scroll', async ({
     await page.goto(path)
     const targets = await page
       // The link to the English page has no room here: it is in the footer.
-      .locator('header a:visible')
+      .getByRole('banner')
+      .locator('a:visible')
       .evaluateAll((links) =>
         links.map((a) => a.getBoundingClientRect().toJSON() as DOMRect),
       )
