@@ -237,6 +237,9 @@
     grid-area: 1 / 1;
     align-self: start;
     justify-self: start;
+    /* The board shares this cell and would take the mouse from Вход. */
+    position: relative;
+    z-index: 1;
   }
   .apps[data-tucked] > .board {
     grid-area: 1 / 1;

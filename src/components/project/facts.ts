@@ -38,6 +38,7 @@ export function noLinkReason(p: Project) {
 const UI_LANGUAGE: Record<Project['uiLanguage'], string | undefined> = {
   bg: undefined,
   en: 'Екраните са на английски',
+  both: 'На български и на английски',
 }
 
 export function uiLanguageLabel(p: Pick<Project, 'uiLanguage'>) {

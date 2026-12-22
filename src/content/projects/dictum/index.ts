@@ -9,7 +9,7 @@ export default defineProject({
     'Диктовка за Windows и Mac, която разпознава гласа ти на самия компютър, без Вход и без да пази записи. Разбира 25 езика, включително български.',
   en: {
     za: 'talking',
-    line: 'Hold a key, speak, and the words land where you’re typing. It all runs on your own computer, Windows or Mac.',
+    line: 'Hold a key, speak, and it types where you are. Your voice stays on your Windows PC or Apple silicon Mac.',
   },
   owner: 'own',
   type: 'desktop',

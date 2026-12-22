@@ -2,7 +2,7 @@
 
 Everything Цветомир Цеков makes, in one place: small apps for everyday problems and websites for clients. Each project is named by what it is for: онова за сметката, онова за кафето, онова за мебелите.
 
-Next.js 16 (App Router, all static), Tailwind v4, shadcn/ui, Sofia Sans. No backend.
+Next.js 16 (App Router, all static), Tailwind v4, shadcn/ui, Science Gothic and Sofia Sans. No backend.
 
 ## Develop
 

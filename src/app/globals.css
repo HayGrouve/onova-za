@@ -291,8 +291,9 @@
   }
 
   /* Bulgarian text care. Headings balance and never hyphenate: a broken
-     display word reads as a bug. Running text wraps pretty and hyphenates
-     long words (Chromium ships the Bulgarian dictionary; needs lang="bg"). */
+     display word reads as a bug. Running text wraps pretty. Only the
+     long legal texts hyphenate (Chromium ships the Bulgarian dictionary; needs
+     lang="bg"): in a two-line pitch a broken word is all you see. */
   h1,
   h2,
   h3 {
@@ -312,10 +313,7 @@
       color: CanvasText;
     }
   }
-  p,
-  dd,
-  figcaption,
-  blockquote,
+  article p,
   article li {
     hyphens: auto;
     hyphenate-limit-chars: 8 4 3;

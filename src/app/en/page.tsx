@@ -41,7 +41,21 @@ const lastUpdate =
 const [first, ...rest] = clientProjects
 
 const listed = new Intl.ListFormat('en-GB', { type: 'conjunction' })
-const inEnglish = ownProjects.filter((p) => p.uiLanguage === 'en')
+// "Dictum is in English", "X and Y have both": one sentence per language.
+const speaks = (
+  language: Project['uiLanguage'],
+  one: string,
+  many: string,
+): string => {
+  const names = ownProjects
+    .filter((p) => p.uiLanguage === language)
+    .map((p) =>
+      p.owner === 'own' && p.type === 'desktop' ? p.name : `the ${p.en.za} one`,
+    )
+  if (names.length === 0) return ''
+  const line = `${listed.format(names)} ${names.length > 1 ? many : one}.`
+  return ` ${line[0].toUpperCase()}${line.slice(1)}`
+}
 
 const STATUS: Record<Project['status'], string | undefined> = {
   live: undefined,
@@ -147,10 +161,9 @@ export default function EnglishPage() {
               Apps of my own
             </h2>
             <p className={styles.appsLede}>
-              No ads, no tracking cookies. They’re in Bulgarian
-              {inEnglish.length > 0 &&
-                `, except ${listed.format(inEnglish.map((p) => p.name))}, which ${inEnglish.length > 1 ? 'are' : 'is'} in English`}
-              .
+              No ads, no tracking cookies. Most are in Bulgarian.
+              {speaks('en', 'is in English', 'are in English')}
+              {speaks('both', 'has both', 'have both')}
             </p>
           </div>
           {/* role: a list without a box of its own (display: contents) stops
@@ -175,7 +188,7 @@ export default function EnglishPage() {
           </h2>
           <p>
             You write to me directly. I tell you what I can and can’t do. You
-            watch the site on a real address while I build it.
+            get a live link and can follow the site as I build it.
           </p>
         </section>
         <section aria-labelledby="contact" className={styles.contact}>

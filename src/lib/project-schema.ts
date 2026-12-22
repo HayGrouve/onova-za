@@ -158,8 +158,9 @@ export const projectSchema = z
         'Newest first',
       )
       .optional(),
-    // Interface language of the product itself, when it is not Bulgarian.
-    uiLanguage: z.enum(['bg', 'en']).default('bg'),
+    // Interface language of the product itself, when it is not only Bulgarian.
+    // `both` has a switch between Bulgarian and English.
+    uiLanguage: z.enum(['bg', 'en', 'both']).default('bg'),
     links: z
       .object({
         live: httpsUrl.optional(),

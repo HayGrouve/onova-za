@@ -37,6 +37,32 @@ async function jsonLd(page: Page) {
 
 for (const path of pages) {
   test.describe(path, () => {
+    // Shapes, screens and lists overlap on the board. Whatever lies on top must
+    // never take the press from a link.
+    test('every link and button can be pressed', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto(path)
+      const covered = await page.evaluate(() => {
+        const out: string[] = []
+        for (const el of document.querySelectorAll<HTMLElement>(
+          'main a[href], main button',
+        )) {
+          if (!el.checkVisibility({ visibilityProperty: true })) continue
+          el.scrollIntoView({ block: 'center', behavior: 'instant' })
+          const hit = [...el.getClientRects()].some((r) => {
+            const top = document.elementFromPoint(
+              r.x + r.width / 2,
+              r.y + r.height / 2,
+            )
+            return top !== null && el.contains(top)
+          })
+          if (!hit) out.push(el.innerText.trim() || el.outerHTML.slice(0, 120))
+        }
+        return out
+      })
+      expect(covered).toEqual([])
+    })
+
     test('has one h1, a canonical, an OG image and valid JSON-LD', async ({
       page,
     }) => {

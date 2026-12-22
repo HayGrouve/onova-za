@@ -201,7 +201,7 @@ export function projectGraph(p: Project): Graph {
       '@id': subjectId,
       name: p.name,
       description: p.description,
-      inLanguage: p.uiLanguage,
+      inLanguage: p.uiLanguage === 'both' ? ['bg', 'en'] : p.uiLanguage,
       applicationCategory: APP_CATEGORY[p.topics[0]] ?? 'UtilitiesApplication',
       creator: { '@id': ids.person },
       brand: { '@id': ids.brand },

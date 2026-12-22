@@ -9,6 +9,7 @@ import { Plate } from '@/components/board/plate'
 import { Silhouette } from '@/components/board/silhouette'
 import { JsonLd } from '@/components/json-ld'
 import { buttonVariants } from '@/components/ui/button'
+import { STATUSES } from '@/content/taxonomy'
 import { mailto, siteRequestMailto } from '@/lib/contact'
 import { paths } from '@/lib/paths'
 import type { Project } from '@/lib/project-schema'
@@ -144,9 +145,9 @@ export default function AboutPage() {
               <h3>Когато правя сайт за теб</h3>
               <p>
                 Пишеш направо на мен. Казвам ти какво мога да направя и какво
-                не. Докато работя, гледаш сайта на истински адрес и казваш какво
-                да сменя. Накрая е твой. Ако искаш сам да сменяш новини и
-                снимки, правя го така, че да можеш.
+                не. Докато работя, отваряш сайта на линк и казваш какво да
+                сменя. Накрая е твой. Ако искаш сам да сменяш новини и снимки,
+                правя го така, че да можеш.
               </p>
             </div>
             <div>
@@ -195,7 +196,10 @@ function ClientWords({ project: p }: { project: Project }) {
   return (
     <>
       <p className={styles.client}>{p.client?.name}</p>
-      <p>{p.pitch}</p>
+      <p>
+        {p.pitch}
+        {p.status !== 'live' && <strong> {STATUSES[p.status].label}.</strong>}
+      </p>
       <Link href={paths.project(p.slug)} className={styles.more}>
         Виж онова за {p.za}
       </Link>

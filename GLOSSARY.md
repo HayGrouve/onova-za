@@ -9,14 +9,14 @@ One thing the owner made, own or for a client, with its own page at `/proekti/<s
 _Avoid_: product (too narrow), case study, work item, portfolio piece
 
 **За-фраза** (`za`):
-The lowercase noun phrase that completes "онова за ___" for a project: "сметката", "кафето", "мебелите". The brand's unit; the biggest text on every card.
+The lowercase noun phrase that completes "онова за ___" for a project: "сметката", "кафето", "мебелите". The brand's unit; the biggest text beside every Контур.
 _Avoid_: tagline, subtitle, category
 
 **Име** (`name`):
 The product's own name ("Dictum", "Pops and Love"). Shown next to the за-фраза, never instead of it.
 
 **Pitch**:
-What the project does, in one plain sentence. Shown on cards.
+What the project does, in one plain sentence. Shown wherever the project hangs.
 _Avoid_: description (that is the meta description, a different field)
 
 **Табло** (board):
@@ -52,7 +52,7 @@ _Avoid_: changelog, post
 `app` (Приложение), `site` (Сайт), `system` (Система, a business back-office), `desktop` (Десктоп).
 
 **Тема** (`topics`):
-Internal grouping used for related projects and, once a topic has 3+ projects, topic pages. Never shown on cards.
+Internal grouping used for related projects and, once a topic has 3+ projects, topic pages. Never shown to visitors.
 
 **Акаунт** (account):
 One person's онова за identity, shared by every own project that has sign-in. Each project keeps its own data and its own payments.
