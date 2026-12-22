@@ -13,10 +13,10 @@ import { clerkMessage, wasCancelled } from '@/lib/clerk-errors'
 import { ConfirmButton } from './confirm-button'
 import { useSensitive } from './reverification'
 
-// One way in: a box with a hairline, its rows split by the same hairline.
-const BOX =
-  'rounded-control divide-y divide-(--hairline-strong) shadow-[inset_0_0_0_1px_var(--hairline-strong)]'
-const ROW = 'flex flex-wrap items-center gap-x-3 gap-y-1 py-2 pr-2 pl-4'
+// One way in: solid rows, with the plate showing between them.
+const BOX = 'grid gap-[3px]'
+const ROW =
+  'rounded-control bg-surface flex flex-wrap items-center gap-x-3 gap-y-1 py-2 pr-2 pl-4'
 const HEAD = 'flex min-h-11 items-center gap-3 font-bold'
 const GOOGLE_HEAD = 'vhod-google'
 const EMAIL_HEAD = 'vhod-email'
@@ -116,6 +116,7 @@ export function VhodTab({ user }: { user: UserResource }) {
                 size="sm"
                 disabled={busy}
                 aria-label="Свържи Google"
+                className="bg-background"
                 onClick={() =>
                   run(async () => {
                     const account = await connectGoogle()

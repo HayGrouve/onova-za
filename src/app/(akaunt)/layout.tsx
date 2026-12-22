@@ -1,7 +1,6 @@
 import { ClerkProvider } from '@clerk/nextjs'
 
 import { RememberInitial } from '@/components/akaunt/remember-initial'
-import { Plate } from '@/components/board/plate'
 
 // Clerk loads only on /vhod and /akaunt (#23): every route in this group gets
 // the provider, and no page outside it imports @clerk/nextjs, so the library,
@@ -18,10 +17,7 @@ export default function AkauntLayout({ children }: LayoutProps<'/'>) {
   return (
     <ClerkProvider>
       <RememberInitial />
-      {/* Forms are read and typed in, so both pages stand on a plate. */}
-      <Plate as="div" data-flush="" className="min-h-full">
-        {children}
-      </Plate>
+      {children}
     </ClerkProvider>
   )
 }

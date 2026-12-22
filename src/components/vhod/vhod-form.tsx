@@ -14,10 +14,11 @@ import {
   type ReactNode,
 } from 'react'
 
+import sheet from '@/components/board/sheet.module.css'
+import { Plate } from '@/components/board/plate'
 import { ClerkStuck, useClerkStuck } from '@/components/clerk-stuck'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { accent } from '@/lib/accent'
 import { akauntOrigin, usesAkaunt } from '@/lib/akaunt-origin'
 import { CLERK_FALLBACK, clerkCodes, clerkMessage } from '@/lib/clerk-errors'
 import { domain } from '@/lib/domain'
@@ -32,6 +33,7 @@ import {
 } from '@/lib/vhod'
 
 import { GoogleMark } from './google-mark'
+import styles from './vhod.module.css'
 
 // Вход (#47): email first, Google second, and beside the form the projects
 // one Акаунт opens. Our own form on Clerk's hooks, so every word is ours. A
@@ -44,8 +46,9 @@ const SSO_PARAM = 'google'
 const GOOGLE_FAILED =
   'Не успях да те вкарам с Google. Опитай пак или влез с имейл.'
 
-// A project as Вход shows it: what the redirect needs, plus its hue.
-type ShownProject = VhodProject & { hue: number }
+// A project as Вход shows it: what the redirect needs, plus its Контур,
+// drawn on the server.
+type ShownProject = VhodProject & { shape: ReactNode }
 
 // What is in flight, so the button you pressed says so.
 type Doing = 'code' | 'verify' | 'resend' | 'google'
@@ -56,18 +59,24 @@ const CODE_ID = 'vhod-code'
 const GOOGLE_ID = 'vhod-google'
 type FocusId = typeof EMAIL_ID | typeof CODE_ID | typeof GOOGLE_ID
 
-// `projects` are the ones marked with the Акаунт, from the server.
-export function VhodForm({ projects }: { projects: readonly ShownProject[] }) {
+type Props = {
+  // The ones marked with the Акаунт, from the server.
+  projects: readonly ShownProject[]
+  // What changes in the terms, under the line that says you accept them.
+  notices: ReactNode
+}
+
+export function VhodForm(props: Props) {
   // The query exists only in the browser; the prerendered HTML is the form
   // with nowhere to return, which is what most visits see anyway.
   return (
-    <Suspense fallback={<Vhod projects={projects} raw={null} sso={false} />}>
-      <LiveVhod projects={projects} />
+    <Suspense fallback={<Vhod {...props} raw={null} sso={false} />}>
+      <LiveVhod {...props} />
     </Suspense>
   )
 }
 
-function LiveVhod({ projects }: { projects: readonly ShownProject[] }) {
+function LiveVhod(props: Props) {
   const params = useSearchParams()
   // The apps' redirectToSignIn lands here as `/vhod#/?redirect_url=…`: move
   // it to the query, which useSearchParams follows.
@@ -78,7 +87,7 @@ function LiveVhod({ projects }: { projects: readonly ShownProject[] }) {
   }, [])
   return (
     <Vhod
-      projects={projects}
+      {...props}
       raw={params.get('redirect_url')}
       sso={params.get(SSO_PARAM) === '1'}
     />
@@ -89,10 +98,10 @@ type Step = 'email' | 'code' | 'google' | 'done'
 
 function Vhod({
   projects,
+  notices,
   raw,
   sso,
-}: {
-  projects: readonly ShownProject[]
+}: Props & {
   raw: string | null
   sso: boolean
 }) {
@@ -143,7 +152,7 @@ function Vhod({
     focusOn(focus)
   }
 
-  // The project Вход returns you to, with its hue, when it is one.
+  // The project Вход returns you to, when it is one.
   const destination = projects.find((p) => p.slug === target.project?.slug)
 
   const during = async (what: Doing, work: () => Promise<unknown>) => {
@@ -358,25 +367,20 @@ function Vhod({
   const shown = projects.filter(usesAkaunt).map((p) => ({
     slug: p.slug,
     za: p.za,
-    hue: p.hue,
+    shape: p.shape,
     origin: akauntOrigin(p),
   }))
 
   return (
-    <div className="grid gap-x-20 gap-y-14 pt-[clamp(2rem,5vw,3.5rem)] lg:grid-cols-2">
-      <div className="w-full max-w-[30rem]">
-        <h1 className="font-display text-[clamp(2.25rem,5vw,3.75rem)] leading-none font-extrabold">
-          Кой си?
-        </h1>
+    <div className={`${sheet.page} ${styles.page}`}>
+      <div className={styles.head}>
+        <h1 className={`${sheet.title} ${styles.title}`}>Кой си?</h1>
         {(destination || (step === 'email' && !stuck)) && (
-          <p className="mt-4 text-lg">
+          <p className={styles.lede}>
             {destination && (
               <>
                 Влез, за да продължиш към{' '}
-                <strong
-                  {...accent(destination.hue)}
-                  className="font-bold whitespace-nowrap underline decoration-(--fill) decoration-[3px] underline-offset-[5px]"
-                >
+                <strong className="whitespace-nowrap">
                   онова за {destination.za}
                 </strong>
                 .{' '}
@@ -387,8 +391,10 @@ function Vhod({
               'Напиши имейла си и ще ти пратя код.'}
           </p>
         )}
+      </div>
 
-        <div className="mt-8">
+      <Plate as="div" className={`${sheet.sheet} ${styles.sheet}`}>
+        <div>
           {stuck && <ClerkStuck what="Входа" />}
           {!stuck && step === 'email' && (
             <>
@@ -402,7 +408,7 @@ function Vhod({
               />
               <p
                 aria-hidden="true"
-                className="text-muted-foreground before:bg-border after:bg-border my-5 flex items-center gap-4 text-sm before:h-px before:flex-1 after:h-px after:flex-1"
+                className="text-muted-foreground my-4 text-center"
               >
                 или
               </p>
@@ -461,52 +467,35 @@ function Vhod({
           </Link>
           .
         </p>
-      </div>
+        {notices}
+      </Plate>
 
       {shown.length > 0 && (
-        <aside
-          aria-labelledby="vhod-akaunt"
-          className="bg-surface self-start p-5 sm:p-7"
-        >
-          <h2
-            id="vhod-akaunt"
-            className="font-display text-[clamp(1.375rem,2.4vw,1.75rem)] leading-none font-extrabold"
-          >
+        <aside aria-labelledby="vhod-akaunt" className={styles.aside}>
+          <h2 id="vhod-akaunt" className={styles.heading}>
             С един Акаунт влизаш в
           </h2>
-          {/* Rows to read, not cards to press: the one thing to do on this
-              page is sign in. */}
-          <ul className="mt-4 divide-y divide-(--hairline-strong)">
+          {/* Shapes to look at, not cards to press: the one thing to do on
+              this page is sign in. The one you are on your way to is lit. */}
+          <ul className={styles.projects}>
             {shown.map((p) => (
               <li
                 key={p.slug}
-                {...accent(p.hue)}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3"
+                data-lit={p.slug === destination?.slug ? '' : undefined}
               >
-                <span
-                  aria-hidden="true"
-                  className="bg-fill size-2.5 flex-none rounded-full"
-                />
-                <span className="leading-none whitespace-nowrap">
-                  <span className="text-muted-foreground text-sm">
-                    онова за
-                  </span>{' '}
-                  <span className="font-display text-[1.25rem] leading-none font-extrabold">
-                    {p.za}
-                  </span>
-                </span>
+                {p.shape}
+                <p className={styles.noun}>
+                  <span className="sr-only">онова за </span>
+                  {p.za}
+                </p>
+                <p className="address">{domain(p.origin)}</p>
                 {p.slug === destination?.slug && (
-                  <span className="chip">Отиваш тук</span>
+                  <p className="font-bold">Отиваш тук</p>
                 )}
-                {/* On a phone the address goes under the name, on every
-                    row alike; with room it ends the line. */}
-                <span className="text-muted-foreground address basis-full pl-[1.375rem] text-sm sm:ml-auto sm:basis-auto sm:pl-0">
-                  {domain(p.origin)}
-                </span>
               </li>
             ))}
           </ul>
-          <p className="text-muted-foreground mt-5 text-[0.9375rem] leading-normal">
+          <p className={styles.note}>
             Всеки проект си пази данните отделно. Един Изход те вади от всички.
           </p>
         </aside>
