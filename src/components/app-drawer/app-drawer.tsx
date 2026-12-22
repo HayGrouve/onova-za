@@ -1,530 +1,90 @@
 'use client'
 
-import {
-  ArrowDownIcon,
-  DesktopIcon,
-  HammerIcon,
-  InfoIcon,
-  XIcon,
-} from '@phosphor-icons/react'
-import Link from 'next/link'
+import { ArrowDownIcon, XIcon } from '@phosphor-icons/react'
 import { Dialog } from 'radix-ui'
-import {
-  type CSSProperties,
-  type MouseEvent,
-  type PointerEvent,
-  type RefObject,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 import { Button } from '@/components/ui/button'
-import { accent } from '@/lib/accent'
 import {
-  DRAWER_QUERY_PARAM,
   type DrawerGroup,
   type DrawerItem,
+  drawerSections,
+  freshNews,
 } from '@/lib/app-drawer'
+import { layCells, step } from '@/lib/drawer-grid'
+import {
+  type DrawerMemory,
+  readDrawerMemory,
+  rememberOpened,
+  rememberVisit,
+  writePins,
+} from '@/lib/drawer-memory'
+import { searchDrawer } from '@/lib/drawer-search'
 
 import styles from './app-drawer.module.css'
-import { ProjectIcon } from './project-icon'
+import type { Arrange as ArrangeMode } from './arrange'
+import { Blank } from './blank'
+import { cleanUrl, rememberLaunch, useLaunch } from './launch'
+import { Shelves } from './shelves'
+import { useLight } from './use-light'
+import { useModifier, useOpenKey } from './use-open-key'
+import { usePull } from './use-pull'
+import { useSheetDrag } from './use-sheet-drag'
 
-// ------------------------------------------------------------------ launch
-// Installed on a phone, the hub is a launcher: it starts with the drawer
-// open. So does /?drawer=1, the start_url of the manifest.
+// Подреди is for the few who come back, so its code comes when it is asked
+// for. Pointing at the button is asking.
+const loadArrange = () => import('./arrange')
 
-type Launch = {
-  // Open the drawer as the page starts.
-  open: boolean
-  // The drawer came first: it fills the phone, and its one way out says
-  // where it leads, "Към сайта".
-  launcher: boolean
+// One opening of the drawer. What it remembers is read once, as it opens:
+// what you do in it shows the next time, never under your finger.
+type Opening = {
+  memory: DrawerMemory
+  query: string
+  // Подреди instead of the projects' links.
+  arranging: boolean
+  // Something has changed on the sheet since it opened, so what is drawn
+  // anew stands there at once instead of arriving.
+  stirred: boolean
 }
 
-const NO_LAUNCH: Launch = { open: false, launcher: false }
-
-// Set once the drawer has opened by itself, so a reload inside the installed
-// app does not put it back over the page you were reading.
-const SEEN_KEY = 'onova-za:drawer-seen'
-
-function seenThisSession() {
-  try {
-    return window.sessionStorage.getItem(SEEN_KEY) === '1'
-  } catch {
-    // Storage is blocked: the drawer opens on each load, which is the lesser
-    // harm for a launcher.
-    return false
-  }
-}
-
-function isStandalone() {
-  // iOS says it on navigator; everyone else through the media query.
-  const nav: Navigator & { standalone?: boolean } = window.navigator
-  return (
-    window.matchMedia('(display-mode: standalone)').matches ||
-    nav.standalone === true
-  )
-}
-
-const askedInUrl = () =>
-  new URLSearchParams(window.location.search).get(DRAWER_QUERY_PARAM) === '1'
-
-// Read once per page load, before the query is cleaned off the URL. Moving
-// between pages keeps this module, so it never opens the drawer again.
-let launch: Launch | undefined
-
-function readLaunch(): Launch {
-  if (launch) return launch
-  const asked = askedInUrl()
-  const standalone = isStandalone()
-  launch = {
-    open: asked || (standalone && !seenThisSession()),
-    launcher: asked || standalone,
-  }
-  return launch
-}
-
-// Nothing announces a change: the answer holds for the life of the page.
-const subscribe = () => () => {}
-
-// The query has done its job: a reload or a shared link should not open the
-// drawer again. Everything else in the URL stays.
-function cleanUrl() {
-  if (!askedInUrl()) return
-  const url = new URL(window.location.href)
-  url.searchParams.delete(DRAWER_QUERY_PARAM)
-  // Null on purpose. Next's own replaceState copies its router state into
-  // the entry and moves the router to the new URL; handed that state back,
-  // it takes the call for one of its own and leaves the router on the old
-  // URL, which it would write back later.
-  window.history.replaceState(
-    null,
-    '',
-    `${url.pathname}${url.search}${url.hash}`,
-  )
-}
-
-// ------------------------------------------------------------------ gestures
-// Whatever follows a finger is moved through its style, never through state:
-// nothing renders while you drag.
-
-// A press that moves less than this is still a tap.
-const SLOP_PX = 8
-// How far up a finger pulls the tab before the drawer opens.
-const PULL_PX = 32
-// A flick down this fast (px per ms) closes the sheet from any height.
-const FLICK = 0.5
-// A finger that rested this long (ms) before letting go was not flicking.
-const REST_MS = 80
-
-const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-// The tab: a tap opens the drawer, and so does pulling it up.
-function usePull(onOpen: () => void) {
-  const pull = useRef<{ startY: number; moved: boolean } | null>(null)
-  // The click that ends a pull is not a tap: the pull has opened the drawer
-  // already, or it was let go early and meant nothing.
-  const swallowClick = useRef(false)
-
-  function end(tab: HTMLButtonElement) {
-    pull.current = null
-    tab.style.translate = ''
-    delete tab.dataset.dragging
-  }
-
-  return {
-    onPointerDown(e: PointerEvent<HTMLButtonElement>) {
-      if (e.pointerType === 'mouse' && e.button !== 0) return
-      pull.current = { startY: e.clientY, moved: false }
-      swallowClick.current = false
-    },
-    onPointerMove(e: PointerEvent<HTMLButtonElement>) {
-      const p = pull.current
-      if (!p) return
-      const tab = e.currentTarget
-      // A mouse that let go somewhere else.
-      if (e.pointerType === 'mouse' && e.buttons === 0) return end(tab)
-      const dy = Math.min(0, e.clientY - p.startY)
-      if (!p.moved) {
-        if (dy > -SLOP_PX) return
-        p.moved = true
-        swallowClick.current = true
-        tab.dataset.dragging = ''
-        try {
-          // Only now, so a plain tap is never captured.
-          tab.setPointerCapture(e.pointerId)
-        } catch {
-          // The pointer is gone already; the pull ends with it.
-        }
-      }
-      if (dy <= -PULL_PX) {
-        end(tab)
-        onOpen()
-        return
-      }
-      tab.style.translate = `0 ${dy / 2}px`
-    },
-    onPointerUp: (e: PointerEvent<HTMLButtonElement>) => end(e.currentTarget),
-    onPointerCancel(e: PointerEvent<HTMLButtonElement>) {
-      swallowClick.current = false
-      end(e.currentTarget)
-    },
-    onClick(e: MouseEvent<HTMLButtonElement>) {
-      if (swallowClick.current) {
-        swallowClick.current = false
-        if (e.detail !== 0) return
-      }
-      onOpen()
-    },
-  }
-}
-
-type SheetDrag = {
-  startY: number
-  lastY: number
-  lastT: number
-  velocity: number
-  height: number
-}
-
-// The sheet: drag it down to close it, by the handle and the header, or by
-// the grid while the grid is scrolled to its top.
-function useSheetDrag(
-  sheetRef: RefObject<HTMLDivElement | null>,
-  scrimRef: RefObject<HTMLDivElement | null>,
-  onClose: () => void,
-) {
-  const drag = useRef<SheetDrag | null>(null)
-  // A press on the grid that may yet turn into a drag.
-  const press = useRef<{ x: number; y: number } | null>(null)
-  // The click that ends a drag over an icon must not open it.
-  const swallowClick = useRef(false)
-
-  // Back to rest, with nothing left over from a drag. Also before every
-  // opening: the sheet may still be on its way out from the last one.
-  function reset() {
-    drag.current = null
-    press.current = null
-    swallowClick.current = false
-    const sheet = sheetRef.current
-    const scrim = scrimRef.current
-    if (sheet) {
-      sheet.style.translate = ''
-      delete sheet.dataset.dragging
-      delete sheet.dataset.settling
-    }
-    if (scrim) {
-      scrim.style.opacity = ''
-      delete scrim.dataset.settling
-    }
-  }
-
-  function settled() {
-    delete sheetRef.current?.dataset.settling
-    delete scrimRef.current?.dataset.settling
-  }
-
-  function begin(y: number, t: number) {
-    const sheet = sheetRef.current
-    if (!sheet) return
-    settled()
-    drag.current = {
-      startY: y,
-      lastY: y,
-      lastT: t,
-      velocity: 0,
-      height: sheet.offsetHeight,
-    }
-    sheet.dataset.dragging = ''
-  }
-
-  function move(y: number, t: number) {
-    const d = drag.current
-    const sheet = sheetRef.current
-    if (!d || !sheet) return
-    const dt = t - d.lastT
-    if (dt > 0) d.velocity = 0.7 * ((y - d.lastY) / dt) + 0.3 * d.velocity
-    d.lastY = y
-    d.lastT = t
-    const dy = Math.max(0, y - d.startY)
-    sheet.style.translate = `0 ${dy}px`
-    if (scrimRef.current) {
-      scrimRef.current.style.opacity = String(
-        1 - Math.min(dy / d.height, 1) * 0.7,
-      )
-    }
-  }
-
-  // `letGo` is false when the gesture was taken away, not let go.
-  function end(y: number, t: number, letGo: boolean) {
-    const d = drag.current
-    if (!d) return
-    drag.current = null
-    const sheet = sheetRef.current
-    const scrim = scrimRef.current
-    delete sheet?.dataset.dragging
-    const dy = Math.max(0, y - d.startY)
-    const far = dy > Math.min(d.height / 3, 140)
-    const flicked = d.velocity > FLICK && dy > 12 && t - d.lastT < REST_MS
-    if (letGo && (far || flicked)) {
-      // The closing animation starts from where the finger let go.
-      onClose()
-      return
-    }
-    // Back up. It eases only if there is a way to go and motion is welcome;
-    // otherwise no transition would run to end the settling.
-    const eases = dy > 0 && !calm()
-    if (sheet) {
-      if (eases) sheet.dataset.settling = ''
-      sheet.style.translate = ''
-    }
-    if (scrim) {
-      if (eases) scrim.dataset.settling = ''
-      scrim.style.opacity = ''
-    }
-  }
-
-  // Has this press on the grid become a drag down? Only from the top of the
-  // grid, past a tap's slop, and more down than sideways.
-  function pulledDown(grid: HTMLElement, x: number, y: number) {
-    const p = press.current
-    if (!p) return false
-    const dx = Math.abs(x - p.x)
-    const dy = y - p.y
-    if (grid.scrollTop > 0 || dx > SLOP_PX || dy < -SLOP_PX) {
-      // A scroll or some other gesture: not ours.
-      press.current = null
-      return false
-    }
-    if (dy <= SLOP_PX || dy <= dx) return false
-    press.current = null
-    return true
-  }
-
-  // The handle and the header never scroll (touch-action: none), so pointer
-  // events carry a finger and a mouse alike.
-  const grip = {
-    onPointerDown(e: PointerEvent<HTMLDivElement>) {
-      if (e.pointerType === 'mouse' && e.button !== 0) return
-      // The buttons in the header stay buttons.
-      if (e.target instanceof Element && e.target.closest('button, a')) return
-      begin(e.clientY, e.timeStamp)
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId)
-      } catch {
-        // The pointer is gone already; its cancel ends the drag.
-      }
-    },
-    onPointerMove(e: PointerEvent<HTMLDivElement>) {
-      if (e.pointerType === 'mouse' && e.buttons === 0) {
-        end(e.clientY, e.timeStamp, false)
-        return
-      }
-      move(e.clientY, e.timeStamp)
-    },
-    onPointerUp: (e: PointerEvent<HTMLDivElement>) =>
-      end(e.clientY, e.timeStamp, true),
-    onPointerCancel: (e: PointerEvent<HTMLDivElement>) =>
-      end(e.clientY, e.timeStamp, false),
-  }
-
-  // The grid, under a mouse or a pen. A finger is handled below.
-  const grid = {
-    onPointerDown(e: PointerEvent<HTMLDivElement>) {
-      swallowClick.current = false
-      if (e.pointerType === 'touch') return
-      if (e.pointerType === 'mouse' && e.button !== 0) return
-      press.current = { x: e.clientX, y: e.clientY }
-    },
-    onPointerMove(e: PointerEvent<HTMLDivElement>) {
-      if (e.pointerType === 'touch') return
-      if (e.pointerType === 'mouse' && e.buttons === 0) {
-        press.current = null
-        end(e.clientY, e.timeStamp, false)
-        return
-      }
-      if (drag.current) return move(e.clientY, e.timeStamp)
-      if (!pulledDown(e.currentTarget, e.clientX, e.clientY)) return
-      swallowClick.current = true
-      window.getSelection()?.removeAllRanges()
-      begin(e.clientY, e.timeStamp)
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId)
-      } catch {
-        // The pointer is gone already; its cancel ends the drag.
-      }
-    },
-    onPointerUp(e: PointerEvent<HTMLDivElement>) {
-      if (e.pointerType === 'touch') return
-      press.current = null
-      end(e.clientY, e.timeStamp, true)
-    },
-    onPointerCancel(e: PointerEvent<HTMLDivElement>) {
-      if (e.pointerType === 'touch') return
-      press.current = null
-      end(e.clientY, e.timeStamp, false)
-    },
-    onClickCapture(e: MouseEvent<HTMLDivElement>) {
-      if (!swallowClick.current) return
-      swallowClick.current = false
-      if (e.detail === 0) return
-      e.preventDefault()
-      e.stopPropagation()
-    },
-  }
-
-  // The grid, under a finger. It scrolls, so the browser takes a vertical
-  // swipe for itself and cancels the pointer; the one way to keep a swipe
-  // down from the top is to refuse the first touchmove, which React's own
-  // (passive) listeners cannot do.
-  function watchTouch(node: HTMLDivElement | null) {
-    if (!node) return
-    const start = (e: TouchEvent) => {
-      const touch = e.touches.length === 1 ? e.touches[0] : undefined
-      press.current = touch ? { x: touch.clientX, y: touch.clientY } : null
-    }
-    const moved = (e: TouchEvent) => {
-      const touch = e.touches[0]
-      if (!touch) return
-      if (drag.current) {
-        if (e.cancelable) e.preventDefault()
-        move(touch.clientY, e.timeStamp)
-        return
-      }
-      if (!pulledDown(node, touch.clientX, touch.clientY)) return
-      // Too late to refuse: the browser is scrolling already.
-      if (!e.cancelable) return
-      e.preventDefault()
-      swallowClick.current = true
-      begin(touch.clientY, e.timeStamp)
-    }
-    const ended = (e: TouchEvent) => {
-      press.current = null
-      const touch = e.changedTouches[0]
-      end(
-        touch?.clientY ?? 0,
-        e.timeStamp,
-        e.type === 'touchend' && Boolean(touch),
-      )
-    }
-    node.addEventListener('touchstart', start, { passive: true })
-    node.addEventListener('touchmove', moved, { passive: false })
-    node.addEventListener('touchend', ended)
-    node.addEventListener('touchcancel', ended)
-    return () => {
-      node.removeEventListener('touchstart', start)
-      node.removeEventListener('touchmove', moved)
-      node.removeEventListener('touchend', ended)
-      node.removeEventListener('touchcancel', ended)
-    }
-  }
-
-  return { reset, settled, grip, grid, watchTouch }
-}
-
-// --------------------------------------------------------------------- light
-// The project you point at lights its own corner of the glass, in its own
-// colour. Where the glow sits and what it does on a launch go through style,
-// like a drag.
-
-// How long a finger's choice stays on the sheet after it lifts (ms).
-const LINGER_MS = 900
-
-// The middle of a project's icon, measured from the sheet's top left corner.
-function iconCentre(sheet: HTMLElement, app: HTMLElement) {
-  const from = sheet.getBoundingClientRect()
-  const icon = (
-    app.querySelector('[data-accent]') ?? app
-  ).getBoundingClientRect()
-  return {
-    x: icon.left + icon.width / 2 - from.left,
-    y: icon.top + icon.height / 2 - from.top,
-    width: from.width,
-    height: from.height,
-  }
-}
-
-function useLight(sheetRef: RefObject<HTMLDivElement | null>) {
-  const lightRef = useRef<HTMLDivElement>(null)
-  const burstRef = useRef<HTMLSpanElement>(null)
-  // The project being pointed at: by a mouse over it, a finger on it or the
-  // keyboard's focus. It finishes the phrase in the header.
-  const [pointed, setPointed] = useState<DrawerItem | null>(null)
-  const linger = useRef<number | undefined>(undefined)
-
-  useEffect(() => () => window.clearTimeout(linger.current), [])
-
-  function aim(x: number, y: number) {
-    const light = lightRef.current
-    if (!light) return
-    light.style.setProperty('--mx', `${x}px`)
-    light.style.setProperty('--my', `${y}px`)
-  }
-
-  return {
-    lightRef,
-    burstRef,
-    pointed,
-    // `at` is the project's link when the light should move to its icon: a
-    // finger or the keyboard. A mouse carries the light itself (follow).
-    point(item: DrawerItem, at?: HTMLElement) {
-      window.clearTimeout(linger.current)
-      lightRef.current?.style.setProperty('--spot-h', String(item.hue))
-      const sheet = sheetRef.current
-      if (at && sheet) {
-        const { x, y } = iconCentre(sheet, at)
-        aim(x, y)
-      }
-      setPointed(item)
-    },
-    unpoint(after = 0) {
-      window.clearTimeout(linger.current)
-      if (after === 0) setPointed(null)
-      else linger.current = window.setTimeout(() => setPointed(null), after)
-    },
-    follow(e: PointerEvent<HTMLDivElement>) {
-      if (e.pointerType !== 'mouse') return
-      const from = e.currentTarget.getBoundingClientRect()
-      aim(e.clientX - from.left, e.clientY - from.top)
-    },
-    // A project opens: its colour spreads over the sheet from its icon.
-    burst(item: DrawerItem, app: HTMLElement) {
-      const sheet = sheetRef.current
-      const ring = burstRef.current
-      if (!sheet || !ring || calm()) return
-      const { x, y, width, height } = iconCentre(sheet, app)
-      // Far enough to reach the furthest corner.
-      const r = Math.hypot(Math.max(x, width - x), Math.max(y, height - y))
-      ring.style.setProperty('--h', String(item.hue))
-      ring.style.left = `${x - r}px`
-      ring.style.top = `${y - r}px`
-      ring.style.width = ring.style.height = `${2 * r}px`
-      ring.animate(
-        [
-          { scale: 0.04, opacity: 0.9 },
-          { scale: 1, opacity: 0 },
-        ],
-        { duration: 680, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
-      )
-    },
-  }
-}
-
-// ------------------------------------------------------------------ drawer
+const opened = (memory: DrawerMemory): Opening => ({
+  memory,
+  query: '',
+  arranging: false,
+  stirred: false,
+})
 
 export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
-  const launched = useSyncExternalStore(subscribe, readLaunch, () => NO_LAUNCH)
+  const launched = useLaunch()
   // What you last asked for; until then, what the launch says.
   const [asked, setAsked] = useState<boolean | null>(null)
   const open = asked ?? launched.open
+  const [current, setCurrent] = useState<Opening | null>(null)
+  const opening = current ?? opened(launched.memory)
+  const { memory, query, arranging } = opening
+  const change = (part: Partial<Opening>) =>
+    setCurrent((was) => ({
+      ...(was ?? opened(launched.memory)),
+      stirred: true,
+      ...part,
+    }))
+
+  const [Arrange, setArrange] = useState<typeof ArrangeMode | null>(null)
+  const [said, setSaid] = useState('')
 
   const tabRef = useRef<HTMLButtonElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
   const scrimRef = useRef<HTMLDivElement>(null)
+  const fieldRef = useRef<HTMLInputElement>(null)
+  const arrangeRef = useRef<HTMLButtonElement>(null)
+  // Подреди takes Escape first, while something is lifted.
+  const escapeRef = useRef<(() => boolean) | null>(null)
   const closingForNav = useRef(false)
+  // Opened with the key: the field takes the focus, and closing gives it
+  // back to what had it.
+  const keyed = useRef<{ from: Element | null } | null>(null)
+
   const { reset, settled, grip, grid, watchTouch } = useSheetDrag(
     sheetRef,
     scrimRef,
@@ -532,35 +92,140 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
   )
   const { lightRef, burstRef, pointed, point, unpoint, follow, burst } =
     useLight(sheetRef)
+  const modifier = useModifier()
 
   function openDrawer() {
     closingForNav.current = false
     reset()
     unpoint()
+    setSaid('')
+    setCurrent(opened(readDrawerMemory()))
     setAsked(true)
   }
-  const pull = usePull(openDrawer)
-
-  // Where each group starts in the count of every project on the sheet.
-  const starts = groups.map((_, g) =>
-    groups.slice(0, g).reduce((n, group) => n + group.items.length, 0),
+  const pull = usePull(() => {
+    keyed.current = null
+    openDrawer()
+  })
+  useOpenKey(
+    open,
+    () => {
+      keyed.current = { from: document.activeElement }
+      openDrawer()
+    },
+    () => fieldRef.current?.select(),
   )
 
   useEffect(() => {
-    if (readLaunch().open) {
-      try {
-        window.sessionStorage.setItem(SEEN_KEY, '1')
-      } catch {
-        // See seenThisSession.
-      }
-    }
+    rememberLaunch()
     // A beat later: Next takes over history.replaceState in an effect of
     // its router, and a parent's effects run after a child's.
     const later = window.setTimeout(cleanUrl)
     return () => window.clearTimeout(later)
   }, [])
 
+  const all = groups.flatMap((group) => group.items)
+  useEffect(() => {
+    if (!open) return
+    rememberVisit(
+      groups.flatMap((group) => group.items),
+      launched.launcher,
+    )
+  }, [open, groups, launched.launcher])
+
   if (groups.length === 0) return null
+
+  const found = query.trim() === '' ? null : searchDrawer(all, query)
+  const sections = found
+    ? [{ id: 'found' as const, title: 'Намерени', items: found }]
+    : drawerSections(groups, {
+        pins: memory.pins,
+        // The first time the hub starts as a launcher it shows what there
+        // is, not what you did elsewhere.
+        recent:
+          launched.launcher && !memory.visit?.launcher ? [] : memory.recent,
+      })
+  const fresh = freshNews(all, memory.visit, new Date(memory.at))
+
+  function onQuery(next: string) {
+    const sheet = sheetRef.current
+    // Fewer projects must not pull the sheet, and the field with it, down.
+    if (sheet && !query)
+      sheet.style.minHeight = `${sheet.getBoundingClientRect().height}px`
+    if (sheet && !next) sheet.style.minHeight = ''
+    unpoint()
+    change({ query: next })
+  }
+
+  const links = () => [
+    ...(sheetRef.current?.querySelectorAll<HTMLElement>('[data-app]') ?? []),
+  ]
+
+  function onFieldKey(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      links()[0]?.focus()
+    } else if (e.key === 'Enter' && found) {
+      e.preventDefault()
+      links()[0]?.click()
+    }
+  }
+
+  // Letters go to the field from anywhere on the sheet; the arrows walk the
+  // grid.
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (arranging || e.defaultPrevented) return
+    if (e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.target === fieldRef.current) return
+    const letter = e.key.length === 1 && e.key !== ' '
+    if (letter || (e.key === 'Backspace' && query)) {
+      // The focus moves before the key is typed, so the field gets it.
+      fieldRef.current?.focus()
+      return
+    }
+    const apps = links()
+    const from = apps.indexOf(e.target as HTMLElement)
+    if (from < 0) {
+      if (e.key === 'ArrowDown' && e.target === sheetRef.current) {
+        e.preventDefault()
+        apps[0]?.focus()
+      }
+      return
+    }
+    const cells = layCells(sections.map((section) => section.items))
+    const to = step(cells, from, e.key)
+    if (to === undefined) return
+    e.preventDefault()
+    if (e.key === 'ArrowUp' && to === from) fieldRef.current?.focus()
+    else apps[to]?.focus()
+  }
+
+  async function startArranging() {
+    try {
+      const loaded = await loadArrange()
+      setArrange(() => loaded.Arrange)
+      unpoint()
+      change({ arranging: true, query: '' })
+    } catch {
+      setSaid('Подреждането не се зареди. Провери връзката и пробвай пак.')
+    }
+  }
+
+  function stopArranging() {
+    flushSync(() => change({ arranging: false }))
+    arrangeRef.current?.focus()
+  }
+
+  function openProject(item: DrawerItem, app: HTMLElement) {
+    burst(item, app)
+    rememberOpened(item.slug)
+    if (item.external) {
+      if (query) onQuery('')
+      return
+    }
+    closingForNav.current = true
+    setAsked(false)
+  }
 
   return (
     <Dialog.Root
@@ -580,11 +245,18 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
         style={{ viewTransitionName: 'app-drawer-trigger' }}
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-keyshortcuts="Control+K Meta+K"
         data-open={open ? '' : undefined}
         {...pull}
       >
         <span className={styles.grab} aria-hidden="true" />
-        Приложения
+        <span className={styles.tabWord}>
+          Приложения
+          {/* For people with a keyboard only (.keys). */}
+          <kbd className={styles.keys} aria-hidden="true">
+            <span className={styles.modifier}>{modifier}</span>K
+          </kbd>
+        </span>
       </button>
 
       <Dialog.Portal>
@@ -594,6 +266,7 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
           className={styles.sheet}
           data-launcher={launched.launcher ? '' : undefined}
           data-pointed={pointed ? '' : undefined}
+          data-arriving={opening.stirred ? undefined : ''}
           tabIndex={-1}
           // The title names it; there is nothing more to describe.
           aria-describedby={undefined}
@@ -601,20 +274,42 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
           // starts here should not show a ring before anything is touched.
           onOpenAutoFocus={(e) => {
             e.preventDefault()
-            sheetRef.current?.focus()
+            const first = keyed.current ? fieldRef.current : sheetRef.current
+            first?.focus()
           }}
           onCloseAutoFocus={(e) => {
             e.preventDefault()
+            const from = keyed.current?.from
+            keyed.current = null
             if (closingForNav.current) {
               closingForNav.current = false
               return
             }
-            tabRef.current?.focus({ preventScroll: true })
+            const back =
+              from instanceof HTMLElement &&
+              from.isConnected &&
+              from !== document.body
+                ? from
+                : tabRef.current
+            back?.focus({ preventScroll: true })
+          }}
+          // One step back at a time: what is lifted, then Подреди, then what
+          // you typed, then the drawer.
+          onEscapeKeyDown={(e) => {
+            if (arranging) {
+              e.preventDefault()
+              if (!escapeRef.current?.()) stopArranging()
+            } else if (query) {
+              e.preventDefault()
+              onQuery('')
+              fieldRef.current?.focus()
+            }
           }}
           onTransitionEnd={(e) => {
             if (e.target === e.currentTarget) settled()
           }}
           onPointerMove={follow}
+          onKeyDown={onKeyDown}
         >
           <div ref={lightRef} className={styles.light} aria-hidden="true">
             <span className={styles.spot} />
@@ -629,7 +324,15 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
                   <span className="sr-only">Приложенията на </span>
                   онова за
                 </Dialog.Title>
-                <Blank item={pointed} />
+                {!arranging && (
+                  <Blank
+                    item={pointed?.item ?? null}
+                    query={query}
+                    inputRef={fieldRef}
+                    onQuery={onQuery}
+                    onKeyDown={onFieldKey}
+                  />
+                )}
               </div>
               {/* One way out, named for where you are: from the launcher
                   it leads to the site, on the site it closes the drawer. */}
@@ -653,175 +356,63 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
             </div>
           </div>
 
-          <div ref={watchTouch} className={styles.body} {...grid}>
-            {groups.map((group, g) => (
-              <section
-                key={group.id}
-                aria-labelledby={`app-drawer-${group.id}`}
-              >
-                <h3
-                  id={`app-drawer-${group.id}`}
-                  className={styles.groupTitle}
-                  style={{ '--i': starts[g] } as CSSProperties}
+          {arranging && Arrange ? (
+            <Arrange
+              groups={groups}
+              pins={memory.pins}
+              escapeRef={escapeRef}
+              onPins={(pins) => {
+                writePins(pins)
+                change({ memory: { ...memory, pins } })
+              }}
+              onDone={stopArranging}
+            />
+          ) : (
+            <Shelves
+              sections={sections}
+              fresh={fresh}
+              pointed={pointed}
+              typed={found !== null}
+              bodyRef={watchTouch}
+              grid={grid}
+              onPoint={point}
+              onUnpoint={unpoint}
+              onOpen={openProject}
+              arrange={
+                <Button
+                  ref={arrangeRef}
+                  variant="quiet"
+                  size="sm"
+                  className={styles.arrange}
+                  onPointerEnter={() => void loadArrange().catch(() => {})}
+                  onFocus={() => void loadArrange().catch(() => {})}
+                  onClick={() => void startArranging()}
                 >
-                  {group.title}
-                </h3>
-                <ul className={styles.grid}>
-                  {group.items.map((item, n) => (
-                    <li
-                      key={item.slug}
-                      className={styles.cell}
-                      style={{ '--i': starts[g] + n } as CSSProperties}
-                    >
-                      <App
-                        item={item}
-                        pointed={pointed?.slug === item.slug}
-                        onPoint={(at) => point(item, at)}
-                        onUnpoint={unpoint}
-                        onOpen={(app) => {
-                          burst(item, app)
-                          if (item.external) return
-                          closingForNav.current = true
-                          setAsked(false)
-                        }}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
+                  Подреди
+                </Button>
+              }
+            />
+          )}
+
+          {/* Подреди has one of its own, for its own news. */}
+          {!arranging && (
+            <p role="status" className="sr-only">
+              {found ? foundWords(found) : said}
+            </p>
+          )}
+          {said && !arranging && (
+            <p className={styles.note} aria-hidden="true">
+              {said}
+            </p>
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
   )
 }
 
-// The blank after "онова за" in the header: a rule until a project is
-// pointed at, then that project's за-фраза in its colour. For the eye only;
-// every link says its whole phrase in its own name.
-function Blank({ item }: { item: DrawerItem | null }) {
-  const ref = useRef<HTMLSpanElement>(null)
-
-  // A за-фраза too long for what the header has left is scaled to fit it.
-  useLayoutEffect(() => {
-    const blank = ref.current
-    const noun = blank?.firstElementChild
-    if (!blank || !item || !(noun instanceof HTMLElement)) return
-    const room = blank.clientWidth
-    const needs = noun.offsetWidth
-    noun.style.scale = needs > room && needs > 0 ? String(room / needs) : ''
-  }, [item])
-
-  return (
-    <span ref={ref} className={styles.blank} aria-hidden="true">
-      {item ? (
-        <span key={item.slug} className={styles.noun} {...accent(item.hue)}>
-          {item.za}
-        </span>
-      ) : (
-        <span className={styles.rule} />
-      )}
-    </span>
-  )
-}
-
-// One project: its icon and, under it, its за-фраза. What is live opens
-// where it lives, in a new tab, so the drawer stays ready behind it. What is
-// not goes to its page here and closes the drawer.
-function App({
-  item,
-  pointed,
-  onPoint,
-  onUnpoint,
-  onOpen,
-}: {
-  item: DrawerItem
-  pointed: boolean
-  // With the link itself when the light should move to its icon.
-  onPoint: (at?: HTMLElement) => void
-  onUnpoint: (after?: number) => void
-  onOpen: (app: HTMLElement) => void
-}) {
-  // A mouse points by being over it, a finger by pressing it (and the
-  // choice lingers a moment after it lifts), the keyboard by its focus.
-  const pointing = {
-    'data-pointed': pointed ? '' : undefined,
-    onPointerEnter: (e: PointerEvent<HTMLAnchorElement>) => {
-      if (e.pointerType === 'mouse') onPoint()
-    },
-    onPointerLeave: (e: PointerEvent<HTMLAnchorElement>) => {
-      if (e.pointerType === 'mouse') onUnpoint()
-    },
-    onPointerDown: (e: PointerEvent<HTMLAnchorElement>) => {
-      if (e.pointerType !== 'mouse') onPoint(e.currentTarget)
-    },
-    onPointerUp: (e: PointerEvent<HTMLAnchorElement>) => {
-      if (e.pointerType !== 'mouse') onUnpoint(LINGER_MS)
-    },
-    onPointerCancel: (e: PointerEvent<HTMLAnchorElement>) => {
-      if (e.pointerType !== 'mouse') onUnpoint(LINGER_MS)
-    },
-    onFocus: (e: { currentTarget: HTMLAnchorElement }) => {
-      if (e.currentTarget.matches(':focus-visible')) onPoint(e.currentTarget)
-    },
-    onBlur: () => onUnpoint(),
-    onClick: (e: MouseEvent<HTMLAnchorElement>) => onOpen(e.currentTarget),
-  }
-  const inside = (
-    <>
-      <span className={styles.iconWrap}>
-        <ProjectIcon icon={item.icon} hue={item.hue} />
-        <StaysHere item={item} />
-      </span>
-      <span className={styles.label}>{item.za}</span>
-    </>
-  )
-
-  // Not draggable: a mouse that drags an icon drags the sheet.
-  if (item.external) {
-    return (
-      <a
-        href={item.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={item.actionLabel}
-        className={styles.app}
-        draggable={false}
-        {...pointing}
-      >
-        {inside}
-      </a>
-    )
-  }
-  return (
-    <Link
-      href={item.href}
-      aria-label={item.actionLabel}
-      className={styles.app}
-      draggable={false}
-      {...pointing}
-    >
-      {inside}
-    </Link>
-  )
-}
-
-// The small mark on the corner of a project that does not open from here,
-// and why: it runs on a computer, or it is not out yet. The word is in the
-// link's name and, for a mouse, in the mark's title.
-function StaysHere({ item }: { item: DrawerItem }) {
-  if (item.external) return null
-  const unfinished = item.status === 'building' || item.status === 'experiment'
-  return (
-    <span className={styles.badge} title={item.hint} aria-hidden="true">
-      {item.type === 'desktop' ? (
-        <DesktopIcon weight="bold" />
-      ) : unfinished ? (
-        <HammerIcon weight="bold" />
-      ) : (
-        <InfoIcon weight="bold" />
-      )}
-    </span>
-  )
+function foundWords(found: readonly DrawerItem[]) {
+  if (found.length === 0) return 'Няма такъв проект.'
+  const first = `Enter отваря онова за ${found[0].za}.`
+  return found.length === 1 ? first : `${first} Намерени: ${found.length}.`
 }
