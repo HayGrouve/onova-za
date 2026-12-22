@@ -82,6 +82,16 @@
   outline: 3px solid var(--foreground);
 }
 
+/* Below the wide layout it keeps a line of its own: run in, it falls on the
+   next line in one font and not in the other, and the list jumps when Sofia
+   Sans arrives. */
+@media (max-width: 63.99rem) {
+  .more {
+    display: block;
+    width: max-content;
+  }
+}
+
 /* On top of the row, 44px tall. */
 .open {
   position: relative;
@@ -141,6 +151,8 @@
     font-size: 1.0625rem;
   }
   .pitch {
-    max-width: 40rem;
+    /* Two lines for almost every pitch, in the fallback font as well, so
+       nothing moves when Sofia Sans arrives. */
+    max-width: 29rem;
   }
 }
