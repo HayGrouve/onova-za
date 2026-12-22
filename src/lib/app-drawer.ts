@@ -59,7 +59,7 @@ function toDrawerItem(p: Project): DrawerItem {
     slug: p.slug,
     za: p.za,
     name: p.name,
-    search: [p.en.za, ...(p.search ?? [])],
+    search: [p.en.za, ...p.search],
     hue: p.hue,
     silhouette: p.silhouette,
     status: p.status,

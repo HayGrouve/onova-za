@@ -135,26 +135,28 @@ test.describe('Подреди', () => {
     await remember(page, pinned('onova-za-kafeto', 'dictum', 'a-el-key'))
     await openDrawer(page)
     await arrange(page)
+    // Whichever stands first today.
+    const first = await words(page, 'Мои').first().innerText()
 
     // Down from the pins to the first project, Enter pins it.
     await tile(page, 'кафето').focus()
     await page.keyboard.press('ArrowDown')
-    await expect(tile(page, 'сметката')).toBeFocused()
+    await expect(tile(page, first)).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(tile(page, 'сметката')).toBeFocused()
+    await expect(tile(page, first)).toBeFocused()
     await expect(words(page, 'Закачени')).toHaveText([
       'кафето',
       'приказките',
       'мебелите',
-      'сметката',
+      first,
     ])
 
     // It is lifted: the arrows move it, and the focus stays with it.
     await page.keyboard.press('ArrowLeft')
     await page.keyboard.press('ArrowLeft')
-    await expect(status(page)).toHaveText('Онова за сметката: място 2 от 4.')
+    await expect(status(page)).toHaveText(`Онова за ${first}: място 2 от 4.`)
     await page.keyboard.press('Home')
-    await expect(status(page)).toHaveText('Онова за сметката: място 1 от 4.')
+    await expect(status(page)).toHaveText(`Онова за ${first}: място 1 от 4.`)
     // Space puts it down, and the arrows walk again.
     await page.keyboard.press('Space')
     await expect(status(page)).toContainText('е оставено, място 1 от 4')
@@ -167,7 +169,7 @@ test.describe('Подреди', () => {
     await page.keyboard.press('End')
     await page.keyboard.press('Escape')
     await expect(words(page, 'Закачени')).toHaveText([
-      'сметката',
+      first,
       'кафето',
       'приказките',
       'мебелите',
@@ -180,7 +182,7 @@ test.describe('Подреди', () => {
     await page.keyboard.press('Escape')
     await expect(drawer(page)).toBeHidden()
     expect(await pinsKept(page)).toEqual([
-      'onova-za-smetkata',
+      expect.any(String),
       'onova-za-kafeto',
       'dictum',
       'a-el-key',
@@ -399,6 +401,83 @@ test.describe('Подреди', () => {
       ).toEqual([])
     }
   })
+
+  test('never breaks a word of the chosen name, from 320px up', async ({
+    page,
+  }) => {
+    await remember(page, pinned('onova-za-kafeto'))
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 740 })
+      await openDrawer(page)
+      await arrange(page)
+      for (const za of ['приказките', 'детската градина']) {
+        await tile(page, za).click()
+        const name = drawer(page)
+          .getByRole('group', { name: `Онова за ${za}` })
+          .getByText(za, { exact: true })
+        const { lines, right } = await name.evaluate((el) => {
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          const rects = [...range.getClientRects()]
+          return {
+            lines: new Set(rects.map((r) => Math.round(r.top))).size,
+            right: Math.max(...rects.map((r) => r.right)),
+          }
+        })
+        expect(lines, `${za} at ${width}`).toBeLessThanOrEqual(
+          za.split(' ').length,
+        )
+        expect(right, `${za} at ${width}`).toBeLessThanOrEqual(width)
+      }
+    }
+  })
+
+  test('large text wraps the header and the bar, and covers nothing', async ({
+    page,
+    isMobile,
+  }) => {
+    // The site's own header is wider than a phone at these sizes, and a phone
+    // then lays the whole page out wider. The sheet is the same in both.
+    test.skip(isMobile, 'the same sheet at the same width as on a computer')
+    await page.setViewportSize({ width: 390, height: 740 })
+    await remember(page, pinned('onova-za-kafeto'))
+    for (const root of [21, 32]) {
+      await page.goto('/')
+      await page.addStyleTag({
+        content: `html { font-size: ${root}px !important }`,
+      })
+      await trigger(page).focus()
+      await page.keyboard.press('Enter')
+      await atRest(page)
+      const check = async (where: string) => {
+        const wrong = await drawer(page).evaluate((sheet) => {
+          const title = document.createRange()
+          title.selectNodeContents(sheet.querySelector('h2')!.lastChild!)
+          const t = title.getBoundingClientRect()
+          const buttons = [...sheet.querySelectorAll('button')].filter(
+            (b) => !b.closest('#app-drawer-body'),
+          )
+          return buttons.flatMap((b) => {
+            const r = b.getBoundingClientRect()
+            const off = r.left < 0 || r.right > window.innerWidth
+            const over =
+              r.left < t.right &&
+              r.right > t.left &&
+              r.top < t.bottom &&
+              r.bottom > t.top
+            return off || over
+              ? [b.getAttribute('aria-label') ?? b.innerText]
+              : []
+          })
+        })
+        expect(wrong, `${where} at ${root}px`).toEqual([])
+      }
+      await check('open')
+      await drawer(page).getByRole('button', { name: 'Подреди' }).click()
+      await tile(page, 'приказките').click()
+      await check('Подреди')
+    }
+  })
 })
 
 test.describe('последно отваряни', () => {
@@ -413,6 +492,7 @@ test.describe('последно отваряни', () => {
     await openDrawer(page)
     const headings = drawer(page).getByRole('heading', { level: 3 })
     await expect(headings).toHaveText(['Мои', 'За клиенти'])
+    const own = await words(page, 'Мои').allInnerTexts()
 
     const popup = page.waitForEvent('popup')
     await drawer(page)
@@ -437,9 +517,14 @@ test.describe('последно отваряни', () => {
       'кухнята',
     ])
     // The grid under it is whole, in its own order.
-    await expect(section(page, 'Мои').getByRole('link').first()).toHaveText(
-      'сметката',
-    )
+    await expect(words(page, 'Мои')).toHaveText(own)
+    // And Подреди is about that grid, not about the last opened.
+    await expect(
+      section(page, 'Последно отваряни').getByRole('button'),
+    ).toHaveCount(0)
+    await expect(
+      section(page, 'Мои').getByRole('button', { name: 'Подреди' }),
+    ).toBeVisible()
   })
 
   test('are left out when the pins hold them all, and in the first launcher', async ({
@@ -601,10 +686,24 @@ test.describe('the keyboard', () => {
   test('the arrows walk the grid both ways and back to the field', async ({
     page,
   }) => {
+    // Two rows of pins, so a new project moves nothing here.
+    await remember(
+      page,
+      pinned(
+        'onova-za-smetkata',
+        'onova-za-imotite',
+        'onova-za-kuhnyata',
+        'spisak-za-kamping',
+        'onova-za-kafeto',
+        'dictum',
+      ),
+    )
     await openDrawer(page)
     const at = (za: string) =>
       expect(
-        drawer(page).getByRole('link', { name: new RegExp(`за ${za}`) }),
+        section(page, 'Закачени').getByRole('link', {
+          name: new RegExp(`за ${za}`),
+        }),
       ).toBeFocused()
     await page.keyboard.press('ArrowDown')
     await at('сметката')
@@ -612,15 +711,42 @@ test.describe('the keyboard', () => {
     await at('имотите')
     await page.keyboard.press('ArrowDown')
     await at('приказките')
+    // Out of the pins into the next group, and back.
     await page.keyboard.press('ArrowDown')
-    await at('мебелите')
+    await expect(section(page, 'Мои').locator('a:focus')).toHaveCount(1)
     await page.keyboard.press('ArrowUp')
+    await expect(
+      section(page, 'Закачени').locator('li:nth-child(n + 5) a:focus'),
+    ).toHaveCount(1)
     await page.keyboard.press('ArrowUp')
-    await at('имотите')
+    await expect(
+      section(page, 'Закачени').locator('li:nth-child(-n + 4) a:focus'),
+    ).toHaveCount(1)
     await page.keyboard.press('ArrowUp')
     await expect(drawer(page).getByRole('textbox')).toBeFocused()
     await page.keyboard.press('ArrowDown')
     await at('сметката')
+  })
+
+  test('"онова за" alone picks nothing, and Latin letters find Cyrillic', async ({
+    page,
+  }) => {
+    await openDrawer(page)
+    const links = drawer(page).getByRole('link')
+    for (const typed of ['z', 'onova za']) {
+      await page.keyboard.type(typed)
+      await expect(drawer(page).getByRole('textbox')).toHaveValue(typed)
+      await expect(links).toHaveCount(projectSlugs.length)
+      await page.keyboard.press('Enter')
+      await expect(drawer(page)).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(drawer(page).getByRole('textbox')).toHaveValue('')
+    }
+    await page.keyboard.type('zzz')
+    await expect(links).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await page.keyboard.type('kuhnqta')
+    await expect(links).toHaveText(['кухнята'])
   })
 
   test('finds a project by what it is about', async ({ page }) => {

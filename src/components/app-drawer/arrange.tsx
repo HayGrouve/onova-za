@@ -340,36 +340,38 @@ export function Arrange({
             aria-label={`Онова за ${chosen.za}`}
           >
             <span className={styles.chosen}>{chosen.za}</span>
-            <Button
-              variant="secondary"
-              size="icon"
-              className={styles.tool}
-              aria-label={`Премести онова за ${chosen.za} по-напред`}
-              aria-disabled={chosenAt <= 0}
-              onClick={() => chosenAt > 0 && move(lifted.slug, chosenAt - 1)}
-            >
-              <CaretLeftIcon weight="bold" aria-hidden="true" />
-            </Button>
-            <Button
-              variant="secondary"
-              size="icon"
-              className={styles.tool}
-              aria-label={`Премести онова за ${chosen.za} по-назад`}
-              aria-disabled={chosenAt >= pins.length - 1}
-              onClick={() =>
-                chosenAt < pins.length - 1 && move(lifted.slug, chosenAt + 1)
-              }
-            >
-              <CaretRightIcon weight="bold" aria-hidden="true" />
-            </Button>
-            <Button
-              variant="secondary"
-              className={styles.tool}
-              aria-label={`Откачи онова за ${chosen.za}`}
-              onClick={() => unpin(lifted.slug)}
-            >
-              Откачи
-            </Button>
+            <div className={styles.moves}>
+              <Button
+                variant="secondary"
+                size="icon"
+                className={styles.tool}
+                aria-label={`Премести онова за ${chosen.za} по-напред`}
+                aria-disabled={chosenAt <= 0}
+                onClick={() => chosenAt > 0 && move(lifted.slug, chosenAt - 1)}
+              >
+                <CaretLeftIcon weight="bold" aria-hidden="true" />
+              </Button>
+              <Button
+                variant="secondary"
+                size="icon"
+                className={styles.tool}
+                aria-label={`Премести онова за ${chosen.za} по-назад`}
+                aria-disabled={chosenAt >= pins.length - 1}
+                onClick={() =>
+                  chosenAt < pins.length - 1 && move(lifted.slug, chosenAt + 1)
+                }
+              >
+                <CaretRightIcon weight="bold" aria-hidden="true" />
+              </Button>
+              <Button
+                variant="secondary"
+                className={styles.tool}
+                aria-label={`Откачи онова за ${chosen.za}`}
+                onClick={() => unpin(lifted.slug)}
+              >
+                Откачи
+              </Button>
+            </div>
           </div>
         )}
       </div>

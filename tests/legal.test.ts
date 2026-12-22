@@ -56,8 +56,12 @@ describe('legal pages', () => {
     const privacy = read('app/poveritelnost/page.tsx')
     expect(read('content/legal/imotite.tsx')).toContain("id: 'imotite'")
     expect(privacy).toContain('imotitePrivacy,')
-    expect(privacy).toContain('kampinga.onovaza.com')
-    expect(hostedElsewhere).toEqual(['imotite', 'kampinga'])
+    for (const name of hostedElsewhere) {
+      const covered =
+        privacy.includes(`${name}Privacy,`) ||
+        privacy.includes(`${name}.onovaza.com`)
+      expect(covered, `${name} on /poveritelnost`).toBe(true)
+    }
   })
 
   it('formats the effective date in Bulgarian', () => {

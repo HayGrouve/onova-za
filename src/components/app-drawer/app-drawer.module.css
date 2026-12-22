@@ -231,8 +231,9 @@
   --w: min(100vw, 32rem);
   --pad: 1rem;
   --col-gap: 0.25rem;
-  --project-icon-size: clamp(3.25rem, 15.5vw, 4rem);
   --col: calc((var(--w) - 2 * var(--pad) - 3 * var(--col-gap)) / 4);
+  /* With large text the column is what there is. */
+  --project-icon-size: min(clamp(3.25rem, 15.5vw, 4rem), var(--col));
   --line: calc(var(--pad) + (var(--col) - var(--project-icon-size)) / 2);
 
   position: fixed;
@@ -400,12 +401,22 @@
   cursor: grabbing;
 }
 
+/* With large text the way out goes to a line of its own, on the right. */
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.5rem;
   min-height: 2.75rem;
+}
+.ways {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ways:empty {
+  display: none;
 }
 
 /* The wordmark, as in the header, and after it the blank that every icon
@@ -413,11 +424,14 @@
 .phrase {
   flex: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.26em;
-  min-width: 0;
+  gap: 0 0.26em;
+  /* Never narrower than "онова за". */
+  min-width: min-content;
   font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: 1.75rem;
+  /* "онова за" is 5.7 letters wide: never wider than the sheet. */
+  font-size: min(1.75rem, calc((var(--w) - 2 * var(--line)) / 5.8));
   font-weight: 800;
   font-stretch: 100%;
   line-height: 1;
@@ -427,6 +441,8 @@
 .mark {
   flex: none;
   font: inherit;
+  /* A heading is balanced, and that lets it wrap again. */
+  white-space: nowrap;
 }
 /* What is left of the line, and the rule the words in it stand on. Every
    за-фраза is set as wide as the blank by the component, like the nouns on
@@ -436,7 +452,9 @@
   flex: 1;
   display: grid;
   align-items: baseline;
-  min-width: 0;
+  /* Too little left for a word: it goes under the mark. */
+  min-width: 3.5rem;
+  contain: inline-size;
 }
 /* The noun and the field share one line, whichever of them is there, so
    the letters stand on the line of "онова за" and the rule stays put. */
@@ -511,8 +529,13 @@
 /* The name of a group and, on the first one, the way into Подреди. */
 .groupHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+}
+/* "Ново" on the icon under it stays clear of the rule under the word. */
+.groupHead[data-tools] {
+  padding-bottom: 0.375rem;
 }
 /* Its word, not its edge, ends where the last icon of a row does. */
 .arrange {
@@ -588,7 +611,8 @@
    It is in the link's name too. */
 .fresh {
   position: absolute;
-  top: -0.375rem;
+  /* On the edge of the tile, clear of the shape in it. */
+  top: -0.75rem;
   right: -0.625rem;
   z-index: 1;
   padding: 0.1875rem 0.3125rem;
@@ -602,7 +626,7 @@
 
 /* The last few you opened: a way back, quieter than the grid under it. */
 .body [data-section='recent'] .grid {
-  --project-icon-size: 2.5rem;
+  --project-icon-size: min(2.5rem, var(--col));
 }
 [data-section='recent'] .app {
   gap: 0.25rem;
@@ -625,6 +649,15 @@
   font-size: 0.9375rem;
   line-height: 1.4;
   hyphens: manual;
+}
+/* For whoever has keys to search with. */
+.note .forKeys {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .note .forKeys {
+    display: inline;
+  }
 }
 .note {
   position: relative;
@@ -671,6 +704,9 @@
   .sheet {
     --pad: 0.5rem;
     --col-gap: 0.125rem;
+  }
+  .phrase {
+    font-size: 1.5rem;
   }
   .label {
     font-size: 0.75rem;

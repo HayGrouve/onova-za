@@ -144,7 +144,7 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
 
   if (groups.length === 0) return null
 
-  const found = query.trim() === '' ? null : searchDrawer(all, query)
+  const found = searchDrawer(all, query)
   const sections = found
     ? [{ id: 'found' as const, title: 'Намерени', items: found }]
     : drawerSections(groups, {
@@ -356,31 +356,33 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
                   />
                 )}
               </div>
-              {arranging && (
-                <Button
-                  ref={doneRef}
-                  size="sm"
-                  className={styles.done}
-                  onClick={stopArranging}
-                >
-                  Готово
-                </Button>
-              )}
-              {/* One way out, named for where you are: on the site the X
+              <div className={styles.ways}>
+                {arranging && (
+                  <Button
+                    ref={doneRef}
+                    size="sm"
+                    className={styles.done}
+                    onClick={stopArranging}
+                  >
+                    Готово
+                  </Button>
+                )}
+                {/* One way out, named for where you are: on the site the X
                   closes the drawer; from the launcher the way leads to the
                   site and stands at the foot, by the thumb. */}
-              {!launched.launcher && (
-                <Dialog.Close asChild>
-                  <Button
-                    variant="quiet"
-                    size="icon"
-                    className={styles.close}
-                    aria-label="Затвори"
-                  >
-                    <XIcon weight="bold" aria-hidden="true" />
-                  </Button>
-                </Dialog.Close>
-              )}
+                {!launched.launcher && (
+                  <Dialog.Close asChild>
+                    <Button
+                      variant="quiet"
+                      size="icon"
+                      className={styles.close}
+                      aria-label="Затвори"
+                    >
+                      <XIcon weight="bold" aria-hidden="true" />
+                    </Button>
+                  </Dialog.Close>
+                )}
+              </div>
             </div>
           </div>
 
@@ -438,7 +440,12 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
             bg={null}
             en={
               <p lang="en" className={styles.note}>
-                This list is in Bulgarian. Search it in English if you like.
+                This list is in Bulgarian.
+                {/* A finger cannot start a search (.field). */}
+                <span className={styles.forKeys}>
+                  {' '}
+                  Search it in English if you like.
+                </span>
               </p>
             }
           />

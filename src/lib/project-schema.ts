@@ -202,10 +202,11 @@ export const projectSchema = z
     // Контурът: the shape painted on the Табло that this project hangs on, and
     // the glyph on its icon in the app drawer (src/lib/silhouettes.ts).
     silhouette: z.enum(SILHOUETTE_NAMES),
-    // More words that find it in the app drawer, Bulgarian and English: what
-    // people would call the thing. Only what its page already says; the name,
-    // the за-фраза and en.za find it anyway.
-    search: z.array(z.string().trim().min(3).max(24)).min(1).max(8).optional(),
+    // Words that find it in the app drawer, Bulgarian and English: what people
+    // would type for the thing. Only what it really does; the name, the
+    // за-фраза and en.za find it anyway. A longer form finds the shorter one
+    // (дивани for диван), Latin letters find Cyrillic (lib/drawer-search).
+    search: z.array(z.string().trim().min(3).max(24)).min(1).max(20),
     // Left out when the project has nothing worth a screenshot, like an app
     // that runs from a hotkey. Its label and page header are then text only.
     cover: shot.optional(),
