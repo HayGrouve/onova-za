@@ -495,13 +495,14 @@ test('no words lie on a screen, from a tablet to a small laptop', async ({
 }) => {
   test.skip(isMobile, 'sets its own sizes')
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const width of [640, 768, 820, 912, 1023, 1024, 1100]) {
-    await page.setViewportSize({ width, height: 1180 })
-    for (const path of ['/', '/za-men', '/en', ...projectPages]) {
-      await page.goto(path)
-      await page.addStyleTag({
-        content: '* { content-visibility: visible !important }',
-      })
+  for (const path of ['/', '/za-men', '/en', ...projectPages]) {
+    await page.goto(path)
+    await page.addStyleTag({
+      content: '* { content-visibility: visible !important }',
+    })
+    // Loaded once and resized: the layout is all CSS.
+    for (const width of [640, 768, 820, 912, 1023, 1024, 1100]) {
+      await page.setViewportSize({ width, height: 1180 })
       const over = await page.evaluate(async () => {
         await document.fonts.ready
         const screens = [...document.querySelectorAll('main [data-screen]')]

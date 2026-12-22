@@ -1,6 +1,7 @@
 import { defineProject } from '@/lib/project-schema'
 
 import cover from './cover.webp'
+import listPhone from './list-phone.webp'
 import listing from './listing.webp'
 import search from './search.webp'
 import searchPhone from './search-phone.webp'
@@ -54,6 +55,10 @@ export default defineProject({
     src: cover,
     frame: 'browser',
     alt: 'Вили за продан в област Габрово: списък със снимки, площ, двор и цена на м², а до него карта с кръгове по села, оцветени по цена на м².',
+    onPhone: {
+      src: listPhone,
+      alt: 'Четири вили за продан в Ловеч на телефон: снимка, площ, двор и цена на м² за всяка, от 30 000 € нагоре, а долу е бутонът „Карта“.',
+    },
   },
   screens: [
     {
@@ -68,7 +73,6 @@ export default defineProject({
         caption:
           'Избираш какво търсиш, както в imot.bg, и всички обяви влизат вътре.',
       },
-      hangsOnPhone: true,
     },
     {
       src: listing,

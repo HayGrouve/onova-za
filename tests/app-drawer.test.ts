@@ -116,7 +116,7 @@ describe('drawerSections', () => {
   it('shows the last opened after the pins and moves nothing for them', () => {
     expect(slugs(['dictum'], ['a-el-key', 'dictum']).slice(0, 3)).toEqual([
       ['pins', ['dictum']],
-      ['recent', ['a-el-key', 'dictum']],
+      ['recent', ['a-el-key']],
       ['own', own.filter((s) => s !== 'dictum')],
     ])
   })

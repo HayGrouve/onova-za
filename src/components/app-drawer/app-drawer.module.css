@@ -538,8 +538,10 @@
   padding-bottom: 0.375rem;
 }
 /* Its word, not its edge, ends where the last icon of a row does. */
+/* A full touch, in the room of the title. */
 .arrange {
-  margin: -0.5rem calc(var(--line) - var(--pad) - 0.25rem) -0.125rem 0;
+  min-height: 2.75rem;
+  margin: -0.75rem calc(var(--line) - var(--pad) - 0.25rem) -0.375rem 0;
 }
 
 .groupTitle {

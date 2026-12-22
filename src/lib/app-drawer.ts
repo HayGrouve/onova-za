@@ -107,22 +107,21 @@ const find = (items: readonly DrawerItem[], slugs: readonly string[]) =>
 
 // The drawer as you left it: what you pinned, in your order, then the last
 // few you opened, then the rest in registry order. A pinned project stands
-// only among the pins; the row of the last opened is a second way to reach
-// what the grid already has, so it goes when the pins hold all of it. Slugs
-// of projects that are gone are passed over.
+// only among the pins, which are nearer than the row of the last opened, so
+// that row holds the others. Slugs of projects that are gone are passed over.
 export function drawerSections(
   groups: readonly DrawerGroup[],
   { pins, recent }: Pick<DrawerMemory, 'pins' | 'recent'>,
 ): DrawerSection[] {
   const all = groups.flatMap((group) => group.items)
   const pinned = find(all, pins)
-  const opened = find(all, recent)
+  const opened = find(all, recent).filter((item) => !pinned.includes(item))
   const sections: DrawerSection[] = [
     { id: 'pins', title: 'Закачени', items: pinned },
     {
       id: 'recent',
       title: 'Последно отваряни',
-      items: opened.every((item) => pinned.includes(item)) ? [] : opened,
+      items: opened,
     },
     ...groups.map((group) => ({
       ...group,
