@@ -36,7 +36,7 @@ pnpm new:project onova-za-kuhnyata "кухнята"
 4. Set `seo.title` (about 50 characters, what people would search for) if the default `{name}: {pitch}` is longer.
 5. That's it: the project appears on the homepage, the index, related projects, the sitemap, structured data and gets its own OG image.
 
-Four fields decide how it hangs on the home page: `silhouette` is its painted outline (it starts on `box`; draw its own in `src/lib/silhouettes.ts`, see `docs/design-system.md`), `cover` puts a screen on it and `cover.frame` says how much room it takes, and `owner` decides between За клиенти and Приложения. The rest is `src/lib/board.ts`. The order in `src/content/registry.ts` is the order everywhere.
+Four fields decide how it hangs on the home page: `silhouette` is its painted outline (it starts on `box`; draw its own in `src/lib/silhouettes.ts`, see `docs/design-system.md`), `cover` puts a screen on it and `cover.frame` says how much room it takes (a client's can hang a phone capture on a phone instead: `onPhone: true` on one of its `screens`), and `owner` decides between За клиенти and Приложения. The rest is `src/lib/board.ts`. The order in `src/content/registry.ts` is the order everywhere.
 
 Slugs use the official Bulgarian transliteration (`kuhnyata`, not `kuhnqta`); a product's own Latin name wins (`dictum`).
 

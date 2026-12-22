@@ -23,7 +23,7 @@ Separate with space or a change of paint. If a line is needed it is 3px or more.
 
 Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project starts with `box` until it has its own.
 
-**A new shape**: one solid mass about 250 units tall, cuts about 14 units wide, corners about 10, no thin lines. Add `w`, `h`, the path `d` and two spots, `phone` and `wide`: where a screen hangs (`x`, `y`, `w` in the shape's units, `tilt` up to 3 degrees). It must read at 200px and at 64px with no label, and still read with the screen on it, so the screen covers less than half. `tests/board.test.ts` checks that every project has a shape of its own and that no screen covers too much.
+**A new shape**: one solid mass about 250 units tall, cuts about 14 units wide, corners about 10, no thin lines. Add `w`, `h`, the path `d` and two spots, `phone` and `wide`: where a screen hangs (`x`, `y`, `w` in the shape's units, `tilt` up to 3 degrees). It must read at 200px and at 64px with no label, and still read with the screen on it, so the screen covers less than half. `tests/board.test.ts` checks that every project has a shape of its own and that no screen covers more than half of the paint. Every path is in the page once, in `<ContourSheet>` (root layout); a `Silhouette` points at it with `<use>`.
 
 ```tsx
 <Silhouette name={p.silhouette} className="w-16 text-contour" />   // the shape alone, in currentColor
@@ -33,9 +33,9 @@ Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project 
 <Plate as="section"><div className="shell">...</div></Plate>      // a sheet
 ```
 
-- **`Hanging`** (`components/board/hanging.tsx`): give it a width, the height follows. `sizes` is the width of the screenshot itself. `role`: `board` in a list (default), `stage` on the hero, `cover` on the project's own page. `eager` for the one above the fold. No cover: the outline stays empty, on purpose. Put `data-hangs` on whatever should make it swing when pointed at.
-- **`Noun`** fills its container, or `--noun-w`. The face has a width axis, so `src/lib/stretch.ts` solves `font-stretch` on the server and nothing moves in the browser. Always with "онова за" before it, visible or `sr-only`.
-- **`BoardItem`** is the only way to show a project in a list of pictures. On a phone the hanging and the words stand side by side, alternating. On a wide screen `layout="side"` puts the words beside, `"under"` below. "Повече" covers the whole item; "Отвори" or "Свали" lies on top. It says a Статус only when it is not "На живо". One per project on a page.
+- **`Hanging`** (`components/board/hanging.tsx`): give it a width, the height follows. `sizes` is the width of the screenshot itself. `role`: `board` in a list (default), `stage` on the hero, `cover` on the project's own page. `eager` for the one above the fold. No cover: the outline stays empty, on purpose. Put `data-hangs` on whatever should make it swing when pointed at. `phone={{ shot, sizes }}` hangs another picture on a phone; `phoneCover(project)` finds the one marked `onPhone` in `screens`.
+- **`Noun`** fills its container, or `--noun-w`. The face has a width axis, so `src/lib/stretch.ts` solves `font-stretch` on the server and nothing moves in the browser. A word too long for the narrowest letters is set smaller too (`fit`), so all 28 letters the schema allows stay in the blank. For a noun on one line of your own, `nounStyle(za)`. Always with "онова за" before it, visible or `sr-only`.
+- **`BoardItem`** is the only way to show a project in a list of pictures. On a phone the hanging and the words stand side by side, alternating. On a wide screen `layout="side"` puts the words beside, `"under"` below. "Повече" covers the whole item; "Отвори" or "Свали" lies on top. It says a Статус only when it is not "На живо". One per project on a page. `large` is for client work: on a phone its screen is half as wide as the page.
 - **`Plate`**: a full-width `<section>` by default, also `main` or `div`. Put a `shell` inside. A page whose last thing is a plate, or a shape standing on the footer, marks it `data-flush` so the footer comes right up to it.
 - `src/lib/board.ts` makes the rows of the home page from the data: a big and a small screen in each, as wide as their screens need. Nothing is placed by hand.
 
@@ -85,8 +85,8 @@ Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project 
 
 ## Header and footer
 
-- **Header** (`site-header.tsx`): sticky, painted like the board, 56px (`--header-h`). Wordmark, Проекти, За мен, English (from a tablet up; on a phone it is in the footer), then the Акаунт slot: "Вход" signed out, a disc with your initial and "Акаунт" signed in, one width in both. The current section stands on a thick bar and has `aria-current`. One line at 360px, every target 44px, never a hamburger.
-- Because it is sticky: `html` has `scroll-padding-top`, so anchors and focus land below it (WCAG 2.4.11). A sticky sidebar uses `sticky-below-header`. A sticky bottom bar must add matching `scroll-padding-bottom`.
+- **Header** (`site-header.tsx`): sticky, painted like the board, 56px (`--header-h`). Wordmark, Проекти, За мен, English (from a tablet up; on a phone it is in the footer), then the Акаунт slot: "Вход" signed out, a disc with your initial and "Акаунт" signed in, one width in both. The current section stands on a thick bar and has `aria-current`. One line from 320px up, every target 44px, never a hamburger.
+- Because it is sticky: `html` has `scroll-padding-top`, so anchors and focus land below it (WCAG 2.4.11). A sticky bottom bar must add matching `scroll-padding-bottom`.
 - **Footer** (`site-footer.tsx`): the site map, in the colour of the shapes. The dictionary line (not on a phone), every project from the registry, Всички проекти, За мен, Вход or Акаунт, In English, the three legal pages, then email, GitHub, LinkedIn in that fixed order. A page that defines the name itself (`/za-men`) marks that element with `data-definition`, and the footer leaves its line out there.
 - On `/en` both have words of their own (`EnglishNav`, `EnglishFooter`). `<InLanguage bg en>` (`components/language.tsx`) picks by the path.
 - Layers: `--z-drawer-trigger` 35, `--z-header` 40, `--z-dialog` 50, `--z-skip` 60. Nothing else gets a z-index above 1.
@@ -139,18 +139,22 @@ The pages you use or read. `src/components/board/sheet.module.css` is their one 
 - Headings: `text-wrap: balance`, never hyphenated. The за-фраза, names, buttons and domains are never hyphenated (`hyphens-manual` if one sits inside a `<p>`). A person's name in running text goes in `<Name>` (`components/inline.tsx`).
 - Running text (`p`, `dd`, `figcaption`, `article li`): `text-wrap: pretty`, `hyphens: auto` with `hyphenate-limit-chars: 8 4 3`. This is global.
 - An address (a domain, an email): class `address`, which may break anywhere.
-- The longest за-фраза must fit a 360px phone. `e2e/smoke.spec.ts` fails on any sideways scroll at 360px.
+- We design from 360px, and everything still works at 320. `e2e/smoke.spec.ts` fails on any sideways scroll at either.
 
 ## Motion
 
 Motion explains the board. Transform and opacity only, except one word that opens to its width. Tokens: `--dur-press`, `--dur-hover`, `--dur-hang`, `--ease-out` and the one spring, `--spring`.
 
-1. **Lift and hang.** A screen carries `cover-<slug>` through a page change. It is lifted onto its page (`lift`) and drops back on its outline (`drop`). The browser's Back button does not animate.
-2. **The blank.** On the home page the first screen drops onto its outline once and its noun springs open. Then nothing moves until you pick a shape.
+1. **Lift and hang.** A screen carries `cover-<slug>` through a page change. It is lifted onto its page (`lift`) and drops back on its outline (`drop`). The rest of the new page fades in, live (`src/app/template.tsx`): never wrap a page in a `<ViewTransition>`, the browser would photograph all of it. The browser's Back button does not animate.
+2. **The blank.** On the home page the first screen drops onto its outline once and its noun springs open. Then nothing moves until you pick a shape. The pick is remembered while the tab is open, and coming back shows it already hung.
 3. **Pointing** at a hanging swings it from its top edge, once.
 4. **Pressing** a control moves it into its shadow.
 
 Never: reveal on scroll, loops, autoplay, motion on blocks of text. Every `transition` and `animation` goes inside `@media (prefers-reduced-motion: no-preference)`; the global reduce block is the safety net, not the plan.
+
+### Forced colours
+
+Windows high contrast takes our paints and shadows away. Buttons get an edge, a shape on the board becomes an outline, and the picked shape on the hero keeps its bar in `Highlight`. Look with `forcedColors: 'active'` in Playwright.
 
 ### View transition names
 
@@ -164,6 +168,6 @@ A name must be unique on a page: one hanging per project, and never one for the 
 
 ## Before you ship a page
 
-1. Light and dark, 1440 and 390 wide, plus one look at 360.
+1. Light and dark, 1440 and 390 wide, plus one look at 360 and at 320.
 2. Would it fit any other developer's site unchanged? Then it is not ours.
 3. `pnpm run ci:preflight`, then `pnpm exec playwright test e2e/smoke.spec.ts e2e/redirects.spec.ts e2e/app-drawer.spec.ts`.
