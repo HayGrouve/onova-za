@@ -3,6 +3,7 @@ import { defineProject } from '@/lib/project-schema'
 import cover from './cover.webp'
 import listing from './listing.webp'
 import search from './search.webp'
+import searchPhone from './search-phone.webp'
 
 export default defineProject({
   slug: 'onova-za-imotite',
@@ -61,6 +62,13 @@ export default defineProject({
       alt: 'Търсенето в imot.bg вътре в приложението: продажби, къща и вила, град Ловеч и списък с районите, с бутон „Търси и импортирай“.',
       caption:
         'Попълваш същите филтри като в imot.bg и всички обяви влизат вътре.',
+      onPhone: {
+        src: searchPhone,
+        alt: 'Търсенето в imot.bg на телефон: избрани са „Продажби“, „Къща“ и „Вила“, а най-долу е бутонът „Търси и импортирай“.',
+        caption:
+          'Избираш какво търсиш, както в imot.bg, и всички обяви влизат вътре.',
+      },
+      hangsOnPhone: true,
     },
     {
       src: listing,

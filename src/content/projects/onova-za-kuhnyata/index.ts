@@ -1,6 +1,7 @@
 import { defineProject } from '@/lib/project-schema'
 
 import home from './home.webp'
+import homePhone from './home-phone.webp'
 import cook from './cook.webp'
 import plan from './plan.webp'
 
@@ -66,6 +67,10 @@ export default defineProject({
     src: home,
     frame: 'browser',
     alt: 'Началната страница на Онова за кухнята: търсене по продукти и най-новата рецепта, баница със сирене и готови кори.',
+    onPhone: {
+      src: homePhone,
+      alt: 'Онова за кухнята на телефон: „Какво ще готвим?“, търсене по рецепта или продукти и най-новата рецепта, баница със снимка.',
+    },
   },
   screens: [
     {

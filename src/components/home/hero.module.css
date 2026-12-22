@@ -108,6 +108,16 @@
 .slot[data-kind='tall'] > div {
   width: min(100cqw - var(--off), 100cqh * var(--ratio));
 }
+/* On a phone what hangs may be another picture. */
+@media (max-width: 39.99rem) {
+  .slot[data-on-phone='tall'] {
+    right: var(--off);
+    place-items: center end;
+  }
+  .slot[data-on-phone='tall'] > div {
+    width: min(100cqw - var(--off), 100cqh * var(--ratio));
+  }
+}
 .slot[data-state='away'] {
   display: none;
 }

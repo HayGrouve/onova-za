@@ -112,40 +112,52 @@
   }
 }
 
-/* Large, on a phone: the words and the hanging share one place, and the
-   screen stands at the edge of the page, on the right, then on the left. The
-   shape is as dark as the buttons, so it stays clear of them: behind a wide
-   screen it stands on the same side, and beside a phone's it fills the room
-   over the words. */
+/* On a phone, a screen at the edge of the page: client work, large, and
+   whatever has a phone's capture. The words and the hanging share one place.
+   Client work begins on the right, the rest on the left, like its neighbours.
+   The shape is as dark as the buttons, so it stays clear of them: behind a
+   wide screen it stands on the same side, and beside a phone's it fills the
+   room over the words. */
 @media (max-width: 39.99rem) {
-  .item[data-large],
-  .item[data-large]:nth-child(even) {
-    --shot: 46.5vw;
+  .item[data-edge],
+  .item[data-edge]:nth-child(even) {
+    --shot: 28vw;
     --box: calc(var(--shot) / var(--phone-screen));
     /* From the edge of the page column to the screen's outer edge. */
     --out: 0.75rem;
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
-  .item[data-large] > * {
+  .item[data-edge][data-large] {
+    --shot: 46.5vw;
+  }
+  .item[data-edge] > * {
     grid-area: 1 / 1;
   }
-  .item[data-large] .hang,
-  .item[data-large][data-screen-left] .hang {
+  .item[data-edge] .hang,
+  .item[data-edge][data-screen-left] .hang {
     width: var(--box);
     margin: 0 calc(-1 * (var(--box) * var(--phone-rest) + var(--out))) 0 0;
     justify-self: end;
   }
-  .item[data-large]:nth-child(even) .hang {
+  .item[data-edge]:is(
+      [data-large]:nth-child(even),
+      :not([data-large]):nth-child(odd)
+    )
+    .hang {
     --turned: 1;
     margin: 0 0 0 calc(-1 * (var(--box) * var(--phone-rest) + var(--out)));
     justify-self: start;
   }
-  .item[data-large] .text {
+  .item[data-edge] .text {
     z-index: 1;
     width: calc(100% + var(--out) - var(--shot) - 1rem);
   }
-  .item[data-large]:nth-child(even) .text {
+  .item[data-edge]:is(
+      [data-large]:nth-child(even),
+      :not([data-large]):nth-child(odd)
+    )
+    .text {
     justify-self: end;
   }
 
@@ -158,18 +170,45 @@
   .item[data-large]:nth-child(even) [data-shape] {
     left: calc(100% * var(--phone-rest) + var(--shot) * 0.04);
   }
-  .item[data-large='tall'] [data-shape] {
+  .item[data-large][data-edge='tall'] [data-shape] {
     --wide: calc(100vw - var(--shot) + 3.5rem);
     top: 0;
     left: calc(100% * (1 - var(--phone-rest)) - 100vw);
   }
-  .item[data-large='tall']:nth-child(even) [data-shape] {
+  .item[data-large][data-edge='tall']:nth-child(even) [data-shape] {
     left: calc(100% * var(--phone-rest) + 100vw - var(--wide));
+  }
+
+  /* Not large: the shape stands on the noun, equally tall whatever it is,
+     with less than a third of it under the screen. */
+  .item[data-edge]:not([data-large]) {
+    --tall: 7rem;
+    --out: 0.5rem;
+  }
+  .item[data-edge]:not([data-large]) > * {
+    align-self: start;
+  }
+  .item[data-edge]:not([data-large]) .text {
+    width: calc(100% + var(--out) - var(--shot) - 1.5rem);
+    padding-top: calc(var(--tall) - 0.5rem);
+  }
+  .item[data-edge]:not([data-large]) .noun {
+    --noun-w: min(100cqi, 46vw);
+  }
+  .item[data-edge]:not([data-large]) [data-shape] {
+    top: -0.75rem;
+    left: calc(100% * (1 - var(--phone-rest)) - var(--shot));
+    width: auto;
+    height: var(--tall);
+    translate: -70%;
+  }
+  .item[data-edge]:not([data-large]):nth-child(odd) [data-shape] {
+    left: calc(100% * var(--phone-rest) + var(--shot));
+    translate: -30%;
   }
 }
 @media (max-width: 23.9rem) {
-  .item[data-large],
-  .item[data-large]:nth-child(even) {
+  .item[data-edge][data-large] {
     --shot: 44vw;
   }
 }

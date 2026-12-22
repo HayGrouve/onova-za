@@ -128,6 +128,8 @@ export function Stage({
     slug: string
     za: string
     kind: Kind
+    // The same, of what hangs on a phone.
+    kindOnPhone: Kind
     href: Route
     hanging: ReactNode
   }[]
@@ -149,6 +151,7 @@ export function Stage({
             key={item.slug}
             className={styles.slot}
             data-kind={item.kind}
+            data-on-phone={item.kindOnPhone}
             data-state={
               i === active ? 'hung' : i === leaving ? 'leaving' : 'away'
             }

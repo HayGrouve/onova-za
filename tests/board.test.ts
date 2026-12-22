@@ -110,6 +110,36 @@ describe('baseOf', () => {
   })
 })
 
+describe('phoneCover', () => {
+  const src = { src: '/a.webp', width: 780, height: 1688 }
+  const shot = (alt: string, extra = {}) => ({
+    src,
+    alt,
+    frame: 'browser' as const,
+    ...extra,
+  })
+  const onPhone = (alt: string) => ({ onPhone: { src, alt, caption: '' } })
+
+  it('hangs the marked screen, or its own page on a phone, before the cover’s', () => {
+    const cover = shot('cover', onPhone('cover on a phone'))
+    const marked = (extra: object) =>
+      phoneCover({
+        cover,
+        screens: [shot('other'), shot('one', { hangsOnPhone: true, ...extra })],
+      })
+    expect(marked({ frame: 'phone' })?.alt).toBe('one')
+    expect(marked(onPhone('one on a phone'))).toMatchObject({
+      alt: 'one on a phone',
+      frame: 'phone',
+    })
+    expect(phoneCover({ cover, screens: [shot('other')] })).toMatchObject({
+      alt: 'cover on a phone',
+      frame: 'phone',
+    })
+    expect(phoneCover({ cover: shot('cover'), screens: [] })).toBeUndefined()
+  })
+})
+
 describe('boardRows', () => {
   const kinds = ['phone', 'browser', false] as const
   const mixed = (n: number) =>

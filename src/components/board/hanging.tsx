@@ -81,6 +81,7 @@ export function Hanging({
                 sizes={sizes}
                 eager={eager}
                 decoding="sync"
+                only={phone && 'wide'}
                 className={phone && styles.onWide}
               />
               {phone && (
@@ -90,6 +91,7 @@ export function Hanging({
                   sizes={phone.sizes}
                   eager={eager}
                   decoding="sync"
+                  only="phone"
                   className={styles.onPhone}
                 />
               )}
