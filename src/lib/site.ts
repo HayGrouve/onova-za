@@ -14,6 +14,9 @@ export const site = {
     handle: 'HayGrouve',
     role: 'Full-stack уеб разработчик',
     city: 'София',
+    // The same two on the English page.
+    latinRole: 'Full-stack web developer',
+    latinCity: 'Sofia',
     email: 'tsvetomir.kr.tsekov@gmail.com',
     profiles: {
       github: 'https://github.com/HayGrouve',

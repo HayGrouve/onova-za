@@ -11,6 +11,10 @@ export default defineProject({
   pitch: 'Помни на колко се мели всяко кафе, за да не гадаеш наново.',
   description:
     'Дневник за мелене на специално кафе: снимаш пакета, записваш опитите и закачаш точната настройка. Пази се в Акаунта ти на всяко устройство.',
+  en: {
+    za: 'coffee',
+    line: 'Remembers the grind that worked for each bag of coffee, so you don’t start guessing again.',
+  },
   owner: 'own',
   type: 'app',
   status: 'live',

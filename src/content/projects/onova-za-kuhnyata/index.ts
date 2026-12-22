@@ -11,6 +11,10 @@ export default defineProject({
   pitch: 'От линк с рецепта до меню за седмицата и готов списък за магазина.',
   description:
     'Лична готварска книга: добавяш рецепти само с линк, редиш седмичното меню и вадиш списък за магазина. С режим за готвене стъпка по стъпка.',
+  en: {
+    za: 'the kitchen',
+    line: 'Save a recipe from a link, plan the week’s meals, and the shopping list writes itself.',
+  },
   owner: 'own',
   type: 'app',
   status: 'live',

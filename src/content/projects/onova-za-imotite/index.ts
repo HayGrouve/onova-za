@@ -11,6 +11,10 @@ export default defineProject({
   pitch: 'Вади обявите от imot.bg в чист списък и на карта, с цена на м².',
   description:
     'Търсиш в imot.bg и събираш всички обяви на едно място: списък, карта по квартали и села, цена на м², история на цените и лични бележки.',
+  en: {
+    za: 'house hunting',
+    line: 'Pulls the listings from imot.bg into one clean list and a map, with the price per square metre.',
+  },
   owner: 'own',
   type: 'app',
   status: 'live',

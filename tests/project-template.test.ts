@@ -35,6 +35,10 @@ describe('pnpm new:project', () => {
     expect(source).toContain('years: { from: 2027 },')
   })
 
+  it('asks for the English line', () => {
+    expect(scaffold().source).toMatch(/^ {2}en: \{$/m)
+  })
+
   it('starts on the box, a Контур that exists', () => {
     const name = /^ {2}silhouette: '(.+)',/m.exec(scaffold().source)?.[1]
     expect(name).toBe('box')

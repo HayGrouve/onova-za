@@ -57,6 +57,12 @@ const news = z.object({
     .refine((s) => /\p{Script=Cyrillic}/u.test(s), 'In Bulgarian'),
 })
 
+const english = z
+  .string()
+  .trim()
+  .min(2)
+  .refine((s) => !/\p{Script=Cyrillic}/u.test(s), 'In English')
+
 // One line of copy that may contain **bold**, `code` and [links](https://...).
 const inline = z.string().trim().min(1)
 
@@ -75,6 +81,18 @@ export const projectSchema = z
     pitch: z.string().min(10).max(80),
     // Meta description and structured-data description.
     description: z.string().min(70).max(165),
+    // The same project on the English page (/en).
+    en: z.object({
+      // Completes "the thing for ___", as `za` does in Bulgarian.
+      za: english.max(28).refine((s) => s === s.toLowerCase(), 'Lowercase'),
+      // What it does, in one plain sentence.
+      line: english
+        .min(20)
+        .max(110)
+        .regex(/[.!?]$/, 'With its full stop'),
+      // The client's name in Latin letters, for client work only.
+      client: english.max(48).optional(),
+    }),
     owner: z.enum(keys(OWNERS)),
     client: z.object({ name: z.string() }).optional(),
     type: z.enum(keys(TYPES)),
@@ -167,6 +185,13 @@ export const projectSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['client'],
+        message: 'The client name is required for client work, and only then',
+      })
+    }
+    if ((p.owner === 'client') !== Boolean(p.en.client)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['en', 'client'],
         message: 'The client name is required for client work, and only then',
       })
     }

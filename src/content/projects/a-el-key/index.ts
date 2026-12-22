@@ -11,6 +11,11 @@ export default defineProject({
   pitch: 'Кухни, гардероби и спални по поръчка: разглеждаш и питаш за оферта.',
   description:
     'Сайтът на Андрей Какрински, майстор на мебели по поръчка: каталог с готови кухни, гардероби и спални, снимки на всяка работа и бърза оферта.',
+  en: {
+    za: 'furniture',
+    line: 'A furniture maker’s finished kitchens, wardrobes and bedrooms, each with a way to ask for a quote.',
+    client: 'Andrey Kakrinski',
+  },
   owner: 'client',
   client: { name: 'Андрей Какрински' },
   type: 'site',
