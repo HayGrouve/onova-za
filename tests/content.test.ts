@@ -161,6 +161,16 @@ describe('project schema', () => {
     )
   })
 
+  it('asks which file to take, for a download only', () => {
+    const files = [{ system: 'Windows', name: 'app-windows.zip' }]
+    const links = { download: 'https://example.com/latest' }
+    const ok = (extra: object) =>
+      projectSchema.safeParse({ ...valid, ...extra }).success
+    expect(ok({ links, files })).toBe(true)
+    expect(ok({ links })).toBe(false)
+    expect(ok({ files })).toBe(false)
+  })
+
   it('rejects an unknown project icon', () => {
     expect(
       projectSchema.safeParse({ ...valid, icon: 'not-a-real-icon' }).success,
@@ -193,6 +203,17 @@ describe('project schema', () => {
     it('starts every ability with who can do it', () => {
       const can = ['Може да пише на майстора.', 'Може да види цената.']
       expect(ok({ story: { ...story, can } })).toBe(false)
+    })
+
+    // Nobody can do anything yet on a site that is not live.
+    it('speaks of a site in the future until it is live', () => {
+      for (const p of projects) {
+        for (const ability of p.story?.can ?? []) {
+          expect(/(^|\s)ще\s/.test(ability), `${p.slug}: ${ability}`).toBe(
+            p.status === 'building',
+          )
+        }
+      }
     })
 
     it('may leave out what is not mine', () => {

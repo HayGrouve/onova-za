@@ -3,10 +3,10 @@ import Link from 'next/link'
 import { Noun } from '@/components/board/noun'
 import { Silhouette } from '@/components/board/silhouette'
 import { STATUSES, TYPES } from '@/content/taxonomy'
-import { domain } from '@/lib/domain'
 import { paths } from '@/lib/paths'
 import { nameAddsSomething, yearsLabel } from '@/lib/project-facts'
 import type { Project } from '@/lib/project-schema'
+import { waysIn } from '@/lib/ways-in'
 
 import styles from './project-index.module.css'
 
@@ -25,7 +25,7 @@ function facts(p: Project) {
 }
 
 function Row({ project: p }: { project: Project }) {
-  const { live, download } = p.links
+  const [way] = waysIn(p)
   const name = nameAddsSomething(p) ? p.name : undefined
   return (
     <li className={styles.row}>
@@ -43,24 +43,14 @@ function Row({ project: p }: { project: Project }) {
         </Link>
       </p>
       <p className={styles.facts}>{facts(p)}.</p>
-      {live ? (
-        <a href={live} className={styles.open}>
-          Отвори
+      {way && (
+        <a href={way.href} className={styles.open}>
+          {way.label}
           <span className="sr-only">
             {' '}
-            онова за {p.za} на {domain(live)}
+            онова за {p.za} {way.where}
           </span>
         </a>
-      ) : (
-        download && (
-          <a href={download} className={styles.open}>
-            Свали
-            <span className="sr-only">
-              {' '}
-              онова за {p.za} от {domain(download)}
-            </span>
-          </a>
-        )
       )}
     </li>
   )

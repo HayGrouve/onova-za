@@ -1,38 +1,7 @@
-import { domain } from '@/lib/domain'
 import type { Project } from '@/lib/project-schema'
 
-// What a project page says about its project, read from the data: where it
-// opens, whether you sign in, and why there is nothing to open when there
-// is not.
-
-// The things you can do with the project itself, the first one first.
-// "Отвори" opens it where it lives; "Свали" is the one word for a download.
-export type ProjectAction = {
-  href: string
-  label: string
-  // Said to a screen reader after the label and "онова за {за}".
-  where: string
-}
-
-export function projectActions(p: Project): ProjectAction[] {
-  const { live, download } = p.links
-  const actions: ProjectAction[] = []
-  if (live) {
-    actions.push({
-      href: live,
-      label: 'Отвори',
-      where: `на ${domain(live)}`,
-    })
-  }
-  if (download) {
-    actions.push({
-      href: download,
-      label: 'Свали',
-      where: `от ${domain(download)}`,
-    })
-  }
-  return actions
-}
+// What a project page says about its project, read from the data: whether
+// you sign in, and why there is nothing to open when there is not.
 
 // Whether you sign in, in a word and in a sentence. Client work says
 // nothing: its sign-in is the client's.

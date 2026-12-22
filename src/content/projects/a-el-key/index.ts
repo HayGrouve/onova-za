@@ -2,6 +2,8 @@ import { defineProject } from '@/lib/project-schema'
 
 import catalogue from './catalogue.webp'
 import cover from './cover.webp'
+import cataloguePhone from './catalogue-phone.webp'
+import productPhone from './product-phone.webp'
 import product from './product.webp'
 
 export default defineProject({
@@ -10,7 +12,7 @@ export default defineProject({
   za: 'мебелите',
   pitch: 'Кухни, гардероби и спални по поръчка: разглеждаш и питаш за оферта.',
   description:
-    'Сайтът на Андрей Какрински, майстор на мебели по поръчка: каталог с готови кухни, гардероби и спални, снимки на всяка работа и бърза оферта.',
+    'Сайтът на Андрей Какрински, майстор на мебели по поръчка: каталог с готови кухни, гардероби и спални, снимки на всяка работа и бутон за оферта.',
   en: {
     za: 'furniture',
     line: 'A furniture maker’s finished kitchens, wardrobes and bedrooms, each with a way to ask for a quote.',
@@ -41,12 +43,22 @@ export default defineProject({
       frame: 'browser',
       alt: 'Каталогът: търсене и категории като Кухни, Спални и Гардероби вляво, а вдясно карти с проекти със снимка и категория.',
       caption: 'Готовите проекти, подредени по стаи и с търсене.',
+      onPhone: {
+        src: cataloguePhone,
+        alt: 'Каталогът на телефон, филтриран по „Кухни“: снимки на „Бяла Кухня с Дървесен…“ и „Модерна ъглова кухня“, под първата „Вижте детайли“.',
+        caption: 'Избираш „Кухни“ и остават само кухните.',
+      },
     },
     {
       src: product,
       frame: 'browser',
       alt: 'Проектът „Светла и модерна кухня“: голяма снимка с още две отдолу, описание и бутон „Заявете оферта“.',
       caption: 'Харесаш ли някоя кухня, искаш оферта направо от нея.',
+      onPhone: {
+        src: productPhone,
+        alt: 'Проектът „Светла и модерна кухня“ на телефон: голяма снимка, под нея още три малки за избор, а после категорията и името.',
+        caption: 'Снимките на една кухня. Бутонът за оферта е по-надолу.',
+      },
     },
   ],
   story: {
@@ -58,7 +70,7 @@ export default defineProject({
       },
       {
         title: 'Страница за всяка работа',
-        text: 'Снимките една до друга, кратко описание и бутон „Заявете оферта“.',
+        text: 'Голяма снимка с останалите под нея, кратко описание и бутон „Заявете оферта“.',
       },
       {
         title: 'Питане без формуляр',

@@ -8,9 +8,10 @@ import { baseOf } from '@/lib/hanging'
 import type { Project } from '@/lib/project-schema'
 import { SILHOUETTES, type SilhouetteName } from '@/lib/silhouettes'
 import { site } from '@/lib/site'
+import { waysIn } from '@/lib/ways-in'
 
 import { Actions } from './actions'
-import { projectActions, signIn } from './facts'
+import { signIn } from './facts'
 import styles from './project.module.css'
 
 // A shape with its feet on the edge of the footer.
@@ -27,40 +28,36 @@ function Standing({ name }: { name: SilhouetteName }) {
   )
 }
 
-// The last word of the page, with a shape standing on the footer. For work
-// of mine it is the action again; for a client's site it is yours: a box
-// nobody has named yet, and how to write to me about it.
+// The last word where work for others is shown (a client's page, the
+// Индекс): a box nobody has named yet, and how to write to me about it.
+export function AskForSite() {
+  return (
+    <section aria-labelledby="podobno" data-flush="" className={styles.closing}>
+      <h2 id="podobno" className={styles.ask}>
+        Искаш нещо подобно?
+      </h2>
+      <p className={styles.closingText}>
+        Напиши ми с какво се занимаваш и какво трябва да може човек на сайта ти.
+        Казвам ти какво мога да направя и какво не.
+      </p>
+      <div className={styles.actions} data-cta="closing">
+        <a href={siteRequestMailto} className={buttonVariants({ size: 'lg' })}>
+          Искам сайт
+        </a>
+        <a href={mailto} className={`address ${styles.email}`}>
+          {site.author.email}
+        </a>
+      </div>
+      <Standing name="box" />
+    </section>
+  )
+}
+
+// The last word of a project's page, with a shape standing on the footer:
+// the action again, or on a client's page yours.
 export function Closing({ project: p }: { project: Project }) {
-  if (p.owner === 'client') {
-    return (
-      <section
-        aria-labelledby="podobno"
-        data-flush=""
-        className={styles.closing}
-      >
-        <h2 id="podobno" className={styles.ask}>
-          Искаш нещо подобно?
-        </h2>
-        <p className={styles.closingText}>
-          Напиши ми с какво се занимаваш и какво трябва да може човек на сайта
-          ти. Казвам ти какво мога да направя и какво не.
-        </p>
-        <div className={styles.actions} data-cta="closing">
-          <a
-            href={siteRequestMailto}
-            className={buttonVariants({ size: 'lg' })}
-          >
-            Искам сайт
-          </a>
-          <a href={mailto} className={`address ${styles.email}`}>
-            {site.author.email}
-          </a>
-        </div>
-        <Standing name="box" />
-      </section>
-    )
-  }
-  const [action] = projectActions(p)
+  if (p.owner === 'client') return <AskForSite />
+  const [action] = waysIn(p)
   if (!action) return null
   return (
     <section

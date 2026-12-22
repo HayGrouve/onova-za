@@ -1,8 +1,9 @@
 import { buttonVariants } from '@/components/ui/button'
 import { STATUSES } from '@/content/taxonomy'
 import type { Project } from '@/lib/project-schema'
+import { waysIn } from '@/lib/ways-in'
 
-import { noLinkReason, projectActions } from './facts'
+import { noLinkReason } from './facts'
 import styles from './project.module.css'
 
 // The project's own actions: "Отвори" where it lives, or "Свали". Only links
@@ -22,7 +23,7 @@ export function Actions({
   // Only the first action, where there is room for one button.
   single?: boolean
 }) {
-  const actions = projectActions(p).slice(0, single ? 1 : undefined)
+  const actions = waysIn(p).slice(0, single ? 1 : undefined)
   return (
     <div className={styles.actions} data-cta={slot}>
       {actions.map(({ href, label, where }, i) => (
