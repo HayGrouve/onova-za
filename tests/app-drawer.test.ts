@@ -242,15 +242,15 @@ describe('manifest', () => {
   })
 })
 
-// The sheet and its tab are frosted glass (app-drawer.module.css): --raised
+// The sheet and its tab are frosted glass (app-drawer.module.css): --pane
 // with some of it taken away, over whatever the page shows, blurred and
 // saturated. The text on them has to hold on any page, so every colour a
 // page can show is put behind the glass here, black to white, and the worst
 // of them still has to give 4.5:1. A blur only averages what is behind, so
 // it cannot make anything these do not cover.
 //
-// The amounts are read from the stylesheet, the frost and the colours are
-// globals.css's.
+// The amounts and the pane are read from the stylesheet, the frost and the
+// ink are globals.css's.
 describe('the glass', () => {
   type Rgb = [number, number, number]
   const css = readFileSync(
@@ -258,11 +258,7 @@ describe('the glass', () => {
     'utf8',
   )
   const themes = ['light', 'dark'] as const
-  const RAISED: Record<string, Rgb> = {
-    light: [246, 250, 253],
-    dark: [8, 26, 41],
-  }
-  const FOREGROUND = { light: '#0b2338', dark: '#eaf4fb' }
+  const FOREGROUND = { light: '#ffffff', dark: '#eaf4fb' }
 
   // "--name: light-dark(a, b)" as [a, b], each as the stylesheet wrote it.
   function pair(name: string, value: RegExp) {
@@ -271,8 +267,12 @@ describe('the glass', () => {
     expect(found, `--${name}`).toHaveLength(2)
     return found
   }
+  const hex = pair('pane', /#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/g).map(
+    (m) => m.slice(1).map((c) => parseInt(c, 16)) as Rgb,
+  )
+  const PANE = { light: hex[0], dark: hex[1] }
   const glass = (name: string) =>
-    pair(name, /var\(--raised\)\s+(\d+)%,\s*transparent/g).map(
+    pair(name, /var\(--pane\)\s+(\d+)%,\s*transparent/g).map(
       (m) => Number(m[1]) / 100,
     )
   const scrim = pair(
@@ -320,7 +320,7 @@ describe('the glass', () => {
           )
           return contrast(
             FOREGROUND[theme],
-            over(RAISED[theme], amounts[t], behind),
+            over(PANE[theme], amounts[t], behind),
           )
         }),
       )
@@ -335,8 +335,8 @@ describe('the glass', () => {
     const sheet = glass('sheet-glass')
     const head = glass('head-glass')
     const tint = (h: number) => [
-      clampChroma({ mode: 'oklch' as const, l: 0.5, c: 0.17, h }, 'oklch'),
-      clampChroma({ mode: 'oklch' as const, l: 0.76, c: 0.14, h }, 'oklch'),
+      clampChroma({ mode: 'oklch' as const, l: 0.86, c: 0.1, h }, 'oklch'),
+      clampChroma({ mode: 'oklch' as const, l: 0.8, c: 0.13, h }, 'oklch'),
     ]
     const hues = Array.from({ length: 360 }, (_, h) => h).filter(
       (h) => h < 270 || h > 320,
@@ -350,10 +350,10 @@ describe('the glass', () => {
         ] as Rgb[]
       ).map((page) =>
         over(
-          RAISED[theme],
+          PANE[theme],
           head[t],
           over(
-            RAISED[theme],
+            PANE[theme],
             sheet[t],
             saturate(over(scrim[t].rgb, scrim[t].alpha, page), saturation),
           ),
@@ -381,7 +381,7 @@ describe('the glass', () => {
         ...pages.map((page) =>
           contrast(
             FOREGROUND[theme],
-            over(RAISED[theme], amounts[t], saturate(page, saturation)),
+            over(PANE[theme], amounts[t], saturate(page, saturation)),
           ),
         ),
       )
@@ -392,8 +392,7 @@ describe('the glass', () => {
 
 // The project under the pointer puts a glow of its own hue in the glass
 // (app-drawer.module.css, --glow). Painted at full strength, with nothing of
-// the sheet showing through, it is still a wash: text in --muted-foreground,
-// quieter than anything that stands on the sheet, keeps 4.5:1 on it for
+// the sheet showing through, it is still a wash: the text on the sheet keeps 4.5:1 on it for
 // every hue a project can have. The same colours as globals.css and the
 // stylesheet.
 describe('the glow under the pointer', () => {
@@ -405,8 +404,8 @@ describe('the glow under the pointer', () => {
 
   it('keeps text readable for every hue, light and dark', () => {
     const failing = allowedHues.filter((h) => {
-      const light = wcagContrast('#42596c', glow(0.9, 0.085, h))
-      const dark = wcagContrast('#a6bfd1', glow(0.32, 0.09, h))
+      const light = wcagContrast('#ffffff', glow(0.46, 0.1, h))
+      const dark = wcagContrast('#eaf4fb', glow(0.36, 0.09, h))
       return light < 4.5 || dark < 4.5
     })
     expect(failing).toEqual([])

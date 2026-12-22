@@ -270,3 +270,26 @@ test('Вход reads redirect_url from a hash query', async ({ page }) => {
     page.locator('main').getByText('за да продължиш към онова за сметката'),
   ).toBeVisible()
 })
+
+// Dates are compared as text: "2026-12-21" sorts like the day it is.
+test('Какво ново is at most four recent lines, newest first', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const section = page.locator('section[aria-labelledby="kakvo-novo"]')
+  // Gone when nothing is recent, which is as it should be.
+  if ((await section.count()) === 0) return
+  const dates = await section
+    .locator('time')
+    .evaluateAll((all) => all.map((t) => t.getAttribute('datetime') ?? ''))
+  expect(dates.length).toBeGreaterThan(0)
+  expect(dates.length).toBeLessThanOrEqual(4)
+  expect(dates).toEqual([...dates].sort().reverse())
+
+  const links = section.getByRole('link', { name: /^Онова за / })
+  await expect(links).toHaveCount(dates.length)
+  const box = await links.first().boundingBox()
+  expect(box?.height).toBeGreaterThanOrEqual(44)
+  await links.first().click()
+  await expect(page).toHaveURL(/\/proekti\/[\w-]+$/)
+})

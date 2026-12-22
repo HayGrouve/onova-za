@@ -95,8 +95,9 @@
 
 /* What things are called where they stand. The same names mean the board on
    the board and the plate on a plate, so a button, a link or a form works on
-   both without knowing which. A <Plate>, a dialog and the app drawer are
-   plates. Contrast is on the ground / on --surface. */
+   both without knowing which. A <Plate> and a dialog are plates; the
+   app drawer names its own glass (app-drawer.module.css). Contrast is on the
+   ground / on --surface. */
 :root {
   --background: var(--board);
   --raised: var(--contour);
@@ -159,11 +160,11 @@
   --tint: var(--foreground);
 }
 /* A project's hue: only its icon in the drawer and the phrase it finishes
-   there. --tint is text on a plate (>= 5 in both themes). */
+   there. --tint is that phrase, on the drawer's blue glass. */
 [data-accent] {
   --wash: light-dark(oklch(0.94 0.03 var(--h)), oklch(0.25 0.028 var(--h)));
   --fill: light-dark(oklch(0.78 0.12 var(--h)), oklch(0.72 0.105 var(--h)));
-  --tint: light-dark(oklch(0.5 0.17 var(--h)), oklch(0.76 0.14 var(--h)));
+  --tint: light-dark(oklch(0.86 0.1 var(--h)), oklch(0.8 0.13 var(--h)));
 }
 
 :root[data-theme='light'] {

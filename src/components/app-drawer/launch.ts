@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 import { DRAWER_QUERY_PARAM } from '@/lib/app-drawer'
 import {
+  DRAWER_KEYS,
   type DrawerMemory,
   NO_MEMORY,
   readDrawerMemory,
@@ -22,13 +23,9 @@ type Launch = {
 
 const NO_LAUNCH: Launch = { open: false, launcher: false, memory: NO_MEMORY }
 
-// Set once the drawer has opened by itself, so a reload inside the installed
-// app does not put it back over the page you were reading.
-const SEEN_KEY = 'onova-za:drawer-seen'
-
 function seenThisSession() {
   try {
-    return window.sessionStorage.getItem(SEEN_KEY) === '1'
+    return window.sessionStorage.getItem(DRAWER_KEYS.seen) === '1'
   } catch {
     // Storage is blocked: the drawer opens on each load, which is the lesser
     // harm for a launcher.
@@ -75,7 +72,7 @@ export const useLaunch = () =>
 export function rememberLaunch() {
   if (!readLaunch().open) return
   try {
-    window.sessionStorage.setItem(SEEN_KEY, '1')
+    window.sessionStorage.setItem(DRAWER_KEYS.seen, '1')
   } catch {
     // See seenThisSession.
   }

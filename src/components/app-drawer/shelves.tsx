@@ -11,8 +11,11 @@ import type { Pointed } from './use-light'
 // projects never make a slower drawer.
 const LAST_IN = 11
 
-const arrival = (n: number) =>
-  ({ '--i': Math.min(n, LAST_IN) }) as CSSProperties
+// A plain property, not a custom one: a custom one is inherited, so every
+// project's icon and word would be styled on their own instead of sharing.
+const arrival = (n: number): CSSProperties => ({
+  animationDelay: `${70 + Math.min(n, LAST_IN) * 34}ms`,
+})
 
 // Every project on the sheet, group by group, each a link.
 export function Shelves({

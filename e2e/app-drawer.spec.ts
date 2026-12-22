@@ -64,9 +64,7 @@ test('the project you point at finishes the phrase in the header', async ({
   await openDrawer(page)
   const sheet = drawer(page)
   // For the eye only: the blank after "онова за".
-  const blank = sheet.locator('[aria-hidden="true"]').filter({
-    has: page.locator(':scope > span:only-child'),
-  })
+  const blank = sheet.locator('[aria-hidden="true"]:has(+ input)')
   await expect(blank).toHaveText('')
   await expect(sheet).not.toHaveAttribute('data-pointed')
 
@@ -512,5 +510,33 @@ test('a shortcut of the installed hub leads out to its project', async ({
   expect(stays.headers().location).toBe('/proekti/dictum')
   for (const path of ['/otvori/nyama', '/otvori/nyama/icon', '/otvori']) {
     expect((await request.get(path)).status(), path).toBe(404)
+  }
+})
+
+// The names under the icons wrap between words and never inside one.
+test('no за-фраза is broken in the middle of a word on a small phone', async ({
+  page,
+}) => {
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 740 })
+    await page.goto('/?drawer=1')
+    await atRest(page)
+    const broken = await drawer(page)
+      .getByRole('link')
+      .evaluateAll((links) =>
+        links.flatMap((link) => {
+          const label = link.lastElementChild
+          const text = label?.firstChild
+          if (!label || !text) return ['no label']
+          const range = document.createRange()
+          range.selectNodeContents(text)
+          const lines = new Set(
+            [...range.getClientRects()].map((r) => Math.round(r.top)),
+          )
+          const words = (label.textContent ?? '').split(' ').length
+          return lines.size > words ? [label.textContent] : []
+        }),
+      )
+    expect(broken, `${width}px`).toEqual([])
   }
 })

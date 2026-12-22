@@ -7,8 +7,12 @@ import {
 
 import { accent } from '@/lib/accent'
 import type { DrawerItem } from '@/lib/app-drawer'
+import { stretch } from '@/lib/stretch'
 
 import styles from './app-drawer.module.css'
+
+// A short word stays short of the end of the blank rather than thin out.
+const WIDEST = 130
 
 // The blank after "онова за" in the header. Point at a project and its
 // за-фраза fills it; type, and what you type fills it and picks the projects
@@ -54,29 +58,30 @@ export function Blank({
   )
 }
 
-// A rule until a project is pointed at, then that project's за-фраза in its
+// Empty until a project is pointed at, then that project's за-фраза in its
 // colour. For the eye only; every link says its whole phrase in its own name.
 function Noun({ item }: { item: DrawerItem | null }) {
   const ref = useRef<HTMLSpanElement>(null)
 
-  // A за-фраза too long for what the header has left is scaled to fit it.
+  // Set as wide as the blank, by the width axis of the face, like the nouns
+  // on the board. One still too long for it is scaled to fit.
   useLayoutEffect(() => {
     const blank = ref.current
     const noun = blank?.firstElementChild
     if (!blank || !item || !(noun instanceof HTMLElement)) return
     const room = blank.clientWidth
+    const ems = room / parseFloat(getComputedStyle(noun).fontSize)
+    noun.style.fontStretch = `${Math.min(WIDEST, stretch(item.za, ems))}%`
     const needs = noun.offsetWidth
-    noun.style.scale = needs > room && needs > 0 ? String(room / needs) : ''
+    noun.style.scale = needs > room ? String(room / needs) : ''
   }, [item])
 
   return (
     <span ref={ref} className={styles.blank} aria-hidden="true">
-      {item ? (
+      {item && (
         <span key={item.slug} className={styles.noun} {...accent(item.hue)}>
           {item.za}
         </span>
-      ) : (
-        <span className={styles.rule} />
       )}
     </span>
   )

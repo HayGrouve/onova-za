@@ -69,8 +69,8 @@ const allowedHues = Array.from({ length: 360 }, (_, h) => h).filter(
 const passes = (h: number) => ({
   fillLight: wcagContrast(color(0.78, 0.12, h), '#0b2338'),
   fillDark: wcagContrast(color(0.72, 0.105, h), '#02121e'),
-  tintLight: wcagContrast(color(0.5, 0.17, h), '#f6fafd'),
-  tintDark: wcagContrast(color(0.76, 0.14, h), '#081a29'),
+  tintLight: wcagContrast(color(0.86, 0.1, h), '#0b3a60'),
+  tintDark: wcagContrast(color(0.8, 0.13, h), '#04192a'),
 })
 
 // A wash is a large area that carries the page's own text colours.

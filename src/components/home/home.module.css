@@ -1,5 +1,5 @@
 /* The home page under the hero. One continuous board, broken once by the
-   plate that says what I can make for you. */
+   plate that says what I can make for you. Its end is closing.module.css. */
 
 .section {
   padding-top: clamp(1.75rem, 3.6vw, 3.25rem);
@@ -13,12 +13,6 @@
   font-weight: 800;
   font-stretch: 84%;
   line-height: 1.04;
-}
-.subheading {
-  font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: 1.25rem;
-  font-weight: 800;
-  line-height: 1.1;
 }
 
 /* ------------------------------------------------------------ За клиенти */
@@ -218,77 +212,5 @@
   .board > li {
     width: calc(100% * var(--share) - 0.1px);
     padding-inline: calc(var(--gap) / 2);
-  }
-}
-
-/* --------------------------------------------- Кой прави това, and contact */
-
-.closing {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  gap: 1.5rem;
-  padding-top: clamp(2rem, 4.2vw, 3.75rem);
-}
-.maker p,
-.contact p {
-  hyphens: manual;
-  max-width: 32rem;
-  margin-top: 0.5rem;
-  line-height: 1.45;
-}
-.contact {
-  padding-bottom: 1.25rem;
-}
-.contactActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem 1.5rem;
-  margin-top: 1rem;
-}
-.email {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-weight: 700;
-  text-underline-offset: 0.25em;
-}
-.email:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-.box {
-  position: absolute;
-  z-index: -1;
-  right: 1.25rem;
-  bottom: -1px;
-  width: 6.25rem;
-  color: var(--contour);
-}
-
-@media (min-width: 48rem) and (max-width: 63.99rem) {
-  .closing {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-    gap: 3rem;
-  }
-}
-
-@media (min-width: 64rem) {
-  .closing {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
-    gap: clamp(2rem, 6vw, 6rem);
-  }
-  .contact {
-    padding: 0 clamp(14rem, 25vw, 23rem) 3.5rem 0;
-  }
-  .maker p,
-  .contact p {
-    margin-top: 0.75rem;
-    font-size: 1.125rem;
-  }
-  .box {
-    right: 1rem;
-    width: clamp(13rem, 23vw, 21rem);
   }
 }

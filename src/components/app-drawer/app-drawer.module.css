@@ -2,10 +2,11 @@
    style drawer of every project, an icon and its за-фраза each.
 
    It is the one place on the site that plays, and the one thing on it made
-   of glass. The sheet and its tab are frosted: the page shows through them,
-   blurred. The icons arrive one after another, and the mark in the header,
-   "онова за", is finished by whichever project you point at.
-   docs/design-system.md says what that licence covers. */
+   of glass: a thick pane of deep blue in the Табло, with the page showing
+   through it, blurred, and white lettering on it like on the board. The
+   icons arrive one after another, and the mark in the header, "онова за",
+   is finished by whichever project you point at. docs/design-system.md says
+   what that licence covers. */
 
 /* The hue of the light under the pointer, as a number, so it can ease from
    one project's colour to the next. */
@@ -15,35 +16,33 @@
   initial-value: 250;
 }
 
-/* The glass. Each surface is --raised with some of it taken away, and what
-   is behind comes through --drawer-frost (globals.css). The numbers are held by
+/* The glass. Each surface is --pane with some of it taken away, and what is
+   behind comes through --drawer-frost (globals.css). The numbers are held by
    tests/app-drawer.test.ts, which reads them from this file: whatever a page
    puts behind the glass, black to white, the text on it keeps 4.5:1. Change
    one and run it. */
 .trigger,
 .sheet {
+  --pane: light-dark(#0b3a60, #04192a);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --sheet-glass: light-dark(
-    color-mix(in srgb, var(--raised) 60%, transparent),
-    color-mix(in srgb, var(--raised) 56%, transparent)
+    color-mix(in srgb, var(--pane) 58%, transparent),
+    color-mix(in srgb, var(--pane) 50%, transparent)
   );
   /* More frost behind the header, laid on the sheet's own: the за-фраза
      that fills the blank is coloured, and colour needs more under it. */
   --head-glass: light-dark(
-    color-mix(in srgb, var(--raised) 50%, transparent),
-    color-mix(in srgb, var(--raised) 30%, transparent)
+    color-mix(in srgb, var(--pane) 40%, transparent),
+    color-mix(in srgb, var(--pane) 30%, transparent)
   );
   --tab-glass: light-dark(
-    color-mix(in srgb, var(--raised) 66%, transparent),
-    color-mix(in srgb, var(--raised) 74%, transparent)
+    color-mix(in srgb, var(--pane) 72%, transparent),
+    color-mix(in srgb, var(--pane) 66%, transparent)
   );
-  /* The edge a pane of glass catches the light on: bright along the top,
-     faint all the way round. */
-  --rim:
-    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.16)),
-    inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06));
-  /* The grab bar of the tab and the handle of the sheet. */
-  --grabber: color-mix(in oklab, var(--foreground) 30%, transparent);
+  /* The top edge of a thick pane, where it catches the light. It is also
+     what tells the tab from the footer, whose blue is close to its own. */
+  --rim: inset 0 3px 0
+    light-dark(rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.18));
 }
 @supports (transition-timing-function: linear(0, 1)) {
   .trigger,
@@ -91,23 +90,26 @@
   inset-inline: 0;
   bottom: calc(-1 * var(--tail));
   z-index: var(--z-drawer-trigger);
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 0.3125rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
   width: max-content;
   height: calc(
     var(--drawer-trigger-h) + var(--drawer-trigger-bottom) + var(--tail)
   );
   margin-inline: auto;
-  padding: 0.4375rem 1.25rem 0;
+  padding: 0.75rem 1.125rem 0;
   border: 0;
-  border-radius: var(--r-card) var(--r-card) 0 0;
-  background: var(--raised);
+  border-radius: var(--r-panel) var(--r-panel) 0 0;
+  background: var(--pane);
   color: var(--foreground);
-  box-shadow: var(--shadow-raised);
-  font-size: 0.8125rem;
-  font-weight: 700;
+  box-shadow:
+    var(--rim),
+    4px 4px 0 0 var(--cast);
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  font-stretch: 84%;
   line-height: 1;
   white-space: nowrap;
   hyphens: manual;
@@ -124,12 +126,16 @@
   inset: -0.5rem 0 0;
 }
 
-/* The grab bar of a phone's bottom sheet. */
-.grab {
-  width: 2.25rem;
-  height: 0.25rem;
-  border-radius: var(--r-pill);
-  background: var(--grabber);
+/* The grab bar: a heavy line on the pane's edge, on the tab and on the open
+   sheet alike. */
+.grab,
+.handle {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1.25rem);
+  width: 2.5rem;
+  height: 3px;
+  background: var(--foreground);
 }
 
 /* The key that opens it, for people who have a keyboard in front of them: a
@@ -142,13 +148,13 @@
 @media (hover: hover) and (pointer: fine) {
   .keys {
     display: inline;
-    margin-left: 0.5rem;
-    font: inherit;
+    font-family: var(--font-text), sans-serif;
+    font-size: 0.9375rem;
     font-weight: 500;
   }
   .modifier {
     display: inline-block;
-    min-width: 1.75em;
+    min-width: 1.8em;
     margin-right: 0.25em;
     text-align: right;
   }
@@ -159,8 +165,7 @@
     translate: 0 -4px;
   }
   .trigger:hover .grab {
-    scale: 1.3 1;
-    background: color-mix(in oklab, var(--foreground) 55%, transparent);
+    scale: 1.6 1;
   }
 }
 /* The press of every button: 1px down. */
@@ -197,7 +202,7 @@
 /* Thinner than the scrim under a dialog: the glass needs something of the
    page left to show. */
 .scrim {
-  --drawer-scrim: light-dark(rgb(16 20 25 / 0.3), rgb(2 3 4 / 0.5));
+  --drawer-scrim: light-dark(rgb(6 30 50 / 0.32), rgb(1 8 14 / 0.5));
 
   position: fixed;
   inset: 0;
@@ -205,22 +210,35 @@
   background: var(--scrim);
 }
 
-/* On a phone: the full width, flush with the bottom edge. From a tablet up:
-   a panel that floats a little above it. */
+/* The same pane, pulled up: it stands on the bottom edge at every width, the
+   whole of a phone's and a panel in the middle from a tablet up. It is a
+   dialog, which globals.css makes a plate; its own names say glass
+   instead, for everything that stands on it. */
+.sheet[role='dialog'] {
+  --background: var(--pane);
+  --surface: light-dark(#1c5c8e, #17415f);
+  --foreground: light-dark(#ffffff, #eaf4fb);
+  /* There is no telling what is behind the glass, so nothing is quieter. */
+  --muted-foreground: var(--foreground);
+  --control-line: var(--foreground);
+  --cast: light-dark(#052440, #010b14);
+}
 .sheet {
   /* One line down the left: the mark, the group titles and the first icon
-     of every row all start on it. */
+     of every row all start on it. The width of the sheet is spelled out,
+     not asked of a container query: that made every opening lay the sheet
+     out twice, and on a slow phone it showed. */
+  --w: min(100vw, 32rem);
   --pad: 1rem;
   --col-gap: 0.25rem;
-  --project-icon-size: clamp(3.25rem, 15.5cqi, 4rem);
-  --col: calc((100cqi - 2 * var(--pad) - 3 * var(--col-gap)) / 4);
+  --project-icon-size: clamp(3.25rem, 15.5vw, 4rem);
+  --col: calc((var(--w) - 2 * var(--pad) - 3 * var(--col-gap)) / 4);
   --line: calc(var(--pad) + (var(--col) - var(--project-icon-size)) / 2);
 
   position: fixed;
   inset-inline: 0;
   bottom: 0;
   z-index: var(--z-dialog);
-  container-type: inline-size;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -229,18 +247,20 @@
   margin-inline: auto;
   padding-bottom: env(safe-area-inset-bottom);
   border-radius: var(--r-panel) var(--r-panel) 0 0;
-  background: var(--raised);
+  background: var(--pane);
   color: var(--foreground);
-  box-shadow: var(--shadow-float);
+  box-shadow:
+    var(--rim),
+    0.625rem 0 0 0 var(--cast);
   /* Focus lands on the sheet itself when it opens; it is not a control. */
   outline: none;
 }
 
 /* ---------------------------------------------------------- the light
-   In the glass, behind everything on the sheet: the shine across its top
-   corner, the grain of the frost, and a glow that sits under the pointer in
-   the colour of the project it is on. The glow at full strength is still a
-   wash: text keeps 4.5:1 on it for every hue (tests/app-drawer.test.ts). */
+   In the glass, behind everything on the sheet: the grain of the frost, and
+   a glow that sits under the pointer in the colour of the project it is on.
+   The glow at full strength is still a wash: text keeps 4.5:1 on it for
+   every hue (tests/app-drawer.test.ts). */
 .light {
   position: absolute;
   inset: 0;
@@ -248,13 +268,6 @@
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
-  /* Light theme only: on dark glass a shine would lift what light text
-     stands on. */
-  background: linear-gradient(
-    155deg,
-    light-dark(rgb(255 255 255 / 0.55), transparent),
-    transparent 42%
-  );
 }
 /* The grain: fine grey specks, the same in both themes. */
 .light::before {
@@ -270,8 +283,8 @@
 .spot {
   --h: var(--spot-h);
   --glow: light-dark(
-    oklch(0.9 0.085 var(--h) / 0.7),
-    oklch(0.32 0.09 var(--h) / 0.9)
+    oklch(0.46 0.1 var(--h) / 0.9),
+    oklch(0.36 0.09 var(--h) / 0.9)
   );
 
   position: absolute;
@@ -281,7 +294,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--glow), transparent);
-  translate: var(--mx, 50cqi) var(--my, 8rem);
+  translate: var(--mx, calc(var(--w) / 2)) var(--my, 8rem);
   opacity: 0;
 }
 .sheet[data-pointed] .spot {
@@ -293,13 +306,17 @@
 .burst {
   position: absolute;
   border-radius: 50%;
-  background: light-dark(oklch(0.86 0.11 var(--h)), oklch(0.4 0.11 var(--h)));
+  background: light-dark(oklch(0.52 0.12 var(--h)), oklch(0.42 0.11 var(--h)));
   opacity: 0;
 }
 
 @media (max-width: 39.99rem) {
   /* Clear of a notch when the phone lies on its side. */
   .sheet {
+    --w: calc(
+      100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+    );
+
     padding-inline: env(safe-area-inset-left, 0px)
       env(safe-area-inset-right, 0px);
   }
@@ -308,28 +325,19 @@
   .sheet[data-launcher] {
     min-height: calc(100dvh - 2.5rem);
   }
-  /* More of the sheet below the edge of the phone, so the little bounce it
-     arrives with never shows the bare page under it. */
-  .sheet::after {
-    content: '';
-    position: absolute;
-    inset: 100% 0 auto;
-    height: 3rem;
-    background: inherit;
-  }
 }
-
-@media (min-width: 40rem) {
-  .sheet {
-    bottom: 1rem;
-    max-height: calc(100dvh - 2rem);
-    padding-bottom: 0;
-    border-radius: var(--r-panel);
-  }
+/* More of the sheet below the bottom edge, so the little bounce it arrives
+   with never shows the bare page under it. */
+.sheet::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 3rem;
+  background: inherit;
 }
 
 /* ---------------------------------------------------------- the glass
-   Both surfaces are plain --raised until the browser can blur what is behind
+   Both surfaces are plain --pane until the browser can blur what is behind
    them, and stay so for anyone who asked for less transparency. */
 @supports (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
@@ -338,13 +346,11 @@
     background: var(--tab-glass);
     -webkit-backdrop-filter: var(--drawer-frost);
     backdrop-filter: var(--drawer-frost);
-    box-shadow: var(--rim), var(--shadow-raised);
   }
   .sheet {
     background: var(--sheet-glass);
     -webkit-backdrop-filter: var(--drawer-frost);
     backdrop-filter: var(--drawer-frost);
-    box-shadow: var(--rim), var(--shadow-float);
   }
   .scrim {
     background: var(--drawer-scrim);
@@ -367,7 +373,7 @@
 @media (prefers-reduced-transparency: reduce) {
   .trigger,
   .sheet {
-    background: var(--raised);
+    background: var(--pane);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -385,22 +391,13 @@
   position: relative;
   z-index: 1;
   flex: none;
-  padding: 0.5rem var(--line) 0.25rem;
+  padding: 1rem var(--line) 0.25rem;
   touch-action: none;
   user-select: none;
   cursor: grab;
 }
 .sheet[data-dragging] .grip {
   cursor: grabbing;
-}
-
-.handle {
-  display: block;
-  width: 2.25rem;
-  height: 0.25rem;
-  margin: 0 auto 0.375rem;
-  border-radius: var(--r-pill);
-  background: var(--grabber);
 }
 
 .head {
@@ -422,24 +419,35 @@
   font-family: var(--font-display), var(--font-text), sans-serif;
   font-size: 1.75rem;
   font-weight: 800;
+  font-stretch: 100%;
   line-height: 1;
-  letter-spacing: -0.01em;
   white-space: nowrap;
   hyphens: manual;
 }
 .mark {
   flex: none;
   font: inherit;
-  letter-spacing: inherit;
 }
-/* What is left of the line. A за-фраза too long for it is scaled down to
-   fit by the component, never cut. */
+/* What is left of the line, and the rule the words in it stand on. Every
+   за-фраза is set as wide as the blank by the component, like the nouns on
+   the board, never cut. */
 .fill {
   position: relative;
   flex: 1;
   display: flex;
   align-items: baseline;
   min-width: 0;
+}
+.fill::after {
+  content: '';
+  position: absolute;
+  inset: calc(100% + 0.125rem) 0 auto;
+  height: 3px;
+  background: color-mix(in oklab, var(--foreground) 45%, transparent);
+}
+/* In full ink it is the focus ring of the field. */
+.fill:focus-within::after {
+  background: var(--foreground);
 }
 .blank {
   flex: 1;
@@ -461,7 +469,6 @@
   background: none;
   color: var(--foreground);
   font: inherit;
-  letter-spacing: inherit;
   line-height: 2.25rem;
   outline: none;
   cursor: text;
@@ -470,23 +477,6 @@
   .field {
     pointer-events: none;
   }
-}
-/* The rule under it is its focus ring: thick, full ink and the width of the
-   whole field. */
-.field:focus {
-  box-shadow: inset 0 -3px 0 var(--foreground);
-}
-.fill:is([data-typed], :focus-within) .rule {
-  visibility: hidden;
-}
-.rule {
-  display: inline-block;
-  width: 2.25em;
-  height: 0.1em;
-  border-radius: var(--r-pill);
-  background: var(--hairline-strong);
-  /* Down onto the line the words stand on. */
-  translate: 0 0.08em;
 }
 .noun {
   display: inline-block;
@@ -531,12 +521,11 @@
 
 .groupTitle {
   margin: 0 0 0.375rem calc(var(--line) - var(--pad));
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  font-stretch: 84%;
   line-height: 1.25rem;
-  /* Full ink, not the quiet one: on glass there is no telling how dark the
-     page behind will be. */
-  color: var(--foreground);
 }
 
 /* Four across, like a phone. */
@@ -552,7 +541,7 @@
   align-content: start;
   gap: 0.4375rem;
   height: 100%;
-  padding: 0.5rem 0.125rem 0.4375rem;
+  padding: 0.5rem 0 0.4375rem;
   border-radius: var(--r-control);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
@@ -566,8 +555,8 @@
 /* The за-фраза: never hyphenated, two lines at most in practice. */
 .label {
   max-width: 100%;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 700;
   line-height: 1.2;
   text-align: center;
   text-wrap: balance;
@@ -586,10 +575,9 @@
   place-items: center;
   width: 1.375rem;
   height: 1.375rem;
-  border-radius: 50%;
-  background: var(--raised);
+  border-radius: var(--r-control);
+  background: var(--pane);
   color: var(--foreground);
-  box-shadow: 0 0 0 1px var(--hairline-strong);
 }
 .badge svg {
   width: 0.8125rem;
@@ -604,11 +592,11 @@
   right: -0.625rem;
   z-index: 1;
   padding: 0.1875rem 0.3125rem;
-  border-radius: 3px;
+  border-radius: var(--r-control);
   background: var(--foreground);
-  color: var(--raised);
-  font-size: 0.6875rem;
-  font-weight: 700;
+  color: var(--pane);
+  font-size: 0.8125rem;
+  font-weight: 800;
   line-height: 1;
 }
 
@@ -621,7 +609,7 @@
   padding-block: 0.25rem;
 }
 [data-section='recent'] .label {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
 }
 
@@ -659,14 +647,17 @@
   scale: 0.9;
 }
 
-/* A 320px phone: the longest single word still fits its column. */
+/* The longest single word still fits its column on a small phone, and on a
+   320px one. */
+@media (max-width: 24.25rem) {
+  .label {
+    font-size: 0.8125rem;
+  }
+}
 @media (max-width: 21.5rem) {
   .sheet {
     --pad: 0.5rem;
     --col-gap: 0.125rem;
-  }
-  .app {
-    padding-inline: 0;
   }
   .label {
     font-size: 0.75rem;
@@ -709,9 +700,7 @@
     transition: none;
   }
   .grab {
-    transition:
-      scale var(--dur-move) var(--spring),
-      background-color var(--dur-hover) var(--ease-out);
+    transition: scale var(--dur-move) var(--spring);
   }
 
   .scrim[data-state='open'] {
@@ -736,11 +725,10 @@
   }
 
   /* The icons and the names of their groups arrive one after another, in
-     the order they stand (--i, from the component). Only as the drawer
+     the order they stand (the delay is the component's). Only as the drawer
      opens: what you type or arrange is there at once. */
   .sheet[data-state='open'][data-arriving] :is(.cell, .groupHead) {
     animation: arrive 560ms var(--spring) backwards;
-    animation-delay: calc(70ms + var(--i) * 34ms);
   }
   .sheet[data-state='open'][data-arriving] .groupHead {
     animation-name: appear;
@@ -769,9 +757,6 @@
   /* The за-фраза comes up into the blank. */
   .noun {
     animation: fill-in 380ms var(--spring);
-  }
-  .rule {
-    animation: appear var(--dur-hover) var(--ease-out);
   }
 }
 

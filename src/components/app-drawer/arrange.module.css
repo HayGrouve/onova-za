@@ -16,7 +16,7 @@
 .done {
   margin-right: calc(var(--line) - var(--pad));
   /* Clear of the ring around a lifted project under it. */
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 /* Every row of the pins is as tall as the tallest, so a place can be counted
@@ -58,11 +58,11 @@
   opacity: 0;
 }
 
-/* The lifted one, on a solid plate: no telling what is behind the glass. */
+/* The lifted one, on a solid ground: no telling what is behind the glass. */
 .tile[data-lifted] {
   --project-icon-lift: 1;
 
-  background: var(--raised);
+  background: var(--pane);
   box-shadow: 0 0 0 3px var(--foreground);
 }
 .tile[data-lifted]:focus-visible {
@@ -78,10 +78,9 @@
   place-items: center;
   width: 1.375rem;
   height: 1.375rem;
-  border-radius: 50%;
-  background: var(--raised);
+  border-radius: var(--r-control);
+  background: var(--pane);
   color: var(--foreground);
-  box-shadow: 0 0 0 1px var(--hairline-strong);
 }
 .pin svg {
   width: 0.8125rem;
@@ -121,7 +120,7 @@
 }
 
 /* What you can do now, always in the same place: under the grid, by the
-   thumb, on more frost than the rest so that it reads as its own floor. */
+   thumb, on solid glass so that it reads as its own floor. */
 .bar {
   position: relative;
   z-index: 1;
@@ -130,15 +129,10 @@
   align-items: center;
   min-height: 4rem;
   padding: 0.5rem var(--line);
-  background: var(--raised);
-}
-@media (min-width: 40rem) {
-  .bar {
-    border-radius: 0 0 var(--r-panel) var(--r-panel);
-  }
+  background: var(--pane);
 }
 .hint {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.3;
   hyphens: manual;
 }
@@ -152,8 +146,11 @@
 .chosen {
   flex: 1;
   min-width: 0;
-  font-weight: 700;
-  line-height: 1.15;
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.1;
+  hyphens: manual;
 }
 .tool {
   flex: none;

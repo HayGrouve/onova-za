@@ -8,7 +8,8 @@ import { Hero } from '@/components/home/hero'
 import { Jobs } from '@/components/home/jobs'
 import { JsonLd } from '@/components/json-ld'
 import { heroProjects } from '@/lib/board'
-import { clientProjects, ownProjects } from '@/lib/projects'
+import { recentNews } from '@/lib/news'
+import { clientProjects, ownProjects, projects } from '@/lib/projects'
 import { homeGraph, pageMeta } from '@/lib/seo'
 import { site } from '@/lib/site'
 
@@ -20,11 +21,15 @@ export const metadata: Metadata = pageMeta({
     'Малки приложения за всеки ден и сайтове по поръчка от Цветомир Цеков. Всяко е за нещо конкретно.',
 })
 
+// Built again at most once a day, so a line in Какво ново that has turned 90
+// days old goes away without a deploy.
+export const revalidate = 86400
+
 const APPS_ID = 'prilozheniya'
 
 // The hub, in the order a stranger asks: what is this and whose, what has he
-// made for others, what can he make for me, what can I use right now, and
-// how do I write to him.
+// made for others, what can he make for me, what can I use right now, is it
+// alive, and how do I write to him.
 export default function HomePage() {
   return (
     <main id="main" className="overflow-x-clip">
@@ -37,9 +42,7 @@ export default function HomePage() {
         <Jobs />
         <Apps id={APPS_ID} projects={ownProjects} />
       </CoverOwner>
-      {/* Какво ново goes here: up to four dated lines from `news`, gone when
-          there are none (docs/redesign-brief.md, Home, 5). */}
-      <Closing />
+      <Closing news={recentNews(projects, new Date())} />
     </main>
   )
 }

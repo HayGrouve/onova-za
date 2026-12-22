@@ -250,13 +250,11 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
         {...pull}
       >
         <span className={styles.grab} aria-hidden="true" />
-        <span className={styles.tabWord}>
-          Приложения
-          {/* For people with a keyboard only (.keys). */}
-          <kbd className={styles.keys} aria-hidden="true">
-            <span className={styles.modifier}>{modifier}</span>K
-          </kbd>
-        </span>
+        Приложения
+        {/* For people with a keyboard only (.keys). */}
+        <kbd className={styles.keys} aria-hidden="true">
+          <span className={styles.modifier}>{modifier}</span>K
+        </kbd>
       </button>
 
       <Dialog.Portal>

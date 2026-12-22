@@ -65,10 +65,8 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <SiteFooter />
         {/* Every project, one tap away: the tab at the bottom of the page
             and the drawer it pulls up. Installed on a phone, the hub starts
-            in it. Its glass is a plate's, not the board's. */}
-        <div data-plate="" className="contents">
-          <AppDrawer groups={drawerGroups(projects)} />
-        </div>
+            in it. */}
+        <AppDrawer groups={drawerGroups(projects)} />
         {onVercel && <Analytics />}
       </body>
     </html>

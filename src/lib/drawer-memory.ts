@@ -1,7 +1,7 @@
 // What the app drawer remembers about you, in this browser only: the
 // projects you pinned, the last few you opened and the news you have already
 // been shown. Nothing here is ever sent anywhere. /poveritelnost lists the
-// three keys: a new one, or a new use of an old one, is a line there too.
+// keys: a new one, or a new use of an old one, is a line there too.
 //
 // Every value is written with a version and read as if a stranger wrote it:
 // what does not fit counts as nothing. Storage can be blocked altogether
@@ -11,6 +11,10 @@ export const DRAWER_KEYS = {
   pins: 'onova-za:drawer-pins',
   recent: 'onova-za:drawer-recent',
   visit: 'onova-za:drawer-visit',
+  // In sessionStorage (app-drawer/launch.ts): set once the drawer has opened
+  // by itself, so a reload inside the installed app does not put it back
+  // over the page you were reading.
+  seen: 'onova-za:drawer-seen',
 } as const
 
 type Key = (typeof DRAWER_KEYS)[keyof typeof DRAWER_KEYS]

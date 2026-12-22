@@ -3,20 +3,25 @@ import Link from 'next/link'
 import { Silhouette } from '@/components/board/silhouette'
 import { buttonVariants } from '@/components/ui/button'
 import { mailto, siteRequestMailto } from '@/lib/contact'
+import type { NewsLine } from '@/lib/news'
 import { paths } from '@/lib/paths'
 import { site } from '@/lib/site'
 
-import styles from './home.module.css'
+import styles from './closing.module.css'
+import { WhatsNew } from './whats-new'
 
-// Who makes all this, and the last word: a shape nobody has named yet, and
-// how to write to me about it. The box stands on the footer, painted in the
-// same blue.
-export function Closing() {
+// The end of the page, as one: what has changed lately and who makes all
+// this on one side, and on the other the last word, as large as the first: a
+// shape nobody has named yet, and how to write to me about it. The box
+// stands on the footer, painted in the same blue.
+export function Closing({ news }: { news: readonly NewsLine[] }) {
   const { author } = site
   return (
     <div data-flush="" className={`shell ${styles.closing}`}>
+      <WhatsNew news={news} />
+
       <section aria-labelledby="koy-pravi-tova" className={styles.maker}>
-        <h2 id="koy-pravi-tova" className={styles.subheading}>
+        <h2 id="koy-pravi-tova" className={styles.heading}>
           Кой прави това
         </h2>
         <p>
@@ -32,11 +37,11 @@ export function Closing() {
       </section>
 
       <section aria-labelledby="pishi-mi" className={styles.contact}>
-        <h2 id="pishi-mi" className={styles.heading}>
+        <h2 id="pishi-mi" className={styles.question}>
           А твоето онова за какво е?
         </h2>
         <p>Напиши ми какво трябва да върши. Името ще го измислим после.</p>
-        <div className={styles.contactActions}>
+        <div className={styles.actions}>
           <a
             href={siteRequestMailto}
             className={buttonVariants({ size: 'lg' })}
@@ -47,9 +52,8 @@ export function Closing() {
             {author.email}
           </a>
         </div>
+        <Silhouette name="box" className={styles.box} />
       </section>
-
-      <Silhouette name="box" className={styles.box} />
     </div>
   )
 }
