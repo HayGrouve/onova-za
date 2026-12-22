@@ -12,6 +12,10 @@ export default defineProject({
   pitch: 'Снимаш бележката, пращаш линк и всеки си плаща само своето.',
   description:
     'Разделяне на сметка в ресторант без смятане на ум: снимаш бележката, всеки отбелязва своето и връща парите с Revolut или по IBAN.',
+  en: {
+    za: 'the bill',
+    line: 'Photograph the restaurant bill, share a link, and everyone pays only for what they had.',
+  },
   owner: 'own',
   type: 'app',
   status: 'live',

@@ -7,6 +7,10 @@ export default defineProject({
   pitch: 'Задържаш клавиш, говориш и текстът излиза точно там, където пишеш.',
   description:
     'Диктовка за Windows, която работи изцяло на твоя компютър: без Вход, без облак и без записи. Разбира 25 езика, включително български.',
+  en: {
+    za: 'talking',
+    line: 'Hold a key, speak, and the words land where you’re typing. It all runs on your own Windows PC.',
+  },
   owner: 'own',
   type: 'desktop',
   status: 'live',

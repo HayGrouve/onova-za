@@ -102,6 +102,22 @@
   hyphens: manual;
 }
 
+/* On the English page: the same foot, with less on it. */
+.english {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 1rem clamp(2rem, 6vw, 6rem);
+}
+.english .maker {
+  align-self: end;
+}
+@media (min-width: 64rem) {
+  .english .maker {
+    margin-left: auto;
+  }
+}
+
 /* An address says what it is, so a phone does without this heading. */
 @media (max-width: 39.99rem) {
   /* The name does not need explaining twice on one small screen: /za-men
@@ -170,6 +186,14 @@
   .maker {
     grid-area: 1 / 2;
     align-self: end;
+  }
+}
+
+/* Without the dictionary line it has no line to close. */
+@media (min-width: 64rem) {
+  :global(body:has([data-definition])) .maker {
+    grid-area: auto / 1 / auto / -1;
+    align-self: auto;
   }
 }
 

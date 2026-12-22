@@ -238,6 +238,7 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
       <button
         ref={tabRef}
         type="button"
+        lang="bg"
         className={styles.trigger}
         // Its own layer in a view transition, like the header, so a morphing
         // cover passes under it. Set here because a CSS module would rename
@@ -261,6 +262,9 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
         <Dialog.Overlay ref={scrimRef} className={styles.scrim} />
         <Dialog.Content
           ref={sheetRef}
+          // Said here, not on a parent: the portal puts the sheet under
+          // <body>, and the English page is not in Bulgarian.
+          lang="bg"
           className={styles.sheet}
           data-launcher={launched.launcher ? '' : undefined}
           data-pointed={pointed ? '' : undefined}

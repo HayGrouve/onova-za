@@ -36,7 +36,7 @@ export function LegalNotices({ changes }: { changes: LegalChanges }) {
       <aside
         key={`${notice.page} ${notice.date} ${notice.text}`}
         aria-label={`Промяна: ${name}`}
-        className="bg-surface rounded-card mt-6 max-w-[48rem] p-4 shadow-[inset_0_0_0_1px_var(--hairline-strong)] sm:px-5"
+        className="bg-surface rounded-control mt-4 max-w-[48rem] p-4 leading-normal"
       >
         <p>
           <strong>

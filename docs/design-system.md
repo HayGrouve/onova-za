@@ -85,10 +85,30 @@ Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project 
 
 ## Header and footer
 
-- **Header** (`site-header.tsx`): sticky, painted like the board, 56px (`--header-h`). Wordmark, Проекти, За мен, then the Акаунт slot: "Вход" signed out, a disc with your initial and "Акаунт" signed in, one width in both. The current section stands on a thick bar and has `aria-current`. One line at 360px, every target 44px, never a hamburger.
+- **Header** (`site-header.tsx`): sticky, painted like the board, 56px (`--header-h`). Wordmark, Проекти, За мен, English (from a tablet up; on a phone it is in the footer), then the Акаунт slot: "Вход" signed out, a disc with your initial and "Акаунт" signed in, one width in both. The current section stands on a thick bar and has `aria-current`. One line at 360px, every target 44px, never a hamburger.
 - Because it is sticky: `html` has `scroll-padding-top`, so anchors and focus land below it (WCAG 2.4.11). A sticky sidebar uses `sticky-below-header`. A sticky bottom bar must add matching `scroll-padding-bottom`.
-- **Footer** (`site-footer.tsx`): the site map, in the colour of the shapes. The dictionary line (not on a phone), every project from the registry, Всички проекти, За мен, Вход or Акаунт, the three legal pages, then email, GitHub, LinkedIn in that fixed order. A page that defines the name itself (`/za-men`) marks that element with `data-definition`, and the footer leaves its line out there.
+- **Footer** (`site-footer.tsx`): the site map, in the colour of the shapes. The dictionary line (not on a phone), every project from the registry, Всички проекти, За мен, Вход or Акаунт, In English, the three legal pages, then email, GitHub, LinkedIn in that fixed order. A page that defines the name itself (`/za-men`) marks that element with `data-definition`, and the footer leaves its line out there.
+- On `/en` both have words of their own (`EnglishNav`, `EnglishFooter`). `<InLanguage bg en>` (`components/language.tsx`) picks by the path.
 - Layers: `--z-drawer-trigger` 35, `--z-header` 40, `--z-dialog` 50, `--z-skip` 60. Nothing else gets a z-index above 1.
+
+## За мен and the English page
+
+`src/app/za-men`, `src/app/en`, and what they share in `src/components/about/`.
+
+- They are **one pair**: hreflang on both and in the sitemap (`languagesOf` in `lib/seo.ts`). The home page is outside it on purpose, so an English phone in Bulgaria still gets the apps.
+- `<Html>` (`components/language.tsx`) sets `lang` on the document from the path. Anything Bulgarian on `/en` carries `lang="bg"`; a test looks for what does not.
+- `/en` says about a project only what is in its own `en`: what it is the thing for, one honest line, and the client's name in Latin letters.
+- `PaintedName`: a name on two lines of one width, solved on the server. `Proof`: a hanging with words under it. `Entry`: "онова за" as a dictionary has it, beside the shape of the thing its example asks for. That shape is never named and is no project's, so it is not in `lib/silhouettes.ts`.
+- No portrait and nothing instead of one. The name, the work and the first person do it.
+
+## Вход, Акаунт and the legal pages
+
+The pages you use or read. `src/components/board/sheet.module.css` is their one layout: the board keeps the title and the way around on the left (`--rail`), and one plate with the form or the text runs off the right edge down to the footer. On a phone the plate takes the full width.
+
+- Calmer than the rest: no hangings, no motion. Rows are solid blocks with 3px of the plate between them, never a hairline.
+- **Вход** lists what one Акаунт opens by its shapes; the one you are on your way to is painted white. What changes in the terms stands under the line that says you accept them.
+- **Акаунт**: the open tab is of a piece with the plate.
+- **Legal pages**: 60 to 75 characters a line. The contents stay in sight from a laptop up and mark the section you are in where the browser can (`:target-current`, no JavaScript); on a phone they fold away.
 
 ## App drawer
 

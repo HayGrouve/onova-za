@@ -30,6 +30,11 @@ export default defineProject({
   pitch: 'TODO: какво прави, в едно изречение.',
   description:
     'TODO: едно или две изречения за търсачките и за споделяне: какво е, за кого е и защо е полезно.',
+  // For the English page, /en: "the thing for ___" and one plain sentence.
+  en: {
+    za: 'todo',
+    line: 'TODO: what it does, in one plain English sentence.',
+  },
   owner: 'own',
   type: 'app',
   status: 'building',

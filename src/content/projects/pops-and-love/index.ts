@@ -12,6 +12,11 @@ export default defineProject({
   pitch: 'Редиш си кутия с кейк попс на сайта и я пращаш директно във Viber.',
   description:
     'Сайтът на Pops and Love за ръчни кейк попс по поръчка: шест вкуса, кутия от 6 до 24 броя с цената пред теб и поръчка с едно съобщение.',
+  en: {
+    za: 'cake pops',
+    line: 'You fill a box with cake pops, watch the price as you go, and send the order on Viber.',
+    client: 'Pops and Love',
+  },
   owner: 'client',
   client: { name: 'Pops and Love' },
   type: 'site',

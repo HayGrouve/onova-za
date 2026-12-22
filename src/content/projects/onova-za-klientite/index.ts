@@ -12,6 +12,10 @@ export default defineProject({
   pitch: 'Клиенти, поръчки и пари в телефона, вместо в тефтер и в главата.',
   description:
     'За малък бизнес с услуги: клиенти, поръчки, срещи, плащания и разходи. Нагласяш си сам как се казват нещата и през какви етапи минава работата.',
+  en: {
+    za: 'clients',
+    line: 'Clients, jobs and payments for a small service business, on a phone instead of in a notebook.',
+  },
   owner: 'own',
   type: 'system',
   status: 'live',

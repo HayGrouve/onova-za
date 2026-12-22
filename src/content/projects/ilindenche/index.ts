@@ -12,6 +12,11 @@ export default defineProject({
     'Менюто с алергени и бланките на градината, най-после четливи на телефон.',
   description:
     'Новият сайт на ДГ № 52 „Илинденче“ в София: седмично меню с филтър за алергени, бланки с търсене и новини, обновявани от екипа.',
+  en: {
+    za: 'the kindergarten',
+    line: 'The week’s menu with the allergens marked, and forms parents can search and read on a phone.',
+    client: 'Ilindenche, Kindergarten No. 52, Sofia',
+  },
   owner: 'client',
   client: { name: 'ДГ № 52 „Илинденче“, София' },
   type: 'site',

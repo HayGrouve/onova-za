@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { registry } from '@/content/registry'
 import { projectSchema } from '@/lib/project-schema'
 import { projects, relatedTo } from '@/lib/projects'
-import { projectTitle } from '@/lib/seo'
+import { absolute, projectTitle } from '@/lib/seo'
 import sitemap from '@/app/sitemap'
 
 import { renamedSlugs } from '../next.config'
@@ -45,6 +45,17 @@ describe('project registry', () => {
     for (const [from, to] of Object.entries(renamedSlugs)) {
       expect(slugs, from).not.toContain(from)
       expect(slugs, from).toContain(to)
+    }
+  })
+
+  it('pairs За мен with the English page in the sitemap', () => {
+    const pair = { bg: absolute('/za-men'), en: absolute('/en') }
+    const paired = sitemap().filter((entry) => entry.alternates)
+    expect(paired.map((entry) => entry.url).sort()).toEqual(
+      Object.values(pair).sort(),
+    )
+    for (const entry of paired) {
+      expect(entry.alternates?.languages).toEqual(pair)
     }
   })
 
@@ -124,6 +135,20 @@ describe('project schema', () => {
   it('rejects client details on own work', () => {
     const broken = { ...valid, client: { name: 'X' } }
     expect(projectSchema.safeParse(broken).success).toBe(false)
+  })
+
+  it('asks every project for a line in English', () => {
+    const { en, ...without } = valid
+    expect(projectSchema.safeParse(without).success).toBe(false)
+    const with_ = (part: Partial<typeof en>) =>
+      projectSchema.safeParse({ ...valid, en: { ...en, ...part } }).success
+    expect(with_({})).toBe(true)
+    expect(with_({ line: 'Снимаш бележката и всеки плаща своето.' })).toBe(
+      false,
+    )
+    expect(with_({ za: 'The Bill' })).toBe(false)
+    // The client's name is for client work only.
+    expect(with_({ client: 'Somebody' })).toBe(false)
   })
 
   it('rejects hues in the purple band', () => {

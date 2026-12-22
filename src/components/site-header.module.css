@@ -17,7 +17,7 @@
   height: var(--header-h);
 }
 
-/* Every target is 44px tall. */
+/* Every target is at least 44px both ways. */
 .wordmark {
   display: inline-flex;
   align-items: center;
@@ -47,6 +47,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 2.75rem;
   height: 2.75rem;
   padding-inline: 0.75rem;
 }
@@ -136,6 +137,12 @@
   }
   .akaunt {
     transition: transform var(--dur-press) var(--ease-out);
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .language {
+    display: none;
   }
 }
 

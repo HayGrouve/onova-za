@@ -28,12 +28,16 @@ export const projectSlugs = registrySlugs()
 
 export const projectPages = projectSlugs.map((slug) => `/proekti/${slug}`)
 
+// The language of a page: Bulgarian, but for the one in English.
+export const langOf = (path: string) => (path === '/en' ? 'en' : 'bg')
+
 // Every public page: no Clerk, indexed, in the sitemap.
 export const publicPages = [
   '/',
   '/proekti',
   ...projectPages,
   '/za-men',
+  '/en',
   '/poveritelnost',
   '/usloviya',
   '/obrabotvane-na-danni',

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page, type Response } from '@playwright/test'
 
-import { projectPages, projectSlugs, publicPages } from './pages'
+import { langOf, projectPages, projectSlugs, publicPages } from './pages'
 
 // Every public page, every project page included, from the registry.
 const pages = publicPages
@@ -44,7 +44,7 @@ for (const path of pages) {
       expect(response?.status()).toBe(200)
 
       await expect(page.locator('h1')).toHaveCount(1)
-      await expect(page.locator('html')).toHaveAttribute('lang', 'bg')
+      await expect(page.locator('html')).toHaveAttribute('lang', langOf(path))
 
       const canonical = await page
         .locator('link[rel="canonical"]')
@@ -189,6 +189,80 @@ test('unknown pages answer 404 in Bulgarian', async ({ page }) => {
   await expect(page.locator('h1')).toContainText(/няма|Няма/)
 })
 
+// За мен and /en are one page in two languages: each names both, so a search
+// engine shows a reader theirs, and each leads to the other.
+test('За мен and the English page are a pair', async ({ page }) => {
+  const alternates = () =>
+    page
+      .locator('link[rel="alternate"][hreflang]')
+      .evaluateAll((links) =>
+        links.map((l) => [
+          l.getAttribute('hreflang'),
+          new URL((l as HTMLLinkElement).href).pathname,
+        ]),
+      )
+  const pair = [
+    ['bg', '/za-men'],
+    ['en', '/en'],
+  ]
+  await page.goto('/za-men')
+  expect(await alternates()).toEqual(pair)
+
+  // Without a full page load the language of the document still changes, and
+  // back again.
+  const html = page.locator('html')
+  await page.evaluate(() => Object.assign(window, { stayed: true }))
+  await page.locator('main').getByRole('link', { name: 'In English' }).click()
+  await expect(page).toHaveURL(/\/en$/)
+  await expect(html).toHaveAttribute('lang', 'en')
+  expect(await alternates()).toEqual(pair)
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toHaveCount(
+    1,
+  )
+
+  await page
+    .locator('header')
+    .getByRole('link', { name: 'На български' })
+    .click()
+  await expect(page).toHaveURL(/\/za-men$/)
+  await expect(html).toHaveAttribute('lang', 'bg')
+  expect(await page.evaluate(() => 'stayed' in window)).toBe(true)
+})
+
+test('the English page is one step from every page', async ({ page }) => {
+  for (const path of ['/', '/proekti', projectPages[0], '/usloviya', '/vhod']) {
+    await page.goto(path)
+    await expect(
+      page.locator('footer').getByRole('link', { name: 'In English' }),
+      path,
+    ).toHaveAttribute('href', '/en')
+  }
+})
+
+// On the English page only names are in Bulgarian, and they say so.
+test('no Bulgarian on the English page goes unmarked', async ({ page }) => {
+  await page.goto('/en')
+  const unmarked = await page.evaluate(() => {
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+    )
+    const found: string[] = []
+    while (walker.nextNode()) {
+      const { parentElement: el, textContent: text } = walker.currentNode
+      if (!el || !text || el.closest('script, style')) continue
+      if (
+        /\p{Script=Cyrillic}/u.test(text) &&
+        el.closest('[lang]')?.getAttribute('lang') !== 'bg'
+      ) {
+        found.push(text.trim())
+      }
+    }
+    return found
+  })
+  expect(unmarked).toEqual([])
+})
+
 test('the skip link moves focus to the main content', async ({
   page,
   isMobile,
@@ -245,18 +319,24 @@ test('a 360px phone fits every page without sideways scroll', async ({
     expect(overflow, path).toBeLessThanOrEqual(0)
   }
 
-  const targets = await page
-    .locator('header a')
-    .evaluateAll((links) =>
-      links.map((a) => a.getBoundingClientRect().toJSON() as DOMRect),
-    )
-  expect(targets).toHaveLength(4)
-  for (const t of targets) {
-    expect(t.height).toBeGreaterThanOrEqual(44)
-    expect(t.width).toBeGreaterThanOrEqual(44)
-    // One line: every target sits on the same row, inside the viewport.
-    expect(t.top).toBe(targets[0].top)
-    expect(t.right).toBeLessThanOrEqual(360)
+  // On the English page the bar has words of its own.
+  for (const path of ['/vhod', '/en']) {
+    await page.goto(path)
+    const targets = await page
+      // The link to the English page has no room here: it is in the footer.
+      .getByRole('banner')
+      .locator('a:visible')
+      .evaluateAll((links) =>
+        links.map((a) => a.getBoundingClientRect().toJSON() as DOMRect),
+      )
+    expect(targets, path).toHaveLength(4)
+    for (const t of targets) {
+      expect(t.height).toBeGreaterThanOrEqual(44)
+      expect(t.width).toBeGreaterThanOrEqual(44)
+      // One line: every target sits on the same row, inside the viewport.
+      expect(t.top).toBe(targets[0].top)
+      expect(t.right).toBeLessThanOrEqual(360)
+    }
   }
 })
 

@@ -67,10 +67,10 @@ export function DeleteTab({
         </p>
       )}
       {/* The one thing here that cannot be undone, so it looks like nothing
-          else on the page: a red edge, a red button and a word to type. */}
+          else on the page: a block in red, a red button and a word to type. */}
       <form
         aria-labelledby="iztriy-akaunta"
-        className="rounded-control flex flex-col gap-2 bg-[color-mix(in_oklab,var(--destructive)_5%,transparent)] p-4 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--destructive)_45%,transparent)] sm:p-5"
+        className="rounded-control flex flex-col gap-2 bg-[color-mix(in_oklab,var(--destructive)_10%,var(--background))] p-4 sm:p-6"
         onSubmit={(e) => {
           e.preventDefault()
           if (confirmed) void submit()
