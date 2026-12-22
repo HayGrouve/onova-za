@@ -41,7 +41,7 @@ const lastUpdate =
 const [first, ...rest] = clientProjects
 
 const listed = new Intl.ListFormat('en-GB', { type: 'conjunction' })
-// "Dictum is in English", "X and Y have both": one sentence per language.
+// "The talking one is in English", "X and Y have both": one sentence per language.
 const speaks = (
   language: Project['uiLanguage'],
   one: string,
@@ -49,9 +49,7 @@ const speaks = (
 ): string => {
   const names = ownProjects
     .filter((p) => p.uiLanguage === language)
-    .map((p) =>
-      p.owner === 'own' && p.type === 'desktop' ? p.name : `the ${p.en.za} one`,
-    )
+    .map((p) => `the ${p.en.za} one`)
   if (names.length === 0) return ''
   const line = `${listed.format(names)} ${names.length > 1 ? many : one}.`
   return ` ${line[0].toUpperCase()}${line.slice(1)}`
@@ -149,8 +147,7 @@ export default function EnglishPage() {
         example="“Pass me the thing for opening bottles.”"
       >
         <p>
-          I took it literally, so everything I make is named after what it’s
-          for.
+          I took it literally, so on this site everything goes by what it’s for.
         </p>
       </Entry>
 

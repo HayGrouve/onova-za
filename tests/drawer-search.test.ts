@@ -146,7 +146,18 @@ describe('searchDrawer', () => {
   it('finds nothing for nothing and for what is not there', () => {
     expect(find('')).toEqual([])
     expect(find('  !')).toEqual([])
-    expect(find('велосипед')).toEqual([])
+    expect(find('фръцфръц')).toEqual([])
+  })
+
+  it('finds a project by several words, in any form it is known by', () => {
+    expect(find('детска градина')).toEqual(['ilindenche'])
+    expect(find('detska gradina')).toEqual(['ilindenche'])
+    expect(find('къща под наем')).toEqual(['onova-za-imotite'])
+    expect(find('детска фръцфръц')).toEqual([])
+  })
+
+  it('does not look inside words for two letters', () => {
+    expect(find('ка').length).toBeLessThan(items.length)
   })
 })
 

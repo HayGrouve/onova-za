@@ -246,7 +246,7 @@
     --wait: 60ms;
   }
   .slot[data-state='leaving'] {
-    animation: take-down 160ms ease-in both;
+    animation: take-down 90ms ease-in both;
   }
   .slot[data-state='leaving'] [data-shape] {
     visibility: hidden;

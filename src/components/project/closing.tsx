@@ -37,8 +37,8 @@ export function AskForSite() {
         Искаш нещо подобно?
       </h2>
       <p className={styles.closingText}>
-        Напиши ми с какво се занимаваш и какво трябва да може човек на сайта ти.
-        Казвам ти какво мога да направя и какво не.
+        Напиши ми с какво се занимаваш и какво искаш хората да правят на сайта
+        ти. Казвам ти какво мога да направя и какво не.
       </p>
       <div className={styles.actions} data-cta="closing">
         <a href={siteRequestMailto} className={buttonVariants({ size: 'lg' })}>

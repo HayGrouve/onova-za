@@ -23,7 +23,7 @@ Separate with space or a change of paint. If a line is needed it is 3px or more.
 
 Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project starts with `box` until it has its own.
 
-**A new shape**: one solid mass about 250 units tall, cuts about 14 units wide, corners about 10, no thin lines. Add `w`, `h`, the path `d` and two spots, `phone` and `wide`: where a screen hangs (`x`, `y`, `w` in the shape's units, `tilt` up to 3 degrees). It must read at 200px and at 64px with no label, and still read with the screen on it, so the screen covers less than half. `tests/board.test.ts` checks that every project has a shape of its own and that no screen covers more than half of the paint. Every path is in the page once, in `<ContourSheet>` (root layout); a `Silhouette` points at it with `<use>`.
+**A new shape**: one solid mass about 250 units tall, cuts 10 to 14 units wide, corners about 10, no thin lines. End a segment of the path at its lowest point (a wheel is four arcs, not two): `baseOf` reads the ends to stand it on the footer. Add `w`, `h`, the path `d` and two spots, `phone` and `wide`: where a screen hangs (`x`, `y`, `w` in the shape's units, `tilt` up to 3 degrees). It must read at 200px and at 64px with no label, and still read with the screen on it, so the screen covers less than half. `tests/board.test.ts` checks that every project has a shape of its own and that no screen covers more than half of the paint. Every path is in the page once, in `<ContourSheet>` (root layout); a `Silhouette` points at it with `<use>`.
 
 ```tsx
 <Silhouette name={p.silhouette} className="w-16 text-contour" />   // the shape alone, in currentColor

@@ -171,10 +171,16 @@ export const projectSchema = z
     // What to take from links.download, one file per system: `system` goes on
     // from "За", like "Windows" in "За Windows вземи dictum-windows-x64.zip".
     files: z
-      .array(z.object({ system: z.string().min(2), name: z.string().min(3) }))
+      .array(
+        z.object({
+          system: z.string().min(2),
+          name: z.string().min(3),
+          // What will stop you the first time you open it, and the way past it.
+          note: z.string().min(10).max(100).optional(),
+        }),
+      )
       .min(1)
       .optional(),
-    featured: z.boolean().default(false),
     // Set once the project uses the Акаунт and lives at
     // `<subdomain>.onovaza.com` (ADR 0001). Each project's cutover sets its own.
     akaunt: z
@@ -280,13 +286,6 @@ export const projectSchema = z
         code: 'custom',
         path: ['akaunt'],
         message: 'Only own projects use the Акаунт',
-      })
-    }
-    if (p.featured && !p.cover) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['featured'],
-        message: 'A featured label shows the cover, so it needs one',
       })
     }
     if (p.years.to && p.years.to < p.years.from) {

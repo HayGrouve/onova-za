@@ -621,7 +621,7 @@
   /* Under the page that is leaving, it waits for that to thin out, so two
      texts are never read at once. */
   :root:active-view-transition .page-in:not(:has(> .page-in)) {
-    animation: 170ms ease-out 50ms backwards page-in;
+    animation: 150ms ease-out 80ms backwards page-in;
   }
 }
 
@@ -647,6 +647,26 @@
   ::view-transition-group(app-drawer-trigger) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+/* On paper: ink on white, with the shapes as a pale tint. */
+@media print {
+  :root,
+  [data-plate] {
+    color-scheme: light;
+    --background: #ffffff;
+    --contour: #dfeaf3;
+    --raised: #ffffff;
+    --surface: #dfeaf3;
+    --foreground: #08304f;
+    --muted-foreground: #42596c;
+    --cast: #c5d5e2;
+  }
+  /* Fixed things would stand on every sheet, over the words. */
+  a[href='#main'],
+  [data-drawer-tab] {
+    display: none !important;
   }
 }
 

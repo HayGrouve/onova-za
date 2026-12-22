@@ -39,7 +39,6 @@ export default defineProject({
     notInDownload:
       'Снимките на рецептите не са вътре: има само линкове към тях, а те спират, щом изтриеш Акаунта. Запази преди това всяка снимка, която ти трябва.',
   },
-  featured: true,
   hue: 125,
   silhouette: 'pot',
   search: [

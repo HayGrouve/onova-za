@@ -110,7 +110,8 @@ function starts(text: string, { folded, typed }: Query, anywhere = true) {
 
 // 0: the за-фраза starts with it. 1: some word of the за-фраза, the name or
 // the slug does. 2: it is somewhere inside them. 3: it starts a word of
-// `search`. Undefined: not this project.
+// `search`. 4: each word typed starts one of those. Undefined: not this
+// project.
 function rank(item: DrawerItem, query: Query) {
   if (starts(item.za, query, false)) return 0
   const names = [item.za, item.name, item.slug]
@@ -118,9 +119,23 @@ function rank(item: DrawerItem, query: Query) {
   // One letter, however many times, finds only what is called something with
   // it: it says nothing about what is inside or about what a thing is for.
   if (query.folded.length < 2) return undefined
-  if (names.some((name) => fold(words(name).join(' ')).includes(query.folded)))
+  if (
+    query.folded.length > 2 &&
+    names.some((name) => fold(words(name).join(' ')).includes(query.folded))
+  )
     return 2
   if (item.search.some((word) => starts(word, query))) return 3
+  // "детска градина", "къща под наем": every word on its own. The little ones
+  // between them say nothing.
+  const each = words(query.typed).filter((word) => word.length > 3)
+  const all = [...names, ...item.search]
+  if (
+    each.length > 1 &&
+    each.every((word) =>
+      all.some((text) => starts(text, { folded: fold(word), typed: word })),
+    )
+  )
+    return 4
   return undefined
 }
 

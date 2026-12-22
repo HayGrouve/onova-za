@@ -135,10 +135,10 @@ export function Facts({ rows }: { rows: readonly [string, ReactNode][] }) {
       {rows.map(([label, value]) => (
         <div
           key={label}
-          className="bg-surface rounded-control grid gap-0.5 px-4 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4"
+          className="bg-surface rounded-control grid grid-cols-[minmax(0,1fr)] gap-0.5 px-4 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4"
         >
           <dt className="text-muted-foreground text-base">{label}</dt>
-          <dd>{value}</dd>
+          <dd className="[overflow-wrap:anywhere]">{value}</dd>
         </div>
       ))}
     </dl>

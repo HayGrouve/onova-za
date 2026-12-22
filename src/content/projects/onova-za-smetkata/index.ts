@@ -37,11 +37,11 @@ export default defineProject({
     live: 'https://smetkata.onovaza.com',
     github: 'https://github.com/HayGrouve/onova-za-smetkata',
   },
-  featured: true,
   akaunt: { subdomain: 'smetkata' },
   hue: 38,
   silhouette: 'receipt',
   search: [
+    'сметки',
     'касова бележка',
     'ресторант',
     'заведение',

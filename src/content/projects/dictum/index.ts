@@ -30,13 +30,22 @@ export default defineProject({
     github: 'https://github.com/HayGrouve/dictum',
   },
   files: [
-    { system: 'Windows', name: 'dictum-windows-x64.zip' },
-    { system: 'Mac с чип Apple', name: 'dictum-macos-arm64.zip' },
+    {
+      system: 'Windows',
+      name: 'dictum-windows-x64.zip',
+      note: 'Не е подписан: с включен Smart App Control няма да тръгне.',
+    },
+    {
+      system: 'Mac с чип Apple',
+      name: 'dictum-macos-arm64.zip',
+      note: 'Първия път macOS го спира: разреши го от System Settings, Privacy & Security.',
+    },
   ],
   hue: 190,
   silhouette: 'microphone',
   search: [
     'диктовка',
+    'приказка',
     'диктуване',
     'глас',
     'говорене',
@@ -52,7 +61,7 @@ export default defineProject({
   ],
   body: {
     about:
-      'За онези дълги писма и бележки, които е по-бързо да кажеш, отколкото да начукаш на клавиатурата. Dictum пише в програмата, в която си, и сам слага точки и запетаи. Гласът ти не напуска компютъра и не се записва. И написаното остава при теб, освен ако сам включиш втория клавиш: той праща текста на Claude, за да го изглади.',
+      'За онези дълги писма и бележки, които е по-бързо да кажеш, отколкото да напишеш на клавиатурата. Dictum пише в програмата, в която си, и сам слага точки и запетаи. Гласът ти не напуска компютъра и не се записва. И написаното остава при теб, освен ако сам включиш втория клавиш: той праща текста на Claude, за да го изглади.',
   },
   related: ['onova-za-klientite', 'onova-za-kafeto'],
 })

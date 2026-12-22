@@ -18,7 +18,7 @@ The site is the entry to one person's work: a marketing page and CV that wins pa
 
 ### Settled during the rounds (lead, not the owner)
 
-- Home height: up to 5,600px at 1440 and 4,900px at 390. Client work hung large on a phone matters more than the old 60% target.
+- Home height: up to 5,650px at 1440 and 5,100px at 390 (24px of board between two projects on a phone). Client work hung large on a phone matters more than the old 60% target.
 - The drawer's lit tiles stay, each in its own hue. The glyph on a tile is the project's own Контур, so one project has one shape everywhere.
 - "Мога" and "може" are for what works today. A client site that is not live yet speaks in the future ("Какво ще може").
 - The site promises only what every past job shows. Staff updating their own site is offered, not promised.

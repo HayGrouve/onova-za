@@ -63,7 +63,11 @@
   gap: 0.375rem 0.875rem;
   margin-top: 0.625rem;
 }
-/* The whole item leads to the project's page; its own button stays on top. */
+/* The whole item leads to the project's page; its own button stays on top.
+   Static, because a .btn is relative and would keep the press to itself. */
+.more {
+  position: static;
+}
 .more::after {
   content: '';
   position: absolute;

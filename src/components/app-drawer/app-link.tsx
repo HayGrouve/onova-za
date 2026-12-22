@@ -38,7 +38,7 @@ export function AppLink({
   onPoint: (at?: HTMLElement) => void
   onUnpoint: (after?: number) => void
   onOpen: (app: HTMLElement) => void
-  // Opened in a tab behind this one, with the middle button.
+  // Opened in a tab of its own, with the middle button or a key held.
   onOpenAside: () => void
 }) {
   // A mouse points by being over it, a finger by pressing it (and the
@@ -69,7 +69,10 @@ export function AppLink({
       if (e.currentTarget.matches(':focus-visible')) onPoint(e.currentTarget)
     },
     onBlur: () => onUnpoint(BLUR_MS),
-    onClick: (e: MouseEvent<HTMLAnchorElement>) => onOpen(e.currentTarget),
+    onClick: (e: MouseEvent<HTMLAnchorElement>) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) onOpenAside()
+      else onOpen(e.currentTarget)
+    },
     onAuxClick: (e: MouseEvent<HTMLAnchorElement>) => {
       if (e.button === 1) onOpenAside()
     },

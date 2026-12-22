@@ -419,7 +419,7 @@ function Vhod({
                 size="lg"
                 onClick={google}
                 disabled={busy}
-                className={`w-full ${GOOGLE}`}
+                className={`w-full whitespace-normal ${GOOGLE}`}
               >
                 <GoogleMark className="size-5" />
                 {doing === 'google' ? 'Отварям Google…' : 'Продължи с Google'}

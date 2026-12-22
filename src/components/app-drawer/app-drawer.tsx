@@ -261,6 +261,7 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
         ref={tabRef}
         type="button"
         className={styles.trigger}
+        data-drawer-tab=""
         // Its own layer in a view transition, like the header, so a morphing
         // cover passes under it. Set here because a CSS module would rename
         // it.

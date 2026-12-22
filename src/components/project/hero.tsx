@@ -40,6 +40,7 @@ function Facts({ project: p }: { project: Project }) {
           {p.files.map((f) => (
             <li key={f.name}>
               За {f.system} вземи <span className={styles.file}>{f.name}</span>.
+              {f.note && ` ${f.note}`}
             </li>
           ))}
         </ul>

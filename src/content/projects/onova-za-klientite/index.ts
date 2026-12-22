@@ -20,7 +20,6 @@ export default defineProject({
   type: 'system',
   status: 'live',
   topics: ['biznes', 'pari'],
-  featured: true,
   years: { from: 2026 },
   updatedAt: '2026-12-22',
   news: [

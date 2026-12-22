@@ -437,8 +437,6 @@ for (const width of [360, 320]) {
   })
 }
 
-// The apps' redirectToSignIn writes Вход's query into the hash; Вход moves it
-// to the query, so it names the project and sends you back.
 // Text at twice its size (WCAG 1.4.4): the header takes more lines, and
 // nothing in it leaves the screen.
 test('the header keeps every link on a phone with text twice as big', async ({
@@ -464,6 +462,38 @@ test('the header keeps every link on a phone with text twice as big', async ({
   }
 })
 
+test('no page grows wider than a phone with text twice as big', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const path of ['/', '/proekti', '/za-men', '/poveritelnost', '/vhod']) {
+    await page.goto(path)
+    await page.addStyleTag({ content: 'html { font-size: 200% }' })
+    const width = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    )
+    expect(width, path).toBeLessThanOrEqual(390)
+  }
+})
+
+// The whole of a project on the board leads to its page, the picture first.
+test('pressing the screen that hangs on the board opens its project', async ({
+  page,
+}) => {
+  await page.goto('/')
+  for (const slug of ['a-el-key', 'onova-za-kuhnyata']) {
+    const screen = page.locator(`li#${slug} [data-screen]`)
+    await screen.scrollIntoViewIfNeeded()
+    const box = (await screen.boundingBox())!
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await expect(page).toHaveURL(`/proekti/${slug}`)
+    await page.goBack()
+    await expect(page).toHaveURL('/')
+  }
+})
+
+// The apps' redirectToSignIn writes Вход's query into the hash; Вход moves it
+// to the query, so it names the project and sends you back.
 test('Вход reads redirect_url from a hash query', async ({ page }) => {
   const back = encodeURIComponent('https://smetkata.onovaza.com/bills/x?step=3')
   await page.goto(`/vhod#/?redirect_url=${back}`)

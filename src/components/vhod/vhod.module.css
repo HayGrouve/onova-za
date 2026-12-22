@@ -36,7 +36,7 @@
   line-height: 1.35;
 }
 .projects svg {
-  height: 5rem;
+  height: min(5rem, 23vw);
   color: var(--contour);
 }
 .projects > [data-lit] svg {

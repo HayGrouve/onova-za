@@ -29,7 +29,7 @@ export default function ProjectsPage() {
     <main id="main" className="shell">
       <JsonLd data={collectionGraph(groups.flatMap((g) => g.items))} />
       <header className="grid gap-x-16 gap-y-3 pt-[clamp(1rem,3vw,2.5rem)] pb-[clamp(1.5rem,3vw,2.25rem)] lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end">
-        <h1 className="font-display -ml-[0.05em] text-[clamp(2.125rem,1rem+4.6vw,5rem)] leading-[1.02] font-extrabold [font-stretch:84%]">
+        <h1 className="font-display -ml-[0.05em] text-[min(13.5vw,clamp(2.125rem,1rem+4.6vw,5rem))] leading-[1.02] font-extrabold [font-stretch:84%]">
           Всички проекти
         </h1>
         <p className="max-w-[26rem] text-lg leading-snug font-medium lg:pb-2">

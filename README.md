@@ -40,7 +40,7 @@ This writes `src/content/projects/<slug>/index.ts` and puts the project first in
 
 5. **Work for a client** only: `owner: 'client'`, `client`, `en.client`, and the commented `story` instead of `body`. In `src/content/registry.ts` move its line down to the client work, live before building.
 6. **On a subdomain of onovaza.com** only: add its name in `next.config.ts`, to `moved` if it uses the Акаунт (then set `akaunt` too) and to `hostedElsewhere` if not. On `/poveritelnost` it gets a section of its own if it keeps anything about people (`src/content/legal/`, with its terms on `/usloviya`), or its address in "Проектите" if it does not.
-7. **Check.** `pnpm build` names the slug and every field that is not ready; `pnpm ci:preflight` runs that and the tests. Then look at the home page, the project's page and the app drawer, light and dark.
+7. **Check.** `pnpm format` first. `pnpm build` names the slug and every field that is not ready; `pnpm ci:preflight` runs that and the tests. Then look at the home page, the project's page and the app drawer, light and dark.
 
 Nothing else: the project is on the home page, the index, in related projects, the app drawer, the sitemap and the structured data, and it has its own OG image.
 
