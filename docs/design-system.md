@@ -1,92 +1,75 @@
 # онова за: design system
 
-The one look for every page: soft surfaces, pill buttons, calm hue washes. Tokens live in `src/app/globals.css` (the source of truth, commented). Brand and IA: `docs/strategy.md`. Dials: DESIGN_VARIANCE 6, MOTION_INTENSITY 4, VISUAL_DENSITY 4.
+The one look for every page: **Табло**, a painted tool board where each tool's outline is on the wall. "The name is missing. The shape is not." Why it looks like this and what it must never become: `docs/redesign-brief.md`. Tokens live in `src/app/globals.css` (the source of truth, commented). Brand and IA: `docs/strategy.md`.
 
-**Never changes:** the за-фраза is the biggest text on every card and page; Sofia Sans and Sofia Sans Extra Condensed (`font-display`); one OKLCH hue per project; cool greys; Bulgarian "ти" copy with no em or en dashes; URLs, nav labels and JSON-LD.
+**Never:** a bordered card, a hairline with a soft shadow, a pill, a chip, a coloured status dot, a small label above a heading, 01/02/03, monospace for flavour, an arrow on every link, a gradient, texture, hooks or screws, an outline button.
 
-**Gone, do not bring back:** the 2px `--radius`, clipped corners, full-bleed `--fill` slabs, square buttons, `backdrop-blur` (the app drawer is the one thing made of glass, see "App drawer"), a hamburger.
+## What is painted
 
-## Surfaces
+| Thing          | Token       | Use                                                                                   |
+| -------------- | ----------- | ------------------------------------------------------------------------------------- |
+| Табло          | `--board`   | The page. One flat blue, edge to edge; white lettering.                               |
+| Контур         | `--contour` | A shape on it, the same blue a step darker. Also a quiet block, a button, the footer. |
+| Табелка        | `--plate`   | A calm sheet for long text and forms. Few and large, never a grid of small ones.      |
+| the one shadow | `--cast`    | Hard, no blur, always down and to the right.                                          |
 
-| Level  | Token          | Tailwind        | Use                                                  |
-| ------ | -------------- | --------------- | ---------------------------------------------------- |
-| page   | `--background` | `bg-background` | the page                                             |
-| raised | `--raised`     | `bg-raised`     | cards, dialogs, inputs, secondary buttons            |
-| sunken | `--surface`    | `bg-surface`    | quiet bands, code, a browser bar, the footer (mixed) |
+All other colour comes from the real screenshots. There is no accent colour. A project's `hue` is only for its icon in the app drawer (`accent(p.hue)`).
 
-- A raised thing gets `box-shadow: var(--shadow-raised)` (`shadow-raised`): a hairline plus a soft ink-tinted shadow in light. In dark the shadow is transparent and a lighter surface, the hairline and a 1px top sheen do the lifting. Never add a dark-mode drop shadow.
-- Floating layers (dialogs) use `--shadow-float` over `--scrim`. Opaque, never blurred. The app drawer is the one exception.
-- Lines: `--hairline` and `--hairline-strong` (ink at 9% and 16%) for edges of surfaces, `--border` for rules, `--control-line` for the edge of an input (3:1, must be seen).
-- Use a card only when lifting it says something. Group with space or one hairline first.
+**Write with the names, not the paints.** `--background`, `--foreground`, `--muted-foreground`, `--surface`, `--destructive` and `--control-line` (`bg-background`, `text-muted-foreground`...) mean the board's colours on the board and the plate's inside `[data-plate]` and dialogs. So a button, a link or a field works on both without knowing where it is. `tests/colours.test.ts` holds every pair to 4.5:1.
 
-## Radius
+Separate with space or a change of paint. If a line is needed it is 3px or more. Corners: controls 3px (`rounded-control`); a screenshot keeps the corner of its device; nothing else is round.
 
-One soft family. Use the role, never a number.
+## The Контур and the hanging
 
-| Role    | Token         | Tailwind          | Use                                   |
-| ------- | ------------- | ----------------- | ------------------------------------- |
-| control | `--r-control` | `rounded-control` | inputs, tabs, small boxes (0.75rem)   |
-| card    | `--r-card`    | `rounded-card`    | cards, dialogs, text panels (1.25rem) |
-| panel   | `--r-panel`   | `rounded-panel`   | the one big stage of a page (1.75rem) |
-| pill    | `--r-pill`    | `rounded-pill`    | every button, chip and status         |
-| frame   | `--r-frame`   | `rounded-frame`   | a screenshot or its window (0.75rem)  |
-| well    | `--r-well`    | `rounded-well`    | what sits `--inset` inside a card     |
+Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project starts with `box` until it has its own.
 
-- Nested corners are concentric: inner = outer minus the inset between them (`--r-well` is `--r-card` minus `--inset`, 0.375rem). Follow the same sum for any new nesting.
-- On a phone the panel steps down to the card radius.
-- Tailwind's `rounded-sm` to `rounded-4xl` are mapped onto these roles, so shadcn components land in the system.
-
-## Colour and washes
-
-- Text is `--foreground` or `--muted-foreground` everywhere, on every surface and wash. Buttons stay neutral.
-- A project's hue: spread `accent(p.hue)` (`src/lib/accent.ts`) on the element. It sets `--h` and `data-accent`, which recomputes the tokens below for that subtree.
-- **Large areas use `--wash`** (`bg-wash`) with a `--wash-edge` hairline: L 0.94 light, L 0.25 dark. Calm in both themes; ink on it is at least 13.7:1 and muted text 5.9:1 for every allowed hue (`tests/content.test.ts`).
-- `--shade` is the shadow a screenshot casts on its wash.
-- **`--fill` and `--tint` are for small marks only**: a dot, the selection, an underline, a coloured noun. Never a slab, never a section background.
-- Status dots are the only other colour, and the word is always beside them.
-
-## Buttons and controls
-
-One system, in `src/components/ui/button.tsx`. Use `<Button>` or, for links, `className={buttonVariants({ variant, size })}`. The classes behind them are `.btn .btn-primary` and so on, usable in plain markup too.
-
-| Variant             | Use                                                    |
-| ------------------- | ------------------------------------------------------ |
-| `primary` (default) | ink pill. The one thing to do here. One per group.     |
-| `secondary`         | raised pill with a hairline. The other thing.          |
-| `quiet`             | text button, fill on hover. The third thing, row acts. |
-| `danger`            | deletes something.                                     |
-
-- Sizes: default 44px; `lg` 48px (52px from a tablet) for a hero; `sm` looks 36px and still takes a 44px touch; `icon` is a 44px circle and needs a name.
-- Focus is the global 2px ink outline (`:focus-visible`); press moves 1px down. Do not restyle either.
-- Labels: one or two words, one line. "Отвори" opens the project where it lives, **"Свали" is the only word for a download**, "Повече" goes to the project page. In a list, add the project in `sr-only` text ("Отвори онова за сметката").
-- Inline links: `link-prose` in running text, `link-quiet` in navigation and lists. Give standalone links a hit area of at least 24px.
-- `<Input>` (`.field`): 48px, control radius, raised, label above, error below. Never placeholder-as-label. An empty required field is answered in the browser, in our words, before anything is sent; after an error, focus goes to the field it is about.
-- The Google button on Вход is the one button off the tokens: Google's own fill, edge and text colours for light and dark (`GOOGLE` in `vhod-form.tsx`), in our pill, size and type.
-- `<Badge>` (`.chip`): `neutral`, `outline`, `wash` (needs `data-accent`). Never on top of an image.
-- `<Dialog>` and `<Tabs>` are already on the tokens. Add more with `npx shadcn@latest add`, then move them onto these tokens before use; never ship a shadcn default.
-
-## ProjectCard
-
-`src/components/project-card/project-card.tsx`. The only way to show a project in a list: the home shelves, related projects, the 404, anything new.
+**A new shape**: one solid mass about 250 units tall, cuts about 14 units wide, corners about 10, no thin lines. Add `w`, `h`, the path `d` and two spots, `phone` and `wide`: where a screen hangs (`x`, `y`, `w` in the shape's units, `tilt` up to 3 degrees). It must read at 200px and at 64px with no label, and still read with the screen on it, so the screen covers less than half. `tests/board.test.ts` checks that every project has a shape of its own and that no screen covers too much.
 
 ```tsx
-<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-  {items.map((p) => (
-    <ProjectCard key={p.slug} project={p} headingLevel="h3" />
-  ))}
-</ul>
+<Silhouette name={p.silhouette} className="w-16 text-contour" />   // the shape alone, in currentColor
+<Hanging project={p} sizes="(min-width: 64rem) 40vw, 90vw" />     // the shape with its real screen on it
+<Noun za={p.za} />                                                // the noun, painted to one width
+<BoardItem project={p} headingLevel="h3" layout="under" />        // all of it, with pitch and actions; an <li>
+<Plate as="section"><div className="shell">...</div></Plate>      // a sheet
 ```
 
-- It is an `<li>` and takes `className`, `style` and `headingLevel` (`h2` or `h3`).
-- Inside: the hue well with the real screenshot (or the pitch in display type when there is none), "онова за {за}", `<Status>`, the domain, the pitch, then "Отвори" or "Свали" and "Повече". Two separate links, no nested or stretched link.
-- `<Status status={p.status} />` (`project-card/status.tsx`) is the status pill for every other place too (project page header, index rows).
-- Do not build a second card for a project. If a list needs less, ask whether it needs to be a list of cards at all (the index is rows, the footer is links).
+- **`Hanging`** (`components/board/hanging.tsx`): give it a width, the height follows. `sizes` is the width of the screenshot itself. `role`: `board` in a list (default), `stage` on the hero, `cover` on the project's own page. `eager` for the one above the fold. No cover: the outline stays empty, on purpose. Put `data-hangs` on whatever should make it swing when pointed at.
+- **`Noun`** fills its container, or `--noun-w`. The face has a width axis, so `src/lib/stretch.ts` solves `font-stretch` on the server and nothing moves in the browser. Always with "онова за" before it, visible or `sr-only`.
+- **`BoardItem`** is the only way to show a project in a list of pictures. On a phone the hanging and the words stand side by side, alternating. On a wide screen `layout="side"` puts the words beside, `"under"` below. "Повече" covers the whole item; "Отвори" or "Свали" lies on top. It says a Статус only when it is not "На живо". One per project on a page.
+- **`Plate`**: a full-width `<section>` by default, also `main` or `div`. Put a `shell` inside. A page whose last thing is a plate, or a shape standing on the footer, marks it `data-flush` so the footer comes right up to it.
+- `src/lib/board.ts` makes the rows of the home page from the data: a big and a small screen in each, as wide as their screens need. Nothing is placed by hand.
+
+## Type
+
+- **Science Gothic** 800 (`font-display`): nouns, headings, big buttons. A 25KB cut with only our letters, in their Bulgarian forms (`src/fonts`). Set the width with `font-stretch`: 84% for headings, 100% for the name. Nothing smaller than about 16px.
+- **Sofia Sans** for everything you read.
+- Sizes are in rem. Past 1440px the root grows with the screen, so the board does too.
+
+## Buttons and links
+
+`<Button>` or, for links, `className={buttonVariants({ variant, size })}` (`components/ui/button.tsx`). The classes behind them (`.btn .btn-primary`) work in plain markup too.
+
+| Variant             | Use                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `primary` (default) | The strongest contrast on the ground: white on the board, ink on a plate. One per group. |
+| `secondary`         | A quieter solid block. The other thing, and "Отвори" in a list.                          |
+| `quiet`             | A heavy underlined word. The third thing, and "Повече".                                  |
+| `danger`            | Deletes something.                                                                       |
+
+- Sizes: default 44px; `lg` 52px, 60px from a tablet, in the display face; `sm` looks 36px and takes a 44px touch; `icon` 44px square and needs a name. Pressing moves a button into its shadow.
+- Focus is the global 3px outline. Do not restyle it.
+- "Отвори" opens the project where it lives, **"Свали" is the only word for a download**, "Повече" goes to its page. In a list, add the project in `sr-only` text.
+- **"Искам сайт"** is the one way to ask for work: `siteRequestMailto` from `src/lib/contact.ts`, always `primary`. `mailto` is the plain address.
+- Inline links: `link-prose` in running text, `link-quiet` in navigation and lists.
+- `<Input>` (`.field`): 52px, a plate wherever it stands, label above, error below. Never placeholder-as-label. An empty required field is answered in the browser, in our words, before anything is sent; after an error, focus goes to the field it is about.
+- The Google button on Вход is the one button off the tokens: Google's own fill, edge and text colours (`GOOGLE` in `vhod-form.tsx`).
+- Add components with `npx shadcn@latest add`, then move them onto these tokens before use; never ship a shadcn default.
 
 ## Header and footer
 
-- **Header** (`site-header.tsx`): sticky, opaque, 56px (`--header-h`). Wordmark, Проекти, За мен, then the Акаунт slot: "Вход" signed out, a disc with your initial and "Акаунт" signed in. The slot keeps one width in both states. The current section is a filled pill plus `aria-current`. One line at 360px, every target 44px. The hairline appears on scroll through a CSS scroll timeline; no scroll listeners anywhere.
-- Because it is sticky: `html` has `scroll-padding-top`, so anchors and focus land below it (WCAG 2.4.11). A sticky sidebar uses the `sticky-below-header` utility (for example `lg:sticky-below-header`), never `top-6`. A sticky bottom bar must add matching `scroll-padding-bottom`.
-- **Footer** (`site-footer.tsx`): the site map. The "онова за" dictionary line, every project from the registry, Всички проекти, За мен, Вход or Акаунт, the three legal pages, then email, GitHub, LinkedIn in that fixed order. Do not repeat the definition right above it on a page. A page that defines the name itself (`/za-men`) marks that element with `data-definition`, and the footer leaves its line out there.
+- **Header** (`site-header.tsx`): sticky, painted like the board, 56px (`--header-h`). Wordmark, Проекти, За мен, then the Акаунт slot: "Вход" signed out, a disc with your initial and "Акаунт" signed in, one width in both. The current section stands on a thick bar and has `aria-current`. One line at 360px, every target 44px, never a hamburger.
+- Because it is sticky: `html` has `scroll-padding-top`, so anchors and focus land below it (WCAG 2.4.11). A sticky sidebar uses `sticky-below-header`. A sticky bottom bar must add matching `scroll-padding-bottom`.
+- **Footer** (`site-footer.tsx`): the site map, in the colour of the shapes. The dictionary line (not on a phone), every project from the registry, Всички проекти, За мен, Вход or Акаунт, the three legal pages, then email, GitHub, LinkedIn in that fixed order. A page that defines the name itself (`/za-men`) marks that element with `data-definition`, and the footer leaves its line out there.
 - Layers: `--z-drawer-trigger` 35, `--z-header` 40, `--z-dialog` 50, `--z-skip` 60. Nothing else gets a z-index above 1.
 
 ## App drawer
@@ -109,40 +92,33 @@ One system, in `src/components/ui/button.tsx`. Use `<Button>` or, for links, `cl
 ## Bulgarian text
 
 - Headings: `text-wrap: balance`, never hyphenated. The за-фраза, names, buttons and domains are never hyphenated (`hyphens-manual` if one sits inside a `<p>`). A person's name in running text goes in `<Name>` (`components/inline.tsx`).
-- Running text (`p`, `dd`, `figcaption`, `article li`): `text-wrap: pretty`, `hyphens: auto` with `hyphenate-limit-chars: 8 4 3`. This is global; pitches and card text get it for free.
-- Domains and code: `font-mono`, which also sets `overflow-wrap: anywhere`.
-- The longest за-фраза must fit a 360px phone on one line at display size. `e2e/smoke.spec.ts` fails on any sideways scroll at 360px.
+- Running text (`p`, `dd`, `figcaption`, `article li`): `text-wrap: pretty`, `hyphens: auto` with `hyphenate-limit-chars: 8 4 3`. This is global.
+- An address (a domain, an email): class `address`, which may break anywhere.
+- The longest за-фраза must fit a 360px phone. `e2e/smoke.spec.ts` fails on any sideways scroll at 360px.
 
 ## Motion
 
-Fast and rare. Nothing over 400ms. Tokens: `--dur-press` 120ms, `--dur-hover` 160ms, `--dur-move` 340ms, `--ease-out`.
+Motion explains the board. Transform and opacity only, except one word that opens to its width. Tokens: `--dur-press`, `--dur-hover`, `--dur-hang`, `--ease-out` and the one spring, `--spring`.
 
-The app drawer is the one exception, see "App drawer": it has its own spring (`--spring`) and longer entrances.
+1. **Lift and hang.** A screen carries `cover-<slug>` through a page change. It is lifted onto its page (`lift`) and drops back on its outline (`drop`). The browser's Back button does not animate.
+2. **The blank.** On the home page the first screen drops onto its outline once and its noun springs open. Then nothing moves until you pick a shape.
+3. **Pointing** at a hanging swings it from its top edge, once.
+4. **Pressing** a control moves it into its shadow.
 
-- Put every `transition` and `animation` inside `@media (prefers-reduced-motion: no-preference)`. The global reduce block is the safety net, not the plan.
-- Animate `transform` and `opacity` (and colour on hover). No scroll reveals, no parallax, no looping decoration.
-- Page changes fade and rise through `src/app/template.tsx`. Every `::view-transition-*` rule lives in the motion block of `globals.css`.
+Never: reveal on scroll, loops, autoplay, motion on blocks of text. Every `transition` and `animation` goes inside `@media (prefers-reduced-motion: no-preference)`; the global reduce block is the safety net, not the plan.
 
 ### View transition names
 
-| Name                 | On                                                        |
-| -------------------- | --------------------------------------------------------- |
-| `cover-<slug>`       | the hue well of a `ProjectCard`, and that project's cover |
-| `site-header`        | the header, so a morphing cover passes under it           |
-| `app-drawer-trigger` | the app drawer's tab, for the same reason                 |
+| Name                 | On                                              |
+| -------------------- | ----------------------------------------------- |
+| `cover-<slug>`       | the screen of a `Hanging` (set by `HungScreen`) |
+| `site-header`        | the header, so a lifted screen passes under it  |
+| `app-drawer-trigger` | the app drawer's tab, for the same reason       |
 
-To pair a project page cover with its card, wrap the cover panel (the wash panel, not the bare image) in:
-
-```tsx
-<ViewTransition name={coverTransitionName(p.slug)} share="morph" default="none">
-```
-
-`coverTransitionName` is exported from `project-card.tsx`. A name must be unique on a page, so show one card per project per page and never a card for the project whose page it is.
-
-The home page shows a project on the stage and on its card. `<CoverOwner>` (`project-card/cover-owner.tsx`) wraps both and lets one of them hold the name: the card, until the stage's own "Повече" is pressed. Anything else that shows a cover beside the cards goes through it too.
+A name must be unique on a page: one hanging per project, and never one for the project whose page it is beside its cover. The home page hangs a project twice, on the hero and on the board, so `<CoverOwner>` (`board/cover-owner.tsx`) wraps both and lends the name to the hero when its link is pressed.
 
 ## Before you ship a page
 
 1. Light and dark, 1440 and 390 wide, plus one look at 360.
-2. One radius family, one button system, washes not slabs, the за-фраза biggest.
+2. Would it fit any other developer's site unchanged? Then it is not ours.
 3. `pnpm run ci:preflight`, then `pnpm exec playwright test e2e/smoke.spec.ts e2e/redirects.spec.ts e2e/app-drawer.spec.ts`.
