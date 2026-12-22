@@ -104,10 +104,7 @@ export default function EnglishPage() {
           </Proof>
         )}
 
-        <section
-          aria-labelledby="client-work-title"
-          className={styles.clients}
-        >
+        <section aria-labelledby="client-work-title" className={styles.clients}>
           <div className={styles.clientsText}>
             <h2 id="client-work-title" className={styles.heading}>
               More client work
