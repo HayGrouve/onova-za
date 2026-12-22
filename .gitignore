@@ -40,6 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Resized screenshots (scripts/screenshots.mjs)
+/src/generated/
+/public/screenshots/
+
 # Raw research captures (chosen images live in src/content/projects)
 /public/projects/
 

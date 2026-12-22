@@ -51,6 +51,7 @@ Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project 
 
 - **История** is `story` in the project's file, only for client work and instead of `body`. Write only what the client's site or repo shows: no results, no quotes, nothing about how the client felt. Each ability starts with who can do it, in bold.
 - **`StickyCta`** (phones) offers what the page's last word offers: "Отвори" or "Свали", and on a client's page "онова за теб" with "Искам сайт". It watches `[data-cta="hero"]` and `[data-cta="closing"]`, so both must be there.
+- **`Screenshot`** (`components/screenshot.tsx`) is the only way to show a picture. Always give it `sizes`, the width it is really shown at. The files are made before the build, so Vercel's image optimiser, which has a quota, is never asked; ESLint refuses `next/image`.
 - **`waysIn(p)`** (`lib/ways-in.ts`) is the one place that decides between "Отвори" and "Свали", the best first. Another language names the button from `kind`.
 - "Начало" in the breadcrumb goes to `/#<slug>`, the project's own place on the board, so the screen drops onto its outline in view.
 

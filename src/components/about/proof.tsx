@@ -32,7 +32,6 @@ export function Proof({
         project={project}
         sizes={sizes}
         eager={eager}
-        quality={eager ? 85 : 75}
         className={styles.proofHang}
       />
       <div className={styles.proofText}>{children}</div>

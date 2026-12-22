@@ -1,5 +1,4 @@
-import Image from 'next/image'
-
+import { Screenshot } from '@/components/screenshot'
 import type { Shot } from '@/lib/project-schema'
 
 import styles from './project.module.css'
@@ -53,11 +52,10 @@ function Rows({ screens }: { screens: readonly Shot[] }) {
           return (
             <figure key={shot.alt} className={styles.shot}>
               <div className={styles.shotScreen}>
-                <Image
+                <Screenshot
                   src={shot.src}
                   alt={shot.alt}
                   sizes={SIZES[phones ? 'phone' : 'window'][small ? 1 : 0]}
-                  quality={85}
                 />
               </div>
               {shot.caption && (

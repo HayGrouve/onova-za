@@ -1,6 +1,6 @@
-import Image from 'next/image'
 import type { CSSProperties } from 'react'
 
+import { Screenshot } from '@/components/screenshot'
 import { measure } from '@/lib/hanging'
 import type { Project } from '@/lib/project-schema'
 
@@ -20,7 +20,6 @@ export function Hanging({
   sizes,
   role = 'board',
   eager = false,
-  quality = 75,
   className,
 }: {
   project: Project
@@ -30,7 +29,6 @@ export function Hanging({
   // `board` in a list, `stage` on the hero, `cover` on the project's page.
   role?: 'board' | 'stage' | 'cover'
   eager?: boolean
-  quality?: 75 | 85
   className?: string
 }) {
   const { shape, spot, x, y, w, h } = measure(p)
@@ -66,13 +64,11 @@ export function Hanging({
               data-frame={p.cover.frame}
               data-screen=""
             >
-              <Image
+              <Screenshot
                 src={p.cover.src}
                 alt={p.cover.alt}
                 sizes={sizes}
-                quality={quality}
-                loading={eager ? 'eager' : undefined}
-                fetchPriority={eager ? 'high' : undefined}
+                eager={eager}
               />
             </div>
           </HungScreen>
