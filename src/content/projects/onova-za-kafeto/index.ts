@@ -16,7 +16,13 @@ export default defineProject({
   status: 'live',
   topics: ['kafe', 'hrana'],
   years: { from: 2026 },
-  updatedAt: '2026-12-21',
+  updatedAt: '2026-12-22',
+  news: [
+    {
+      date: '2026-11-25',
+      text: 'Дневникът вече е на български и влизаш в него с Акаунта си.',
+    },
+  ],
   seo: { title: 'Онова за кафето: дневник за мелене на кафе' },
   uiLanguage: 'bg',
   links: {

@@ -18,7 +18,13 @@ export default defineProject({
   topics: ['biznes', 'pari'],
   featured: true,
   years: { from: 2026 },
-  updatedAt: '2026-12-21',
+  updatedAt: '2026-12-22',
+  news: [
+    {
+      date: '2026-12-16',
+      text: 'Ако записът е променен от друго устройство, научаваш, преди да го презапишеш.',
+    },
+  ],
   seo: { title: 'Онова за клиентите: клиенти, поръчки и пари' },
   links: {
     live: 'https://klientite.onovaza.com',
