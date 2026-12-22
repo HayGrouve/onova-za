@@ -575,12 +575,36 @@ test('large default text keeps every page inside a phone', async ({
   ]) {
     await chrome.send('Page.setFontSizes', { fontSizes: { standard } })
     await page.setViewportSize({ width, height: 844 })
-    for (const path of ['/', '/proekti']) {
+    for (const path of ['/', '/proekti', '/en', '/proekti/pops-and-love']) {
       await page.goto(path)
-      const over = await page.evaluate(
-        () => document.documentElement.scrollWidth - innerWidth,
-      )
+      await page.addStyleTag({
+        content: '* { content-visibility: visible !important }',
+      })
+      const { over, cut } = await page.evaluate(async () => {
+        await document.fonts.ready
+        // A word past the edge is cut, and the page is no wider for it.
+        const cut: string[] = []
+        const range = document.createRange()
+        const texts = document.createTreeWalker(
+          document.querySelector('main') as HTMLElement,
+          NodeFilter.SHOW_TEXT,
+        )
+        while (texts.nextNode()) {
+          const { currentNode: node } = texts
+          if (!node.textContent?.trim()) continue
+          if (node.parentElement?.closest('.sr-only, script')) continue
+          range.selectNodeContents(node)
+          if (range.getBoundingClientRect().right > innerWidth + 1) {
+            cut.push(node.textContent.trim().slice(0, 40))
+          }
+        }
+        return {
+          over: document.documentElement.scrollWidth - innerWidth,
+          cut,
+        }
+      })
       expect(over, `${path} at ${width} with ${standard}px`).toBe(0)
+      expect(cut, `${path} at ${width} with ${standard}px`).toEqual([])
     }
     await page.goto('/')
     const heading = await page.locator('#za-klienti-title').boundingBox()

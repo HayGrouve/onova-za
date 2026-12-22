@@ -107,8 +107,12 @@
     grid-template-rows: subgrid;
   }
   .clients > :not(:first-child) > :last-child {
-    --noun-most: 15rem;
+    --noun-most: 16rem;
     align-self: start;
+  }
+  /* The work for clients speaks louder than my own. */
+  .board {
+    --noun-most: 14.5rem;
   }
 }
 @media (min-width: 64rem) {

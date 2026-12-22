@@ -68,17 +68,17 @@ function poseOf(
 export function fly({ name }: { name: string }) {
   const root = document.documentElement
   const pseudo = (kind: string) => `::view-transition-${kind}(${name})`
-  const path = root
+  const slide = root
     .getAnimations({ subtree: true })
-    .map((a) => a.effect)
     .find(
-      (e): e is KeyframeEffect =>
+      ({ effect: e }) =>
         e instanceof KeyframeEffect && e.pseudoElement === pseudo('group'),
     )
-  if (!path) return
-  const duration = Number(path.getTiming().duration)
-  const frames = path.getKeyframes()
-  const [first, last] = [frames[0], frames.at(-1)]
+  if (!slide) return
+  const path = slide.effect as KeyframeEffect
+  const { delay, duration } = path.getComputedTiming()
+  const ends = path.getKeyframes()
+  const [first, last] = [ends[0], ends.at(-1)]
   // Reduced motion, or a browser that keeps its keyframes to itself.
   if (!duration || !first?.transform || !last?.transform) return
 
@@ -87,13 +87,21 @@ export function fly({ name }: { name: string }) {
   const same = first.width ? undefined : getComputedStyle(root, pseudo('group'))
   const from = poseOf(first, same)
   const to = poseOf(last, same)
-  path.setKeyframes(
-    Array.from({ length: STEPS + 1 }, (_, i) => {
-      const { x, y, tilt, size } = poseAt(from, to, i / STEPS)
-      const [left, top, half] = [x - to.w / 2, y - to.h / 2, to.h / 2]
-      return {
-        transform: `translate(${left}px, ${top}px) rotate(${tilt}deg) scale(${size}) translateY(${half}px)`,
-      }
-    }),
-  )
+  const frames = Array.from({ length: STEPS + 1 }, (_, i) => {
+    const { x, y, tilt, size } = poseAt(from, to, i / STEPS)
+    const [left, top, half] = [x - to.w / 2, y - to.h / 2, to.h / 2]
+    return {
+      transform: `translate(${left}px, ${top}px) rotate(${tilt}deg) scale(${size}) translateY(${half}px)`,
+    }
+  })
+  // One in place of the browser's own, whose keyframes could be changed: but
+  // while the new page settles Chromium goes back to those it had, and the
+  // screen shrinks and jumps.
+  root.animate(frames, {
+    pseudoElement: pseudo('group'),
+    duration,
+    delay,
+    fill: 'both',
+  })
+  slide.cancel()
 }

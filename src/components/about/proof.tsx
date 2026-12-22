@@ -14,6 +14,7 @@ export function Proof({
   eager,
   alt,
   as: Tag = 'li',
+  id,
   className,
   children,
 }: {
@@ -25,6 +26,7 @@ export function Proof({
   // phone, in the language of the page when that is not Bulgarian.
   alt?: { cover?: string; onPhone?: string }
   as?: 'li' | 'div'
+  id?: string
   className?: string
   children: ReactNode
 }) {
@@ -32,6 +34,7 @@ export function Proof({
   const phone = phoneCover(project)
   return (
     <Tag
+      id={id}
       data-hangs=""
       className={className ? `${styles.proof} ${className}` : styles.proof}
     >

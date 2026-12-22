@@ -3,7 +3,7 @@
    point at is painted. */
 
 .group + .group {
-  margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
+  margin-top: clamp(2.25rem, 3.5vw, 2.75rem);
 }
 
 .title {
@@ -13,6 +13,12 @@
   font-weight: 800;
   font-stretch: 84%;
   line-height: 1.04;
+}
+/* Bigger than the names under it. */
+@media (max-width: 39.99rem) {
+  .title {
+    font-size: clamp(1.75rem, 9vw, 2.125rem);
+  }
 }
 
 .rows {

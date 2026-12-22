@@ -126,34 +126,13 @@
   margin-top: 1.5rem;
 }
 
+/* Each as wide as a phone lets it be, on one side and then on the other. */
 @media (max-width: 39.99rem) {
-  /* The words beside the hanging, and the sides alternate. */
-  .proofs > li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-    align-items: center;
-    gap: clamp(0.875rem, 4vw, 3rem);
-  }
-  .proofs > li:nth-child(even) > :first-child {
-    order: 1;
-  }
-  .proofs .proofText {
-    margin-top: 0;
-  }
-}
-
-/* English takes more words, too many for half of a phone. */
-@media (max-width: 39.99rem) {
-  .proofs:lang(en) > li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.375rem;
-  }
-  .proofs:lang(en) > li:nth-child(n) > :first-child {
-    order: 0;
+  .proofs > li > :first-child {
     width: 92%;
   }
-  .proofs:lang(en) > li:nth-child(even) > :first-child {
-    justify-self: end;
+  .proofs > li:nth-child(even) > :first-child {
+    margin-left: auto;
   }
   /* A noun stays smaller than the heading over it. */
   .noun {

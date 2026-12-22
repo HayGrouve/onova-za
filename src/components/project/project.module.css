@@ -301,7 +301,7 @@
 .heading {
   margin-left: -0.05em;
   font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: clamp(1.75rem, 1rem + 3vw, 3.25rem);
+  font-size: min(11vw, clamp(1.75rem, 1rem + 3vw, 3.25rem));
   font-weight: 800;
   font-stretch: 84%;
   line-height: 1.04;
@@ -449,6 +449,7 @@
   font-size: clamp(1rem, 0.9rem + 0.35vw, 1.25rem);
   font-weight: 500;
   line-height: 1.4;
+  text-wrap: pretty;
 }
 .window .caption {
   margin-top: 1rem;

@@ -93,6 +93,7 @@ export default function EnglishPage() {
         {first && (
           <Proof
             as="div"
+            id="client-work"
             project={first}
             alt={{ cover: first.en.alt, onPhone: first.en.altOnPhone }}
             eager
@@ -104,7 +105,6 @@ export default function EnglishPage() {
         )}
 
         <section
-          id="client-work"
           aria-labelledby="client-work-title"
           className={styles.clients}
         >

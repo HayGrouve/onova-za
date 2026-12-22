@@ -56,7 +56,8 @@
   min-height: 2.75rem;
   margin-block: -0.625rem;
   font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: 1.125rem;
+  /* Never wider than a phone, however large its text. */
+  font-size: min(1.125rem, 7.5vw);
   font-weight: 800;
   font-stretch: 84%;
   text-decoration: underline;

@@ -219,6 +219,51 @@ for (const [width, slug] of [
   })
 }
 
+// Played, not held: setting the time of an animation makes the browser read
+// it again, which hides a picture that still has the size it left with.
+for (const width of [360, 390, 430]) {
+  test(`at ${width}px a screen has its new size from the start`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const start = document.startViewTransition?.bind(document)
+      if (!start) return
+      document.startViewTransition = (update) => {
+        const transition = start(update)
+        void transition.ready.then(() =>
+          setTimeout(() => {
+            const group = document
+              .getAnimations()
+              .map((a) => a.effect)
+              .filter((e) => e instanceof KeyframeEffect)
+              .map((e) => e.pseudoElement ?? '')
+              .find((name) => name.startsWith('::view-transition-group(cover'))
+            const root = document.documentElement
+            root.dataset.midair = group && getComputedStyle(root, group).width
+          }, 60),
+        )
+        return transition
+      }
+    })
+    await page.setViewportSize({ width, height: 844 })
+    for (const [from, to] of [
+      ['onova-za-klientite', 'onova-za-smetkata'],
+      ['a-el-key', 'pops-and-love'],
+    ]) {
+      await page.goto(`/proekti/${from}`)
+      const item = page.locator(`#${to}`)
+      await item.scrollIntoViewIfNeeded()
+      await item.getByRole('link', { name: /Повече/ }).click()
+      await page.locator('html[data-midair]').waitFor()
+      const midair = await page.locator('html').getAttribute('data-midair')
+      const cover = await page
+        .locator('main header [data-screen]')
+        .evaluate((el) => (el as HTMLElement).offsetWidth)
+      expect(Math.abs(parseFloat(midair!) - cover), to).toBeLessThan(2)
+    }
+  })
+}
+
 for (const [width, shown, hidden] of [
   [390, 'home-phone', 'home'],
   [1440, 'home', 'home-phone'],
