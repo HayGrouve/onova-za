@@ -19,6 +19,7 @@ import { site } from '@/lib/site'
 export const metadata: Metadata = pageMeta({
   path: paths.about(),
   title: `За мен: ${site.author.name}, уеб разработчик`,
+  ownImage: true,
   description:
     'Цветомир Цеков, уеб разработчик от София. Какво правя за клиенти, как работя и защо кръщавам проектите си „онова за“.',
 })
@@ -47,7 +48,8 @@ export default function AboutPage() {
             {author.role} от {author.city}.
           </p>
           <p className={styles.lede}>
-            Правя сайтове по поръчка и малки приложения, които сам бих ползвал.
+            Правя сайтове по поръчка и малки приложения, каквито и аз бих
+            ползвал.
           </p>
           <div className={styles.actions}>
             <a
@@ -82,12 +84,12 @@ export default function AboutPage() {
         <section aria-labelledby="za-klienti" className={styles.clients}>
           <div className={styles.clientsText}>
             <h2 id="za-klienti" className={styles.heading}>
-              Сайт, който върши нещо
+              Сайт, който върши работа
             </h2>
             <p>
-              Първо питам какво трябва да може човек на сайта ти. Да си подреди
-              поръчка, да поиска оферта, да намери бланка. Останалото идва
-              оттам.
+              Първо питам какво трябва да могат да правят хората на сайта ти. Да
+              си подредят поръчка, да поискат оферта, да намерят бланка.
+              Останалото идва оттам.
             </p>
           </div>
           <ul className={styles.proofs}>
@@ -110,24 +112,26 @@ export default function AboutPage() {
         usage={<i>разг.</i>}
         meaning="Каквото казваш, когато не помниш как се казва нещо, но знаеш за какво е."
         example="„Дай ми онова за отваряне на бутилки.“"
+        after={
+          <ul className={styles.rack}>
+            {projects.map((p) => (
+              <li key={p.slug}>
+                <Link href={paths.project(p.slug)}>
+                  <Silhouette name={p.silhouette} />
+                  <span>
+                    <span className="sr-only">онова за </span>
+                    {p.za}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        }
       >
         <p>
           Взех израза буквално. Вместо да измислям помпозни имена, кръщавам
           проектите по работата им.
         </p>
-        <ul className={styles.rack}>
-          {projects.map((p) => (
-            <li key={p.slug}>
-              <Link href={paths.project(p.slug)}>
-                <Silhouette name={p.silhouette} />
-                <span>
-                  <span className="sr-only">онова за </span>
-                  {p.za}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
       </Entry>
 
       <Plate as="div" className={styles.plate}>
@@ -141,8 +145,8 @@ export default function AboutPage() {
               <p>
                 Пишеш направо на мен. Казвам ти какво мога да направя и какво
                 не. Докато работя, гледаш сайта на истински адрес и казваш какво
-                да сменя. Накрая е твой, а новините и снимките можеш да си
-                сменяш сам.
+                да сменя. Накрая е твой. Ако искаш сам да сменяш новини и
+                снимки, правя го така, че да можеш.
               </p>
             </div>
             <div>
@@ -159,10 +163,7 @@ export default function AboutPage() {
             <h2 id="pishi-mi" className={styles.heading}>
               Пиши ми
             </h2>
-            <p>
-              Кажи ми за какво ти е. Ако още няма име, значи си на точното
-              място.
-            </p>
+            <p>Кажи ми за какво ти е. Ако още няма име, няма проблем.</p>
             <a
               href={siteRequestMailto}
               className={buttonVariants({ size: 'lg' })}

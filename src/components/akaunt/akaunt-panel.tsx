@@ -82,7 +82,14 @@ export function AkauntPanel({ projects }: Props) {
   if (!isLoaded || !isSignedIn) {
     return (
       <Frame>
-        <p role="status" className="text-muted-foreground">
+        {/* Without JavaScript nothing is on its way, so it does not say so. */}
+        <noscript>
+          <p>
+            Акаунтът работи с JavaScript. Включи го в браузъра си и презареди
+            страницата.
+          </p>
+        </noscript>
+        <p role="status" className="text-muted-foreground noscript:hidden">
           {leaving ??
             (isLoaded ? 'Пращам те към Вход.' : 'Зареждам Акаунта ти.')}
         </p>

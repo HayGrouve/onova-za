@@ -9,7 +9,6 @@ import { Plate } from '@/components/board/plate'
 import { Silhouette } from '@/components/board/silhouette'
 import { JsonLd } from '@/components/json-ld'
 import { buttonVariants } from '@/components/ui/button'
-import { heroProjects } from '@/lib/board'
 import { englishMailto, mailto } from '@/lib/contact'
 import { paths } from '@/lib/paths'
 import type { Project } from '@/lib/project-schema'
@@ -36,8 +35,9 @@ const lastUpdate =
     .sort()
     .at(-1) ?? '2026-12-22'
 
-// The one beside the name: what hangs first on the home page too.
-const [first] = heroProjects(projects, 1)
+// As on За мен: the first client's site hangs beside the name, the others
+// follow it.
+const [first, ...rest] = clientProjects
 
 const listed = new Intl.ListFormat('en-GB', { type: 'conjunction' })
 const inEnglish = ownProjects.filter((p) => p.uiLanguage === 'en')
@@ -82,12 +82,39 @@ export default function EnglishPage() {
             as="div"
             project={first}
             eager
-            sizes="(min-width: 90rem) 300px, (min-width: 64rem) 21vw, 45vw"
-            className={styles.leadTall}
+            sizes="(min-width: 90rem) 520px, (min-width: 64rem) 37vw, 66vw"
+            className={styles.lead}
           >
-            <Words project={first} />
+            <Words project={first} level="h2" />
           </Proof>
         )}
+
+        <section
+          id="client-work"
+          aria-labelledby="client-work-title"
+          className={styles.clients}
+        >
+          <div className={styles.clientsText}>
+            <h2 id="client-work-title" className={styles.heading}>
+              More client work
+            </h2>
+            <p>
+              I start by asking what people should be able to do on the site:
+              put together an order, ask for a quote, find a form.
+            </p>
+          </div>
+          <ul className={styles.proofs}>
+            {rest.map((p) => (
+              <Proof
+                key={p.slug}
+                project={p}
+                sizes="(min-width: 90rem) 340px, (min-width: 64rem) 24vw, 45vw"
+              >
+                <Words project={p} />
+              </Proof>
+            ))}
+          </ul>
+        </section>
       </div>
 
       <Entry
@@ -111,31 +138,6 @@ export default function EnglishPage() {
           for.
         </p>
       </Entry>
-
-      <section
-        id="client-work"
-        aria-labelledby="client-work-title"
-        className={`shell ${styles.work}`}
-      >
-        <h2 id="client-work-title" className={styles.heading}>
-          Client work
-        </h2>
-        <ul className={styles.workList}>
-          {clientProjects.map((p, i) => (
-            <Proof
-              key={p.slug}
-              project={p}
-              sizes={
-                i === 0
-                  ? '(min-width: 90rem) 520px, (min-width: 64rem) 37vw, 45vw'
-                  : '(min-width: 90rem) 340px, (min-width: 64rem) 24vw, 45vw'
-              }
-            >
-              <Words project={p} />
-            </Proof>
-          ))}
-        </ul>
-      </section>
 
       <Plate id="apps" aria-labelledby="apps-title" className={styles.plate}>
         <div className={`shell ${styles.appsGrid}`}>
@@ -165,10 +167,19 @@ export default function EnglishPage() {
         </div>
       </Plate>
 
-      <section aria-labelledby="contact" className={`shell ${styles.ending}`}>
-        <div className={styles.contact}>
+      <div className={`shell ${styles.ending}`}>
+        <section aria-labelledby="how-i-work" className={styles.howShort}>
+          <h2 id="how-i-work" className={styles.heading}>
+            How I work
+          </h2>
+          <p>
+            You write to me directly. I tell you what I can and can’t do. You
+            watch the site on a real address while I build it.
+          </p>
+        </section>
+        <section aria-labelledby="contact" className={styles.contact}>
           <h2 id="contact" className={styles.heading}>
-            And what’s your thing for?
+            What do you need a thing for?
           </h2>
           <p>Tell me what it should do. English or Bulgarian, both are fine.</p>
           <a href={englishMailto} className={buttonVariants({ size: 'lg' })}>
@@ -187,28 +198,34 @@ export default function EnglishPage() {
               <a href={author.profiles.linkedin}>LinkedIn</a>
             </li>
           </ul>
-        </div>
+        </section>
         <Silhouette name="box" className={styles.box} />
-      </section>
+      </div>
     </main>
   )
 }
 
 // A project in English: its за-фраза as it is, what that means, what it does
 // and the way in, if it is out.
-function Words({ project: p }: { project: Project }) {
+function Words({
+  project: p,
+  level: Heading = 'h3',
+}: {
+  project: Project
+  level?: 'h2' | 'h3'
+}) {
   const href = p.links.live ?? p.links.download
   const status = STATUS[p.status]
   return (
     <>
-      <h3>
+      <Heading>
         <span lang="bg">
           <span className="sr-only">онова за </span>
           <Noun za={p.za} className={styles.noun} />
         </span>
         <span className="sr-only">, </span>
         <span className={styles.gloss}>the thing for {p.en.za}</span>
-      </h3>
+      </Heading>
       <p>
         {p.en.client && <strong>{p.en.client}. </strong>}
         {p.en.line}

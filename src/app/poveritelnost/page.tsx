@@ -327,8 +327,9 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <code>onova-za:drawer-seen</code>: че „Приложения“ вече са се
-            отворили сами, за да не го правят пак, когато презаредиш. Само той е
-            в <code>sessionStorage</code> и изчезва, щом затвориш раздела.
+            отворили сами, за да не го правят пак, когато презаредиш. Само този
+            запис е в <code>sessionStorage</code> и изчезва, щом затвориш
+            раздела.
           </li>
           <li>
             <code>__clerk_environment</code>: настройките на входа, еднакви за

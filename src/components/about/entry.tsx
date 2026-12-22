@@ -24,6 +24,7 @@ export function Entry({
   meaning,
   example,
   children,
+  after,
 }: {
   id: string
   // The section's name, for a screen reader: the word itself is the title
@@ -33,43 +34,48 @@ export function Entry({
   meaning: ReactNode
   example: ReactNode
   children: ReactNode
+  // What follows, clear of the shapes.
+  after?: ReactNode
 }) {
   return (
     <section aria-labelledby={id} className={`shell ${styles.entry}`}>
       <h2 id={id} className="sr-only">
         {title}
       </h2>
-      <dl data-definition="" className={styles.definition}>
-        <dt>
-          <span
-            lang="bg"
-            className={styles.term}
-            style={{ fontStretch: `${stretch('онова за', NOUN_EMS)}%` }}
-          >
-            онова за
-          </span>{' '}
-          <span className={styles.usage}>{usage}</span>
-        </dt>
-        <dd className={styles.meaning}>{meaning}</dd>
-        <dd className={styles.example}>{example}</dd>
-      </dl>
-      <svg
-        viewBox="0 0 154 336"
-        aria-hidden="true"
-        focusable="false"
-        className={styles.opener}
-      >
-        <path d={OPENER} />
-      </svg>
-      <svg
-        viewBox="0 0 80 80"
-        aria-hidden="true"
-        focusable="false"
-        className={styles.cap}
-      >
-        <path d={CAP} />
-      </svg>
-      <div className={styles.why}>{children}</div>
+      <div className={styles.entryTop}>
+        <dl data-definition="" className={styles.definition}>
+          <dt>
+            <span
+              lang="bg"
+              className={styles.term}
+              style={{ fontStretch: `${stretch('онова за', NOUN_EMS)}%` }}
+            >
+              онова за
+            </span>{' '}
+            <span className={styles.usage}>{usage}</span>
+          </dt>
+          <dd className={styles.meaning}>{meaning}</dd>
+          <dd className={styles.example}>{example}</dd>
+        </dl>
+        <svg
+          viewBox="0 0 154 336"
+          aria-hidden="true"
+          focusable="false"
+          className={styles.opener}
+        >
+          <path d={OPENER} />
+        </svg>
+        <svg
+          viewBox="0 0 80 80"
+          aria-hidden="true"
+          focusable="false"
+          className={styles.cap}
+        >
+          <path d={CAP} />
+        </svg>
+        <div className={styles.why}>{children}</div>
+      </div>
+      {after}
     </section>
   )
 }

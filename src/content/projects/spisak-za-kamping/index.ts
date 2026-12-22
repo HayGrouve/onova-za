@@ -14,7 +14,7 @@ export default defineProject({
     'Списък за багаж за къмпинг със 78 неща по групи: палатка, храна, хигиена, първа помощ. Отметките стоят в телефона ти без Вход.',
   en: {
     za: 'camping',
-    line: 'A packing list of 78 things, so you don’t remember the torch once you’re in the woods.',
+    line: 'A packing list of 78 things, so you don’t think of the torch only when you’re already in the woods.',
   },
   owner: 'own',
   type: 'app',
