@@ -114,6 +114,27 @@
   }
 }
 
+/* On a phone, a phone's own screen on a wide shape comes out small. It gets
+   its width, and the shape goes on past the edge of the page. */
+@media (max-width: 39.99rem) {
+  .item[data-kind='tall']:not([data-edge]) {
+    --least: calc(min(5.5rem, 24.5vw) / var(--screen));
+    --side: minmax(calc(var(--least) - 3rem), 1fr);
+    grid-template-columns: var(--side) minmax(0, 1.16fr);
+  }
+  .item[data-kind='tall']:not([data-edge]):nth-child(even) {
+    grid-template-columns: minmax(0, 1.16fr) var(--side);
+  }
+  .item[data-kind='tall']:not([data-edge]) .hang {
+    --wide: max(100% + var(--off), var(--least));
+    width: var(--wide);
+    margin-left: calc(100% - var(--wide));
+  }
+  .item[data-kind='tall']:not([data-edge]):nth-child(even) .hang {
+    margin-left: 0;
+  }
+}
+
 /* On a phone, a screen at the edge of the page: client work, large, and
    whatever has a phone's capture. The words and the hanging share one place.
    Client work begins on the right, the rest on the left, like its neighbours.
@@ -182,9 +203,9 @@
   }
 
   /* Not large: the shape stands on the noun, equally tall whatever it is,
-     with less than a third of it under the screen. */
+     on the empty side, with only its edge under the screen. */
   .item[data-edge]:not([data-large]) {
-    --tall: 7rem;
+    --tall: 8.75rem;
     --out: 0.5rem;
   }
   .item[data-edge]:not([data-large]) > * {
@@ -192,21 +213,21 @@
   }
   .item[data-edge]:not([data-large]) .text {
     width: calc(100% + var(--out) - var(--shot) - 1.5rem);
-    padding-top: calc(var(--tall) - 0.5rem);
+    padding-top: calc(var(--tall) - 1.25rem);
   }
   .item[data-edge]:not([data-large]) .noun {
     --noun-w: min(100cqi, 46vw);
   }
   .item[data-edge]:not([data-large]) [data-shape] {
-    top: -0.75rem;
+    top: -1.25rem;
     left: calc(100% * (1 - var(--phone-rest)) - var(--shot));
     width: auto;
     height: var(--tall);
-    translate: -70%;
+    translate: -85%;
   }
   .item[data-edge]:not([data-large]):nth-child(odd) [data-shape] {
     left: calc(100% * var(--phone-rest) + var(--shot));
-    translate: -30%;
+    translate: -15%;
   }
 }
 @media (max-width: 23.9rem) {
@@ -331,6 +352,20 @@
   }
   .item[data-layout='tuck']:not([data-at='alone']) {
     --hang: 100%;
+  }
+}
+
+/* The only one in its row: across the whole board its screen would be larger
+   than anything else on the page, so the words stand beside it. */
+@media (min-width: 75rem) {
+  .item[data-alone][data-layout]:not([data-kind='tall']) {
+    grid-template-columns: minmax(0, 13fr) minmax(0, 10fr);
+    align-items: center;
+    gap: 2.5rem;
+  }
+  .item[data-alone][data-layout]:not([data-kind='tall']) .text {
+    display: block;
+    margin: 0;
   }
 }
 

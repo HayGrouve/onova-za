@@ -462,6 +462,26 @@ test('a tablet fits every page, and every link can be pressed', async ({
     expect(overflow, path).toBeLessThanOrEqual(0)
     expect(await coveredControls(page), path).toEqual([])
   }
+
+  // People touch here: 44px for the links that stand in lines of text.
+  await page.goto('/')
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll('footer a, #prilozheniya p a')].flatMap(
+      (link) => {
+        link.scrollIntoView({ block: 'center' })
+        const { left, right, top, bottom } = link.getBoundingClientRect()
+        const [x, y] = [(left + right) / 2, (top + bottom) / 2]
+        const hit = [
+          [x - 21, y],
+          [x + 21, y],
+          [x, y - 21],
+          [x, y + 21],
+        ].every(([a, b]) => link.contains(document.elementFromPoint(a, b)))
+        return hit ? [] : [link.textContent]
+      },
+    ),
+  )
+  expect(small).toEqual([])
 })
 
 // The stage takes its height from what stands beside it, and once came out
@@ -491,6 +511,83 @@ test('the hero hangs its screen on a tablet and in a low window', async ({
     expect(screen!.y + screen!.height, `${width}`).toBeLessThan(height)
     const work = await page.locator('#za-klienti li').first().boundingBox()
     expect(work?.y, `${width}`).toBeLessThan(height * 0.8)
+  }
+})
+
+// The app drawer's tab lies on the bottom edge of every page.
+test('the tab of the drawer covers nothing in the hero of a low window', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'sets its own sizes')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  for (const [width, height] of [
+    [1024, 768],
+    [1180, 820],
+    [1180, 750],
+    [1280, 720],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const pegs = await page
+      .locator('#hero-stage ~ [role="tablist"] [role="tab"]')
+      .evaluateAll((tabs) =>
+        tabs.map((tab) => {
+          const { left, right, top, bottom } = tab.getBoundingClientRect()
+          return [left + 1, (left + right) / 2, right - 1].every((x) =>
+            [top + 1, bottom - 1].every((y) =>
+              tab.contains(document.elementFromPoint(x, y)),
+            ),
+          )
+        }),
+      )
+    expect(pegs.length).toBeGreaterThan(1)
+    expect(pegs, `${width}x${height}`).toEqual(pegs.map(() => true))
+  }
+  // A phone on its side: what to do is on the first screen, over the tab.
+  for (const [width, height] of [
+    [640, 360],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const action = await page
+      .getByRole('main')
+      .getByRole('link', { name: 'Искам сайт' })
+      .first()
+      .boundingBox()
+    expect(action!.y + action!.height, `${width}`).toBeLessThan(height - 36)
+  }
+})
+
+// Chrome's own setting for larger text, which the breakpoints follow.
+test('large default text keeps every page inside a phone', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'sets its own sizes')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const chrome = await page.context().newCDPSession(page)
+  for (const [width, standard] of [
+    [360, 20],
+    [390, 24],
+    [390, 32],
+  ]) {
+    await chrome.send('Page.setFontSizes', { fontSizes: { standard } })
+    await page.setViewportSize({ width, height: 844 })
+    for (const path of ['/', '/proekti']) {
+      await page.goto(path)
+      const over = await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      )
+      expect(over, `${path} at ${width} with ${standard}px`).toBe(0)
+    }
+    await page.goto('/')
+    const heading = await page.locator('#za-klienti-title').boundingBox()
+    const noun = await page.locator('#za-klienti li h3').first().boundingBox()
+    expect(noun!.y, `${width} with ${standard}px`).toBeGreaterThanOrEqual(
+      heading!.y + heading!.height,
+    )
   }
 })
 

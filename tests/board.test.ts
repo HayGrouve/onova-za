@@ -191,6 +191,25 @@ describe('boardRows', () => {
   it('has nothing to hang without projects', () => {
     expect(boardRows([])).toEqual([])
   })
+
+  // Its screen would fill the board, so board-item.module.css puts the words
+  // beside it.
+  it('says which one has a row to itself', () => {
+    const three = [
+      make('a'),
+      make('b', { frame: 'browser' }),
+      make('c', { frame: 'browser' }),
+    ]
+    const lone = (list: readonly Project[]) =>
+      boardRows(list)
+        .flat()
+        .filter((p) => p.alone)
+        .map((p) => p.project.slug)
+    expect(lone(three)).toEqual(['c'])
+    expect(lone(three.slice(0, 2))).toEqual([])
+    expect(lone(three.slice(1, 2))).toEqual(['b'])
+    expect(lone(projects.filter((p) => p.owner === 'own'))).toEqual([])
+  })
 })
 
 // The same rows where there is room for two columns: a tablet and a small

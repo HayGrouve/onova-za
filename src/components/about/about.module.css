@@ -176,7 +176,6 @@
   .intro {
     container-type: inline-size;
     grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
-    grid-template-rows: auto auto auto 1fr;
     gap: 0 1.5rem;
     padding-top: 1.5rem;
   }
@@ -190,12 +189,20 @@
   .intro .actions {
     align-self: start;
   }
+  /* Its words stand in the room under the actions, beside the screen. */
   .lead {
-    grid-area: 2 / 2 / span 3;
-    margin-top: 1rem;
+    display: contents;
   }
   .lead .proofHang {
+    grid-area: 2 / 2 / span 4;
+    align-self: center;
     width: 100%;
+    margin-top: 1rem;
+  }
+  .lead .proofText {
+    grid-area: 5 / 1;
+    align-self: end;
+    margin-top: 2rem;
   }
   .clients {
     margin-top: 2.25rem;
@@ -469,6 +476,15 @@
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.25em;
+}
+@media (max-width: 79.99rem) {
+  /* The address, and under it the two profiles together. */
+  .ways > :first-child {
+    flex-basis: 100%;
+  }
+  .proofText .gloss {
+    font-size: 1.3125rem;
+  }
 }
 .ways a:hover {
   text-decoration-thickness: 4px;

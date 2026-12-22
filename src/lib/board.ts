@@ -42,6 +42,8 @@ export type Placed = {
   // at the left edge of its shape has the shape between it and the words, so
   // they come in under the shape.
   layout: 'side' | 'tuck' | 'under'
+  // Nothing beside it on a wide screen.
+  alone: boolean
   fold: Fold
 }
 
@@ -107,7 +109,11 @@ function wideRows(projects: readonly Project[]): Unfolded[][] {
         return { project, kind, layout, width: natural(project, layout) }
       })
       const full = placed.reduce((sum, p) => sum + p.width, 0)
-      return placed.map(({ width, ...p }) => ({ ...p, share: width / full }))
+      return placed.map(({ width, ...p }) => ({
+        ...p,
+        share: width / full,
+        alone: row.length === 1,
+      }))
     })
 }
 

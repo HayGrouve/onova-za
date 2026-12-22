@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 
+import { PreloadOnPhone } from '@/components/screenshot'
 import { STATUSES } from '@/content/taxonomy'
 import { type Fold, kindOf } from '@/lib/board'
 import { baseOf, measure, phoneCover } from '@/lib/hanging'
@@ -64,8 +65,10 @@ export function BoardItem({
   headingLevel: Heading = 'h3',
   layout = kindOf(p) === 'tall' ? 'side' : 'under',
   share,
+  alone = false,
   fold,
   large = false,
+  first = false,
   sizes,
   className,
 }: {
@@ -77,9 +80,13 @@ export function BoardItem({
   layout?: 'side' | 'tuck' | 'under' | 'stack'
   // Its share of a row on a wide screen, 0 to 1 (lib/board.ts).
   share?: number
+  // It has that row to itself.
+  alone?: boolean
   // Its place among two columns, on a narrower one.
   fold?: Fold
   large?: boolean
+  // It is on a phone's first screen, so its picture is asked for ahead.
+  first?: boolean
   sizes?: string
   className?: string
 }) {
@@ -89,6 +96,7 @@ export function BoardItem({
   const phone = phoneCover(p)
   const onPhone = { ...p, cover: phone ?? p.cover }
   const small = measure(onPhone)
+  const phoneSizes = large ? '48vw' : '31vw'
   const edge = (large || phone) && small.spot
   const name = p.client?.name ?? (nameAddsSomething(p) ? p.name : undefined)
   return (
@@ -104,6 +112,7 @@ export function BoardItem({
       // phone's or a wide one.
       data-edge={edge ? kindOf(onPhone) : undefined}
       data-at={fold?.at}
+      data-alone={alone ? '' : undefined}
       // The screen stands at the left edge, so that side stays on the page.
       data-screen-left={spot && spot.x <= 0 ? '' : undefined}
       className={className ? `${styles.item} ${className}` : styles.item}
@@ -129,10 +138,11 @@ export function BoardItem({
         } as CSSProperties
       }
     >
+      {first && phone && <PreloadOnPhone src={phone.src} sizes={phoneSizes} />}
       <Hanging
         project={p}
         sizes={sizes ?? SIZES[kindOf(p)]}
-        phone={phone && { shot: phone, sizes: large ? '48vw' : '31vw' }}
+        phone={phone && { shot: phone, sizes: phoneSizes }}
         className={styles.hang}
       />
       <div className={styles.text}>
