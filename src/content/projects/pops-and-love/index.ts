@@ -25,6 +25,7 @@ export default defineProject({
   },
   hue: 321,
   icon: 'cake',
+  silhouette: 'cakepops',
   cover: {
     src: cover,
     frame: 'browser',

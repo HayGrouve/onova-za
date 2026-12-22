@@ -26,6 +26,7 @@ export default defineProject({
   featured: true,
   hue: 150,
   icon: 'tent',
+  silhouette: 'tent',
   cover: {
     src: checklist,
     frame: 'browser',

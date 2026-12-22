@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { OWNERS, STATUSES, TOPICS, TYPES } from '@/content/taxonomy'
 
 import { PROJECT_ICONS } from './project-icons'
+import { SILHOUETTE_NAMES } from './silhouettes'
 
 const keys = <T extends object>(o: T) =>
   Object.keys(o) as [Extract<keyof T, string>, ...Extract<keyof T, string>[]]
@@ -108,6 +109,9 @@ export const projectSchema = z
       .refine((h) => h < 270 || h > 320, 'Hue 270 to 320 is off limits'),
     // Phosphor icon name shown for the project in the app drawer.
     icon: z.enum(PROJECT_ICONS),
+    // Контурът: the shape painted on the Табло that this project hangs on
+    // (src/lib/silhouettes.ts).
+    silhouette: z.enum(SILHOUETTE_NAMES),
     // Left out when the project has nothing worth a screenshot, like an app
     // that runs from a hotkey. Its label and page header are then text only.
     cover: shot.optional(),

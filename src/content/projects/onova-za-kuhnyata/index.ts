@@ -32,6 +32,7 @@ export default defineProject({
   featured: true,
   hue: 125,
   icon: 'cooking-pot',
+  silhouette: 'pot',
   cover: {
     src: home,
     frame: 'browser',

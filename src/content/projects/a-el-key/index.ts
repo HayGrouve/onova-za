@@ -24,6 +24,7 @@ export default defineProject({
   },
   hue: 215,
   icon: 'armchair',
+  silhouette: 'armchair',
   cover: {
     src: cover,
     frame: 'browser',

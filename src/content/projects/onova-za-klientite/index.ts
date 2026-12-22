@@ -33,6 +33,7 @@ export default defineProject({
   },
   hue: 245,
   icon: 'users-three',
+  silhouette: 'book',
   cover: {
     src: today,
     frame: 'phone',

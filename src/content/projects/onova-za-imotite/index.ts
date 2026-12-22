@@ -24,6 +24,7 @@ export default defineProject({
   },
   hue: 350,
   icon: 'buildings',
+  silhouette: 'house',
   cover: {
     src: cover,
     frame: 'browser',

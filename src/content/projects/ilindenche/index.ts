@@ -22,6 +22,7 @@ export default defineProject({
   seo: { title: 'ДГ № 52 „Илинденче“: новият сайт на градината' },
   hue: 95,
   icon: 'flower',
+  silhouette: 'blocks',
   cover: {
     src: cover,
     frame: 'browser',

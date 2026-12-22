@@ -40,6 +40,9 @@ export default defineProject({
   hue: ${hue},
   // Allowed icon keys live in src/lib/project-icons.ts.
   icon: 'squares-four',
+  // Its painted shape on the Табло: draw one in src/lib/silhouettes.ts and
+  // name it here. The box is the one for a thing with no shape yet.
+  silhouette: 'box',
   // cover: {
   //   src: cover,
   //   frame: 'browser',

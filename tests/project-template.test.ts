@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import { registry } from '@/content/registry'
 import { PROJECT_ICONS, type ProjectIcon } from '@/lib/project-icons'
+import { SILHOUETTE_NAMES } from '@/lib/silhouettes'
 
 import { huesIn, pickHue } from '../scripts/pick-hue.mjs'
 import { projectTemplate } from '../scripts/project-template.mjs'
@@ -32,6 +33,12 @@ describe('pnpm new:project', () => {
     expect(source).toContain("za: 'новото нещо',")
     expect(source).toContain("updatedAt: '2027-03-09',")
     expect(source).toContain('years: { from: 2027 },')
+  })
+
+  it('starts on the box, a Контур that exists', () => {
+    const name = /^ {2}silhouette: '(.+)',/m.exec(scaffold().source)?.[1]
+    expect(name).toBe('box')
+    expect(SILHOUETTE_NAMES).toContain(name)
   })
 
   it('starts with the cover import and block commented out', () => {
