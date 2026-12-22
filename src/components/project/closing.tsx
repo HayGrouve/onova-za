@@ -30,15 +30,19 @@ function Standing({ name }: { name: SilhouetteName }) {
 
 // The last word where work for others is shown (a client's page, the
 // Индекс): a box nobody has named yet, and how to write to me about it.
-export function AskForSite() {
+export function AskForSite({
+  heading = 'Искаш нещо подобно?',
+}: {
+  heading?: string
+} = {}) {
   return (
     <section aria-labelledby="podobno" data-flush="" className={styles.closing}>
       <h2 id="podobno" className={styles.ask}>
-        Искаш нещо подобно?
+        {heading}
       </h2>
       <p className={styles.closingText}>
-        Напиши ми с какво се занимаваш и какво искаш хората да правят на сайта
-        ти. Казвам ти какво мога да направя и какво не.
+        Разкажи ми накратко с какво се занимаваш и какво искаш хората да правят
+        на сайта ти. Ще го обмисля и ще ти върна отговор как бих подходил.
       </p>
       <div className={styles.actions} data-cta="closing">
         <a href={siteRequestMailto} className={buttonVariants({ size: 'lg' })}>

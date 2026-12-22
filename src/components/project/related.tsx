@@ -19,7 +19,7 @@ export function Related({ projects }: { projects: readonly Project[] }) {
   return (
     <section aria-labelledby="oshte" className={styles.related}>
       <h2 id="oshte" className={styles.heading}>
-        Още онова за
+        Виж и онова за…
       </h2>
       <ul className={styles.board}>
         {projects.map((p) => (

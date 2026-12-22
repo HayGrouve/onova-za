@@ -217,7 +217,9 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
       unpoint()
       change({ arranging: true, query: '' })
     } catch {
-      setSaid('Подреждането не се зареди. Провери връзката и пробвай пак.')
+      setSaid(
+        'Подреждането не успя да се зареди. Провери връзката си и опитай пак.',
+      )
     }
   }
 

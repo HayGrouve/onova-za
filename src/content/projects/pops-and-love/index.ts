@@ -14,11 +14,11 @@ export default defineProject({
     'Сайтът на Pops and Love за ръчни кейк попс по поръчка: шест вкуса, кутия от 6 до 24 броя с цената пред теб и поръчка с едно съобщение.',
   en: {
     za: 'cake pops',
-    line: 'You fill a box with cake pops, see the price and order on Viber. In Bulgarian and English.',
+    line: 'Build a box of cake pops, see the price live, and order via Viber. In Bulgarian and English.',
     client: 'Pops and Love',
-    alt: 'The home page: “Cake pops to order.” in large Bulgarian letters, next to a vase of glazed cake pops and a “See the flavours” button.',
+    alt: 'The home page: “Cake pops to order.” in large Bulgarian text, next to a vase of glazed cake pops and a “See the flavours” button.',
     altOnPhone:
-      'Filling a box on a phone: six cake pops, two of each of three flavours, for €15.00, and the three shapes with their prices.',
+      'Filling a box on a phone: six cake pops, two each of three flavours, for €15.00, and the three shapes with their prices.',
   },
   owner: 'client',
   client: { name: 'Pops and Love' },
@@ -28,6 +28,7 @@ export default defineProject({
   years: { from: 2026 },
   updatedAt: '2026-12-22',
   seo: { title: 'Pops and Love: сайт за кейк попс по поръчка' },
+  uiLanguage: 'both',
   links: {
     live: 'https://popsandlove.com',
   },
@@ -67,30 +68,30 @@ export default defineProject({
       frame: 'phone',
       hangsOnPhone: true,
       alt: 'Кутия с 6 броя с по два кейк попс Какао, Червено кадифе и Фънфети, цена 15,00 €, а под Фънфети трите форми с цените им.',
-      caption: 'Слагаш по колко искаш от всеки вкус и избираш формата.',
+      caption: 'Избираш колко броя искаш от всеки вкус и в каква форма да са.',
     },
     {
       src: order,
       frame: 'phone',
       alt: 'Готовата кутия с цена 15,00 €, избор на дата и бутони „Изпрати във Viber“, WhatsApp, „Копирай“ и „Обади се“.',
       caption:
-        'Готовата кутия се отваря във Viber. Остава да натиснеш „Изпрати“.',
+        'Готовата поръчка се отваря във Viber и остава само да натиснеш „Изпрати“.',
     },
   ],
   story: {
-    task: 'Pops and Love правят кейк попс на ръка и сами поемат всяка поръчка. Трябваше им сайт, на който човек сам си реди кутията и им я праща.',
+    task: 'Pops and Love правят кейк попс на ръка и сами поемат всяка поръчка. Трябваше им сайт, на който клиентите сами да си редят кутията и да им я пращат готова.',
     done: [
       {
-        title: 'Кутия, която се реди на сайта',
-        text: 'От 6 до 24 броя, в шест вкуса и три форми. Цената се смята, докато избираш.',
+        title: 'Кутия по избор',
+        text: 'От 6 до 24 броя, в шест вкуса и три форми. Цената се пресмята веднага, докато избираш.',
       },
       {
         title: 'Поръчка с едно съобщение',
-        text: 'Готовата кутия се отваря във Viber или WhatsApp с написано съобщение. Ако чатът е празен, текстът вече е копиран.',
+        text: 'Готовата поръчка се отваря във Viber или WhatsApp с попълнен текст. Ако приложението не го зареди само, текстът вече е копиран и само го поставяш.',
       },
       {
-        title: 'Дати, които стават',
-        text: 'Календарът не приема ден, който е твърде скоро или в който не работят.',
+        title: 'Свободни дати за поръчка',
+        text: 'Календарът не позволява да избереш дата, която е твърде скоро или в неработен ден.',
       },
       {
         title: 'Вкусове, които се представят',
@@ -98,13 +99,13 @@ export default defineProject({
       },
       {
         title: 'Два езика',
-        text: 'Целият сайт е на български и на английски.',
+        text: 'Целият сайт работи на български и на английски.',
       },
     ],
     notMine: 'Логото си е тяхно. Аз само го прерисувах за сайта.',
     can: [
-      '**Който поръчва,** може да остави кутията недовършена. Тя го чака на същото устройство 24 часа.',
-      '**Сладкарите** получават готовата поръчка във Viber или WhatsApp, с бройките по вкус и форма.',
+      '**Клиентите** могат да оставят кутията недовършена и да я довършат по-късно: тя се пази на същото устройство 24 часа.',
+      '**Сладкарите** получават готовата поръчка във Viber или WhatsApp с точните бройки по вкус и форма.',
     ],
   },
   related: ['a-el-key', 'ilindenche', 'onova-za-kuhnyata'],

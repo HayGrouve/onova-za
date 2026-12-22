@@ -43,6 +43,9 @@ export function Screens({ project: p }: { project: Project }) {
           </div>
         </>
       )}
+      {p.sampleScreens && (
+        <p className={styles.caption}>Екраните са с пробни данни.</p>
+      )}
     </section>
   )
 }

@@ -12,15 +12,15 @@ export function signIn(
   if (p.akaunt) {
     return {
       label: 'С Акаунт',
-      note: 'Влизаш веднъж с Акаунта и си вътре във всички проекти с Вход.',
+      note: 'С един Акаунт влизаш във всички мои проекти, които имат Вход.',
     }
   }
   return {
     label: 'Без Вход',
     note:
       p.type === 'desktop'
-        ? 'Сваляш на компютъра си и ползваш, без Вход.'
-        : 'Отваряш и ползваш, без Вход.',
+        ? 'Сваляш го на компютъра си и го ползваш направо, без Вход.'
+        : 'Отваряш го и го ползваш направо, без Вход.',
   }
 }
 
@@ -32,7 +32,7 @@ export const forComputer = (p: Pick<Project, 'type'>) =>
 export function noLinkReason(p: Project) {
   if (p.status === 'archived') return 'Вече не е онлайн. Стои тук за спомен.'
   if (p.type === 'system')
-    return 'Затворена система, само за хората, които я ползват.'
+    return 'Затворена система, достъпна само за хората, които работят с нея.'
   if (p.owner === 'client') return 'Още не е пуснат.'
   return 'Още няма публична версия.'
 }
@@ -41,7 +41,7 @@ export function noLinkReason(p: Project) {
 // Bulgarian: a visitor here reads Bulgarian and should know before opening.
 const UI_LANGUAGE: Record<Project['uiLanguage'], string | undefined> = {
   bg: undefined,
-  en: 'Екраните са на английски',
+  en: 'Интерфейсът е на английски',
   both: 'На български и на английски',
 }
 

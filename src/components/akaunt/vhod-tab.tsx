@@ -96,7 +96,7 @@ export function VhodTab({ user }: { user: UserResource }) {
                 <span className="text-muted-foreground">Не е свързан</span>
               )}
               {google && googleConnected && google.emailAddress}
-              {google && !googleConnected && 'Връзката не завърши.'}
+              {google && !googleConnected && 'Свързването не успя.'}
             </p>
             {google ? (
               <RemoveButton
