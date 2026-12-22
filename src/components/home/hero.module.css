@@ -84,9 +84,10 @@
   grid-column: 2;
   grid-row: 2;
   container-type: size;
-  height: 15.25rem;
+  height: 14.5rem;
   /* Off the edge of the board. */
-  margin-right: -2.75rem;
+  --off: 2.75rem;
+  margin-right: calc(-1 * var(--off));
 }
 /* Every hanging fits the same space, whatever its proportions, so picking
    another never moves the page. */
@@ -98,6 +99,14 @@
 }
 .slot > div {
   width: min(100cqw, 100cqh * var(--ratio));
+}
+/* A wide screen runs off the edge; a phone's stays whole on the board. */
+.slot[data-kind='tall'] {
+  right: var(--off);
+  place-items: center end;
+}
+.slot[data-kind='tall'] > div {
+  width: min(100cqw - var(--off), 100cqh * var(--ratio));
 }
 .slot[data-state='away'] {
   display: none;
@@ -195,7 +204,7 @@
     grid-row: 1 / -1;
     height: auto;
     min-height: 32rem;
-    margin-right: calc(-1 * clamp(2rem, 5vw, 5rem));
+    --off: clamp(2rem, 5vw, 5rem);
   }
   .rack {
     grid-row: 2;

@@ -2,9 +2,10 @@
    това on the left, the question on the right. */
 
 .closing {
+  --tall: 50rem;
   display: grid;
-  gap: 1.375rem;
-  padding-top: clamp(1.5rem, 4.2vw, 3.75rem);
+  gap: 1.125rem;
+  padding-top: clamp(1.25rem, 3.5vw, 3rem);
 }
 
 .heading,
@@ -14,13 +15,13 @@
   font-stretch: 84%;
 }
 .heading {
-  font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
+  font-size: clamp(1.75rem, 9vw, 2.125rem);
   line-height: 1.05;
 }
 .question {
   max-width: 14em;
   margin-left: -0.05em;
-  font-size: clamp(1.75rem, 1rem + 3vw, 3.25rem);
+  font-size: clamp(1.75rem, 9vw, max(2.2rem, min(1rem + 3vw, 3.25rem)));
   line-height: 1.04;
 }
 
@@ -132,6 +133,7 @@
 /* A tablet: the lines in two columns, then the other two side by side. */
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   .closing {
+    --tall: 34rem;
     grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
     gap: 2.25rem 3rem;
   }
@@ -146,6 +148,7 @@
 
 @media (min-width: 64rem) {
   .closing {
+    --tall: 40rem;
     grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
     grid-template-rows: auto 1fr;
     gap: 2.25rem clamp(2.5rem, 6vw, 6rem);

@@ -9,6 +9,7 @@ import type { Project } from '@/lib/project-schema'
 import { site } from '@/lib/site'
 
 import styles from './closing.module.css'
+import home from './home.module.css'
 import { WhatsNew } from './whats-new'
 
 // "кейк попсовете, мебелите и детската градина"
@@ -27,7 +28,7 @@ export function Closing({
 }) {
   const { author } = site
   return (
-    <div data-flush="" className={`shell ${styles.closing}`}>
+    <div data-flush="" className={`shell ${styles.closing} ${home.later}`}>
       <WhatsNew news={news} />
 
       <section aria-labelledby="koy-pravi-tova" className={styles.maker}>

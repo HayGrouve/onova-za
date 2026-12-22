@@ -23,7 +23,7 @@ export function Apps({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`shell ${styles.section} ${styles.apps}`}
+      className={`shell ${styles.section} ${styles.apps} ${styles.later}`}
       // A tall screen is shorter than the wide one beside it, words
       // included, so the heading takes the room above it.
       data-tucked={

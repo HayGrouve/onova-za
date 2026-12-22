@@ -2,7 +2,7 @@ import { Hanging } from '@/components/board/hanging'
 import { NOUN_EMS, nounStyle } from '@/components/board/noun'
 import { Silhouette } from '@/components/board/silhouette'
 import { buttonVariants } from '@/components/ui/button'
-import type { HungProject } from '@/lib/board'
+import { type HungProject, kindOf } from '@/lib/board'
 import { siteRequestMailto } from '@/lib/contact'
 import { paths } from '@/lib/paths'
 import { site } from '@/lib/site'
@@ -70,6 +70,7 @@ export function Hero({
             items={items.map((p) => ({
               slug: p.slug,
               za: p.za,
+              kind: kindOf(p),
               href: paths.project(p.slug),
               hanging: (
                 <Hanging

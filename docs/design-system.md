@@ -34,10 +34,11 @@ Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project 
 ```
 
 - **`Hanging`** (`components/board/hanging.tsx`): give it a width, the height follows. `sizes` is the width of the screenshot itself. `role`: `board` in a list (default), `stage` on the hero, `cover` on the project's own page. `eager` for the one above the fold. No cover: the outline stays empty, on purpose. Put `data-hangs` on whatever should make it swing when pointed at. `phone={{ shot, sizes }}` hangs another picture on a phone; `phoneCover(project)` finds the one marked `hangsOnPhone` in `screens`.
-- **`Noun`** fills its container, or `--noun-w`. The face has a width axis, so `src/lib/stretch.ts` solves `font-stretch` on the server and nothing moves in the browser. A word too long for the narrowest letters is set smaller too (`fit`), so all 28 letters the schema allows stay in the blank. For a noun on one line of your own, `nounStyle(za)`. Always with "онова за" before it, visible or `sr-only`.
-- **`BoardItem`** is the only way to show a project in a list of pictures. On a phone the hanging and the words stand side by side, alternating. On a wide screen `layout="side"` puts the words beside, `"under"` below. "Повече" covers the whole item; "Отвори" or "Свали" lies on top. It says a Статус only when it is not "На живо". One per project on a page. `large` is for client work: on a phone its screen is half as wide as the page.
+- **`Noun`** fills its container, or `--noun-w`. The face has a width axis, so `src/lib/stretch.ts` solves `font-stretch` on the server and nothing moves in the browser. A word too long for the narrowest letters is set smaller too (`fit`), so all 28 letters the schema allows stay in the blank. The face has one weight, so no word is opened past 125% (`WIDEST`), where its strokes start to look thin beside its neighbour: a short one is set up to a tenth larger instead. `tight` gives taller letters in the same room on a phone. For a noun on one line of your own, `nounStyle(za)`. Always with "онова за" before it, visible or `sr-only`.
+- **`BoardItem`** is the only way to show a project in a list of pictures. On a phone the hanging and the words stand side by side, alternating. On a wide screen `layout="side"` puts the words beside, `"under"` below, and `"tuck"` in under the shape, for a phone that hangs at its left edge; `boardRows` picks. The words always clear the lowest corner of the tilted screen (`--sag`). "Повече" covers the whole item; "Отвори" or "Свали" lies on top. It says a Статус only when it is not "На живо". One per project on a page. `large` is for client work: on a phone its screen is half as wide as the page, its noun is at least as big as an app's, and its shape stays clear of the button.
 - **`Plate`**: a full-width `<section>` by default, also `main` or `div`. Put a `shell` inside. A page whose last thing is a plate, or a shape standing on the footer, marks it `data-flush` so the footer comes right up to it.
 - `src/lib/board.ts` makes the rows of the home page from the data: a big and a small screen in each, as wide as their screens need. Nothing is placed by hand.
+- **`.later`** (`home.module.css`) is on every section of the home page below the first screens: `content-visibility: auto`, so the browser lays it out when you come near. `--tall` is its height without the padding, per width. When a section grows or shrinks by a lot, measure it again, or the page jumps a little on the way down. Shapes may run up to 12rem past its edge.
 
 ## The project page
 
@@ -61,7 +62,7 @@ Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project 
 
 ## Type
 
-- **Science Gothic** 800 (`font-display`): nouns, headings, big buttons. A 25KB cut with only our letters, in their Bulgarian forms (`src/fonts`). Set the width with `font-stretch`: 84% for headings, 100% for the name. Nothing smaller than about 16px.
+- **Science Gothic** 800 (`font-display`): nouns, headings, big buttons. A 25KB cut with only our letters, in their Bulgarian forms (`src/fonts`). Set the width with `font-stretch`: 84% for headings, 100% for the name. On a phone a section heading (about 35px) is clearly bigger than any noun under it. Nothing smaller than about 16px.
 - **Sofia Sans** for everything you read.
 - Sizes are in rem. Past 1440px the root grows with the screen, so the board does too.
 
@@ -87,7 +88,7 @@ Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project 
 
 ## Header and footer
 
-- **Header** (`site-header.tsx`): sticky, painted like the board, 56px (`--header-h`). Wordmark, Проекти, За мен, English (from a tablet up; on a phone it is in the footer), then the Акаунт slot: "Вход" signed out, a disc with your initial and "Акаунт" signed in, one width in both. The current section stands on a thick bar and has `aria-current`. One line from 320px up, every target 44px, never a hamburger.
+- **Header** (`site-header.tsx`): sticky, painted like the board, 56px (`--header-h`). Wordmark, Проекти, За мен, English (from a tablet up; on a phone it is in the footer), then the Акаунт slot: "Вход" signed out, a disc with your initial and "Акаунт" signed in, one width in both. The current section stands on a thick bar and has `aria-current`. One line from 320px up, every target 44px, never a hamburger. With text at twice its size on a phone it wraps onto more lines and nothing leaves the screen.
 - Because it is sticky: `html` has `scroll-padding-top`, so anchors and focus land below it (WCAG 2.4.11). A sticky bottom bar must add matching `scroll-padding-bottom`.
 - **Footer** (`site-footer.tsx`): the site map, in the colour of the shapes. The dictionary line (not on a phone), every project from the registry, Всички проекти, За мен, Вход or Акаунт, In English, the three legal pages, then email, GitHub, LinkedIn in that fixed order. A page that defines the name itself (`/za-men`) marks that element with `data-definition`, and the footer leaves its line out there.
 - On `/en` both have words of their own (`EnglishNav`, `EnglishFooter`). `<InLanguage bg en>` (`components/language.tsx`) picks by the path.

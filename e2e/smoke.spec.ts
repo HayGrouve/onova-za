@@ -439,6 +439,31 @@ for (const width of [360, 320]) {
 
 // The apps' redirectToSignIn writes Вход's query into the hash; Вход moves it
 // to the query, so it names the project and sends you back.
+// Text at twice its size (WCAG 1.4.4): the header takes more lines, and
+// nothing in it leaves the screen.
+test('the header keeps every link on a phone with text twice as big', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const path of ['/', '/en']) {
+    await page.goto(path)
+    await page.addStyleTag({ content: 'html { font-size: 200% }' })
+    const header = page.getByRole('banner')
+    const links = header.locator('a:visible')
+    const boxes = await links.evaluateAll((all) =>
+      all.map((a) => {
+        const { left, right } = a.getBoundingClientRect()
+        return { left, right }
+      }),
+    )
+    expect(boxes.length, path).toBeGreaterThanOrEqual(4)
+    for (const { left, right } of boxes) {
+      expect(left, path).toBeGreaterThanOrEqual(0)
+      expect(right, path).toBeLessThanOrEqual(390)
+    }
+  }
+})
+
 test('Вход reads redirect_url from a hash query', async ({ page }) => {
   const back = encodeURIComponent('https://smetkata.onovaza.com/bills/x?step=3')
   await page.goto(`/vhod#/?redirect_url=${back}`)

@@ -5,7 +5,7 @@
 .heading {
   margin-left: -0.05em;
   font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: clamp(1.75rem, 1rem + 3vw, 3.25rem);
+  font-size: clamp(1.75rem, 9vw, max(2.2rem, min(1rem + 3vw, 3.25rem)));
   font-weight: 800;
   font-stretch: 84%;
   line-height: 1.04;
@@ -73,7 +73,7 @@
 .proofText {
   container-type: inline-size;
   max-width: 25rem;
-  margin-top: 0.875rem;
+  margin-top: 1.375rem;
   line-height: 1.4;
 }
 .client {
@@ -142,6 +142,28 @@
   }
 }
 
+/* English takes more words, too many for half of a phone. */
+@media (max-width: 39.99rem) {
+  .proofs:lang(en) > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.375rem;
+  }
+  .proofs:lang(en) > li:nth-child(n) > :first-child {
+    order: 0;
+    width: 92%;
+  }
+  .proofs:lang(en) > li:nth-child(even) > :first-child {
+    justify-self: end;
+  }
+  /* A noun stays smaller than the heading over it. */
+  .noun {
+    --noun-w: min(100cqi, 12.5rem);
+  }
+  .apps .noun {
+    --noun-w: min(100cqi, 12rem);
+  }
+}
+
 @media (min-width: 64rem) {
   .intro {
     grid-template-columns: minmax(0, 13fr) minmax(0, 11fr);
@@ -151,6 +173,9 @@
   .proofText,
   .apps > li > div {
     font-size: 1.0625rem;
+  }
+  .proofText {
+    margin-top: 1.5rem;
   }
   .role {
     margin-top: 1.5rem;
@@ -316,13 +341,14 @@
 @media (min-width: 64rem) {
   .opener {
     right: 6vw;
-    width: min(16.5vw, 14rem);
+    /* Small enough to stay clear of the work above. */
+    width: min(13.7vw, 11.25rem);
     rotate: 14deg;
   }
   .cap {
     display: block;
     top: 15rem;
-    right: 29vw;
+    right: 27vw;
     width: min(8vw, 7rem);
   }
   .why > p {
@@ -440,8 +466,10 @@
   height: 4rem;
   color: light-dark(var(--board), #1d5a86);
 }
-.apps .noun {
-  --noun-w: min(100cqi, 13rem);
+@media (min-width: 40rem) {
+  .apps .noun {
+    --noun-w: min(100cqi, 13rem);
+  }
 }
 
 .ending {

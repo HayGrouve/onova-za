@@ -1,7 +1,7 @@
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 
-import { NOUN_EMS, nounStyle } from '@/components/board/noun'
+import { NOUN_EMS, nounStyle, WIDEST } from '@/components/board/noun'
 import { boardRows, heroProjects } from '@/lib/board'
 import { englishMailto, mailto, siteRequestMailto } from '@/lib/contact'
 import { baseOf, phoneCover } from '@/lib/hanging'
@@ -142,6 +142,22 @@ describe('boardRows', () => {
     ])
   })
 
+  // Beside the shape they would stand far from a screen on its other side.
+  it('keeps the words near a phone, whichever side of its shape it hangs on', () => {
+    const shapes = Object.keys(SILHOUETTES) as Project['silhouette'][]
+    const at = (left: boolean) =>
+      shapes.find((s) => SILHOUETTES[s].phone.x <= 0 === left)
+    for (const [left, layout] of [
+      [true, 'tuck'],
+      [false, 'side'],
+    ] as const) {
+      const silhouette = at(left)
+      if (!silhouette) throw new Error('no such shape')
+      const [[placed]] = boardRows([{ ...make('a'), silhouette }])
+      expect(placed.layout, silhouette).toBe(layout)
+    }
+  })
+
   it('has nothing to hang without projects', () => {
     expect(boardRows([])).toEqual([])
   })
@@ -190,9 +206,26 @@ describe('fit', () => {
       expect(widthAt(word, at) * scale, word).toBeLessThanOrEqual(
         NOUN_EMS + 0.02,
       )
-      const { fontSize } = nounStyle(word)
-      expect(fontSize, word).toBe(scale < 1 ? `${scale}em` : undefined)
     }
+  })
+
+  // What is really painted. The face has one weight, so a letter opened too
+  // far looks thin beside its neighbour.
+  it('paints no word wider than its blank, and stretches none past the limit', () => {
+    for (const word of [...words, ...real, 'застраховките']) {
+      const { fontStretch, fontSize = '1em' } = nounStyle(word)
+      const at = Number.parseFloat(fontStretch)
+      expect(at, word).toBeLessThanOrEqual(WIDEST)
+      expect(
+        widthAt(word, at) * Number.parseFloat(fontSize),
+        word,
+      ).toBeLessThanOrEqual(NOUN_EMS + 0.02)
+    }
+    // A short one is set larger instead, a long one smaller.
+    expect(
+      Number.parseFloat(nounStyle('кафето').fontSize ?? ''),
+    ).toBeGreaterThan(1)
+    expect(nounStyle('клиентите').fontSize).toBeUndefined()
   })
 
   it('makes a word smaller only when the narrowest letters do not fit', () => {

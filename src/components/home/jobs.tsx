@@ -36,7 +36,10 @@ export function Jobs() {
     return project ? [{ ...job, project }] : []
   })
   return (
-    <Plate aria-labelledby="kakvo-moga" className={styles.plate}>
+    <Plate
+      aria-labelledby="kakvo-moga"
+      className={`${styles.plate} ${styles.later}`}
+    >
       <div className={`shell ${styles.jobsGrid}`}>
         <h2 id="kakvo-moga" className={styles.heading}>
           Какво мога да направя за теб

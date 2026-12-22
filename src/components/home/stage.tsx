@@ -13,6 +13,7 @@ import {
 } from 'react'
 
 import { StageLink } from '@/components/board/cover-owner'
+import type { Kind } from '@/lib/board'
 
 import styles from './hero.module.css'
 
@@ -126,6 +127,7 @@ export function Stage({
   items: readonly {
     slug: string
     za: string
+    kind: Kind
     href: Route
     hanging: ReactNode
   }[]
@@ -146,6 +148,7 @@ export function Stage({
           <div
             key={item.slug}
             className={styles.slot}
+            data-kind={item.kind}
             data-state={
               i === active ? 'hung' : i === leaving ? 'leaving' : 'away'
             }

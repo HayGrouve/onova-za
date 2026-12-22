@@ -22,8 +22,10 @@ export type Placed = {
   // Its share of the row's width, 0 to 1.
   share: number
   // Where its words stand on a wide screen. Beside a tall screen, unless
-  // three things share the row and there is no room for that.
-  layout: 'side' | 'under'
+  // three things share the row and there is no room for that. One that hangs
+  // at the left edge of its shape has the shape between it and the words, so
+  // they come in under the shape.
+  layout: 'side' | 'tuck' | 'under'
 }
 
 // How wide a project wants to be, in px on a 1440 screen: as wide as makes
@@ -31,12 +33,14 @@ export type Placed = {
 // when they stand beside it.
 const SCREEN: Record<Kind, number> = { wide: 452, tall: 203, bare: 0 }
 const WORDS = 244
+const AIR = 220
 const BARE = 200
 
 function natural(p: Project, layout: Placed['layout']) {
   const { spot, w } = measure(p)
   if (!spot) return BARE
   const hang = (SCREEN[kindOf(p)] * w) / spot.w
+  if (layout === 'tuck') return hang + AIR
   return layout === 'side' ? hang + WORDS : hang
 }
 
@@ -68,7 +72,11 @@ export function boardRows(projects: readonly Project[]): Placed[][] {
       const placed = row.map((project) => {
         const kind = kindOf(project)
         const layout: Placed['layout'] =
-          kind === 'tall' && row.length < 3 ? 'side' : 'under'
+          kind !== 'tall' || row.length > 2
+            ? 'under'
+            : (measure(project).spot?.x ?? 0) > 0
+              ? 'side'
+              : 'tuck'
         return { project, kind, layout, width: natural(project, layout) }
       })
       const full = placed.reduce((sum, p) => sum + p.width, 0)

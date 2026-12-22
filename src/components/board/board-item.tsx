@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 
 import { STATUSES } from '@/content/taxonomy'
 import { kindOf } from '@/lib/board'
-import { measure, phoneCover } from '@/lib/hanging'
+import { baseOf, measure, phoneCover } from '@/lib/hanging'
 import { nameAddsSomething, nameIsClient } from '@/lib/project-facts'
 import type { Project } from '@/lib/project-schema'
 
@@ -19,6 +19,23 @@ const SIZES = {
 }
 
 const round = (n: number) => Math.round(n * 1000) / 1000
+
+// As shares of the hanging's width: how far the box goes on under the shape,
+// and how far a corner of the crooked screen hangs out under the box.
+function measured(p: Project) {
+  const { shape, spot, y, w, h } = measure(p)
+  if (!spot || !p.cover) return { spot, w }
+  const foot = y + h
+  const lean = (spot.w / 2) * Math.sin((Math.abs(spot.tilt) * Math.PI) / 180)
+  const corner =
+    spot.y + (spot.w * p.cover.src.height) / p.cover.src.width + lean
+  return {
+    spot,
+    w,
+    below: round((foot - baseOf(shape.d)) / w),
+    sag: round(Math.max(0, corner - foot) / w),
+  }
+}
 
 // Words a stranger needs before pressing "Отвори": that it is not simply
 // working, whether it asks for an Акаунт, or needs a computer.
@@ -51,7 +68,9 @@ export function BoardItem({
   project: Project
   headingLevel?: 'h2' | 'h3'
   // `stack` is `under` with the words in one column, for a narrow place.
-  layout?: 'side' | 'under' | 'stack'
+  // `tuck`: beside a tall screen and under its shape, for one that hangs at
+  // the left edge of a wide shape.
+  layout?: 'side' | 'tuck' | 'under' | 'stack'
   // Its share of a row on a wide screen, 0 to 1 (lib/board.ts).
   share?: number
   large?: boolean
@@ -60,7 +79,7 @@ export function BoardItem({
 }) {
   const note = entry(p)
   // The client by name, or the product's own name when it has one.
-  const { spot, w } = measure(p)
+  const { spot, w, below, sag } = measured(p)
   const phone = large ? phoneCover(p) : undefined
   const small = measure({ ...p, cover: phone ?? p.cover })
   const name = p.client?.name ?? (nameAddsSomething(p) ? p.name : undefined)
@@ -72,7 +91,10 @@ export function BoardItem({
       data-hangs=""
       data-kind={kindOf(p)}
       data-layout={layout}
-      data-large={large && small.spot ? '' : undefined}
+      // On a phone: is it a phone's screen or a wide one?
+      data-large={
+        large && small.spot ? kindOf({ cover: phone ?? p.cover }) : undefined
+      }
       // The screen stands at the left edge, so that side stays on the page.
       data-screen-left={spot && spot.x <= 0 ? '' : undefined}
       className={className ? `${styles.item} ${className}` : styles.item}
@@ -82,6 +104,8 @@ export function BoardItem({
           // How much of the hanging's width is the screen, and on a phone
           // also how much of it is to the right of the screen.
           '--screen': spot && round(spot.w / w),
+          '--below': below,
+          '--sag': sag,
           ...(large &&
             small.spot && {
               '--phone-screen': round(small.spot.w / small.w),
@@ -102,7 +126,7 @@ export function BoardItem({
         <div>
           <Heading>
             <span className="sr-only">онова за </span>
-            <Noun za={p.za} className={styles.noun} />
+            <Noun za={p.za} tight={large} className={styles.noun} />
           </Heading>
           {name && (
             <p className={styles.name}>

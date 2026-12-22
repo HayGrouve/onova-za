@@ -109,9 +109,11 @@
   }
 }
 
-/* Large, on a phone: the words and the hanging share one place. The screen
-   stands at the edge of the page, on the right, then on the left, and the
-   shape goes on under the words from there. */
+/* Large, on a phone: the words and the hanging share one place, and the
+   screen stands at the edge of the page, on the right, then on the left. The
+   shape is as dark as the buttons, so it stays clear of them: behind a wide
+   screen it stands on the same side, and beside a phone's it fills the room
+   over the words. */
 @media (max-width: 39.99rem) {
   .item[data-large],
   .item[data-large]:nth-child(even) {
@@ -142,6 +144,24 @@
   }
   .item[data-large]:nth-child(even) .text {
     justify-self: end;
+  }
+
+  .item[data-large] [data-shape] {
+    --wide: calc(var(--shot) * 0.92);
+    top: -0.75rem;
+    left: calc(100% * (1 - var(--phone-rest)) - var(--shot) * 0.96);
+    width: var(--wide);
+  }
+  .item[data-large]:nth-child(even) [data-shape] {
+    left: calc(100% * var(--phone-rest) + var(--shot) * 0.04);
+  }
+  .item[data-large='tall'] [data-shape] {
+    --wide: calc(100vw - var(--shot) + 3.5rem);
+    top: 0;
+    left: calc(100% * (1 - var(--phone-rest)) - 100vw);
+  }
+  .item[data-large='tall']:nth-child(even) [data-shape] {
+    left: calc(100% * var(--phone-rest) + 100vw - var(--wide));
   }
 }
 @media (max-width: 23.9rem) {
@@ -175,10 +195,29 @@
     gap: 1.25rem;
   }
 
+  /* The words stand under the shape, beside the foot of the screen. */
+  .item[data-layout='tuck'] {
+    --hang: calc(min(16.5vw - 2.25rem, 12.6rem) / var(--screen));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .item[data-layout='tuck'] .hang {
+    width: var(--hang);
+  }
+  .item[data-layout='tuck'] .text {
+    margin-top: calc(1rem - var(--hang) * var(--below));
+    margin-left: calc(var(--hang) * var(--screen) + 2.75rem);
+  }
+
   .item[data-layout='under'],
   .item[data-layout='stack'] {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+    gap: 0;
+  }
+  /* Clear of the lowest corner of the screen, its shadow included. */
+  .item[data-layout='under'] .text,
+  .item[data-layout='stack'] .text {
+    margin-top: calc(1.5rem + 100% * var(--sag, 0));
   }
   /* Under a wide screen the noun takes the left and the rest the right, so
      the words stay as low as a caption. */
