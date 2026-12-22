@@ -1,4 +1,4 @@
-import type { Project } from './project-schema'
+import type { Project, Shot } from './project-schema'
 import { SILHOUETTES } from './silhouettes'
 
 // How far down a shape's own paint goes: the lowest point its path visits.
@@ -17,7 +17,9 @@ export const baseOf = (d: string) =>
 
 // The box a hanging takes: its shape, and whatever of the screen sticks out
 // of it. All in the shape's own units, so one width scales the lot.
-export function measure(p: Pick<Project, 'cover' | 'silhouette'>) {
+export function measure(
+  p: Pick<Project, 'silhouette'> & { cover?: Pick<Shot, 'frame' | 'src'> },
+) {
   const shape = SILHOUETTES[p.silhouette]
   if (!p.cover) return { shape, x: 0, y: 0, w: shape.w, h: shape.h }
   const spot = p.cover.frame === 'phone' ? shape.phone : shape.wide
@@ -28,3 +30,8 @@ export function measure(p: Pick<Project, 'cover' | 'silhouette'>) {
   const h = Math.max(shape.h, spot.y + height) - y
   return { shape, spot, x, y, w, h }
 }
+
+// What hangs instead of the cover where the screen is a phone's, if the
+// project has a capture for that (`onPhone` in its screens).
+export const phoneCover = (p: Pick<Project, 'screens'>) =>
+  p.screens.find((s) => s.onPhone)

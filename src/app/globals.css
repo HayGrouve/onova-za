@@ -18,11 +18,11 @@
 
   /* The Табло: enamel blue, white lettering. */
   --board: light-dark(#1a69a4, #113652);
-  /* A Контур, a quiet button, the footer: 1.5 on the board in light, 1.3 in
+  /* A Контур, a quiet button, the footer: 1.5 on the board in light, 1.45 in
      dark. Decoration, so its noun always stands beside it. */
-  --contour: light-dark(#134c7a, #06263d);
+  --contour: light-dark(#134c7a, #021728);
   /* The one hard shadow, always down and to the right. */
-  --cast: light-dark(#08304f, #02121e);
+  --cast: light-dark(#08304f, #000b15);
   /* The Табелка and its ink. */
   --plate: light-dark(#f6fafd, #081a29);
   --plate-ink: light-dark(#0b2338, #eaf4fb); /* 15.2 / 15.8 */
@@ -102,12 +102,12 @@
   --background: var(--board);
   --raised: var(--contour);
   --surface: var(--contour);
-  --foreground: light-dark(#ffffff, #eaf4fb); /* 5.8 / 8.8, dark 11.2 / 13.9 */
+  --foreground: light-dark(#ffffff, #eaf4fb); /* 5.8 / 8.8, dark 11.2 / 16.3 */
   --muted-foreground: light-dark(
     #e0edf8,
     #abc6da
-  ); /* 4.9 / 7.4, dark 7.1 / 8.8 */
-  --destructive: light-dark(#ffddd7, #ffa596); /* 4.6 / 6.8, dark 6.6 / 8.2 */
+  ); /* 4.9 / 7.4, dark 7.1 / 10.2 */
+  --destructive: light-dark(#ffddd7, #ffa596); /* 4.6 / 6.8, dark 6.6 / 9.6 */
   --control-line: var(--foreground);
   --shadow-raised: 0 0 0 0 transparent;
   --shadow-float: 0.625rem 0.75rem 0 0 var(--cast);
@@ -272,13 +272,16 @@
     text-rendering: optimizeLegibility;
   }
   body {
+    overflow-wrap: break-word;
     @apply bg-background text-foreground font-sans antialiased;
     font-feature-settings: 'kern';
     /* Only the display face has a width axis. This is its width wherever
        nobody has set one; Sofia Sans does not notice. */
     font-stretch: 80%;
   }
-  ::selection {
+  /* Not on <html> itself: with a var() in it there, every change to <html>
+     restyles the whole page, and a view transition makes two. */
+  body ::selection {
     background: var(--foreground);
     color: var(--background);
   }
@@ -298,6 +301,16 @@
   }
   p {
     text-wrap: pretty;
+  }
+  /* Forced colours put a plate behind every line of text, and in a heading
+     with tight lines each plate cuts the feet off the line above it. */
+  @media (forced-colors: active) {
+    h1,
+    h2,
+    h3 {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
   }
   p,
   dd,
@@ -350,12 +363,6 @@
   &:hover {
     text-decoration-thickness: 3px;
   }
-}
-
-/* A sticky sidebar that stops below the sticky header. */
-@utility sticky-below-header {
-  position: sticky;
-  top: calc(var(--header-h) + 1.5rem);
 }
 
 @layer components {
@@ -519,6 +526,14 @@
     cursor: not-allowed;
   }
 
+  /* Forced colours paint every block the page's own colour and drop the
+     shadows, so a block gets the edge it stands on. */
+  @media (forced-colors: active) {
+    .btn:not(.btn-quiet) {
+      border: 2px solid;
+    }
+  }
+
   /* A word that states a fact: a type, a Статус. Plain heavy text. */
   .chip {
     font-size: 0.9375rem;
@@ -547,8 +562,7 @@
      its page and back (<ViewTransition name="cover-<slug>">, see
      board/hanging.tsx). The browser moves, turns and resizes it as one
      thing: `lift` on the way to a page, `drop` onto an outline, with the
-     board's spring. Both snapshots are the same picture, so only the new
-     one shows. */
+     board's spring. */
   ::view-transition-group(.lift),
   ::view-transition-group(.drop) {
     /* Over the page that rises around it, under the header and the tab. */
@@ -566,18 +580,37 @@
     animation-duration: var(--dur-hang);
     animation-timing-function: var(--spring);
   }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 180ms;
+  /* The browser fades one picture into the other by adding up their light,
+     and a frame where both are whole is twice as bright. Most of these are
+     the same picture twice, so the new one simply stands there, and the old
+     one leaves from on top of it. */
+  ::view-transition-new(.lift),
+  ::view-transition-new(.drop) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(.lift),
+  ::view-transition-old(.drop) {
+    z-index: 1;
+    animation: 160ms ease-out both page-fade reverse;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(site-header),
+  ::view-transition-new(app-drawer-trigger) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(site-header),
+  ::view-transition-old(app-drawer-trigger) {
+    display: none;
   }
 
-  /* Page change: the old page fades out fast, the new one rises 8px and
-     fades in a beat later, so the two never compete. */
-  ::view-transition-old(.page-exit) {
-    animation: 120ms ease-in both page-fade reverse;
-  }
-  ::view-transition-new(.page-enter) {
-    animation: 260ms cubic-bezier(0.2, 0, 0, 1) 80ms both page-rise;
+  /* Page change: the new page fades in where the old one was (template.tsx).
+     Opacity only, because a page that moves would carry its fixed bar and
+     the place a screen is flying to along with it. /proekti has a template
+     of its own inside the root's; only the inner one fades. */
+  .page-in:not(:has(> .page-in)) {
+    animation: 200ms ease-out backwards page-fade;
   }
 }
 
@@ -612,16 +645,6 @@
   }
   to {
     opacity: 1;
-  }
-}
-@keyframes page-rise {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
   }
 }
 

@@ -6,6 +6,10 @@
   font-weight: 800;
   line-height: 1;
   hyphens: manual;
+  /* Letters as wide as the font says (lib/stretch.ts counts on it). Without
+     this some systems round each one to a whole pixel, and a long word at a
+     small size runs a tenth wider than its blank. */
+  text-rendering: geometricPrecision;
 }
 
 .line {

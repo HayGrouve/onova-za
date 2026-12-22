@@ -195,3 +195,45 @@
     padding-inline: 0.5rem;
   }
 }
+/* Down to 320px, where a zoomed page and the smallest phones end up. */
+@media (max-width: 22.4rem) {
+  .bar {
+    gap: 0;
+  }
+  .wordmark {
+    font-size: 1rem;
+    font-stretch: 58%;
+  }
+  .nav {
+    font-size: 0.8125rem;
+  }
+  .link {
+    padding-inline: 0.25rem;
+  }
+  .link::after {
+    inset-inline: 0.25rem;
+  }
+  .akaunt {
+    margin-left: 0.125rem;
+    padding-inline: 0.375rem;
+  }
+  .stateIn {
+    margin-left: 0;
+  }
+  .disc {
+    display: none;
+  }
+}
+
+/* Forced colours drop painted blocks and bars, so they are drawn as lines. */
+@media (forced-colors: active) {
+  .link::after {
+    background: LinkText;
+  }
+  .akaunt::before {
+    border: 2px solid;
+  }
+  .akaunt[aria-current='page']::before {
+    border-bottom-width: 6px;
+  }
+}

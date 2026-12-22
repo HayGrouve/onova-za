@@ -1,30 +1,72 @@
 /* A screen on its Контур. The light comes from the top left everywhere, so
    the one hard shadow always falls down and to the right. */
 
+/* With --turned: 1 around it, the screen hangs on the other side of the
+   shape, in a mirror. */
 .hanging {
   position: relative;
   width: 100%;
   aspect-ratio: var(--ratio);
 }
 
+/* Two screenshots, one for a phone: the box takes the measures of the one
+   that hangs. */
+.hanging[data-both] {
+  --ratio: var(--wide-ratio);
+  --shape-x: var(--wide-shape-x);
+  --shape-y: var(--wide-shape-y);
+  --shape-w: var(--wide-shape-w);
+  --x: var(--wide-x);
+  --y: var(--wide-y);
+  --w: var(--wide-w);
+  --tilt: var(--wide-tilt);
+}
+.hanging .onPhone {
+  display: none;
+}
+@media (max-width: 39.99rem) {
+  .hanging[data-both] {
+    --ratio: var(--phone-ratio);
+    --shape-x: var(--phone-shape-x);
+    --shape-y: var(--phone-shape-y);
+    --shape-w: var(--phone-shape-w);
+    --x: var(--phone-x);
+    --y: var(--phone-y);
+    --w: var(--phone-w);
+    --tilt: var(--phone-tilt);
+  }
+  .hanging .onWide {
+    display: none;
+  }
+  .hanging .onPhone {
+    display: block;
+  }
+}
+
 .shape {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: calc(
+    var(--shape-x) + var(--turned, 0) *
+      (100% - var(--shape-w) - 2 * var(--shape-x))
+  );
+  top: var(--shape-y);
+  width: var(--shape-w);
   fill: var(--contour);
 }
 
 /* Where it hangs, and what it swings from. */
 .nail {
   position: absolute;
+  left: calc(var(--x) + var(--turned, 0) * (100% - var(--w) - 2 * var(--x)));
+  top: var(--y);
+  width: var(--w);
   transform-origin: 50% 0;
 }
 
 .screen {
   --drop: 0.3125rem;
   overflow: hidden;
-  rotate: var(--tilt);
+  rotate: calc(var(--tilt) * (1 - 2 * var(--turned, 0)));
   transform-origin: 50% 0;
   /* As round as the window or the phone it was taken on. */
   border-radius: 1.2% / 1.9%;
@@ -33,6 +75,11 @@
 }
 .screen[data-frame='phone'] {
   border-radius: 7.5% / 3.5%;
+}
+@media (max-width: 39.99rem) {
+  .hanging[data-both] .screen {
+    border-radius: 7.5% / 3.5%;
+  }
 }
 .screen img {
   display: block;
@@ -65,5 +112,14 @@
   }
   80% {
     rotate: -0.25deg;
+  }
+}
+
+/* In forced colours a shape is an outline, so words may stand on it. */
+@media (forced-colors: active) {
+  .shape {
+    fill: none;
+    stroke: GrayText;
+    stroke-width: 2;
   }
 }

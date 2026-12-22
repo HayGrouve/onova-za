@@ -23,6 +23,7 @@
   font-weight: 800;
   line-height: 1.02;
   white-space: nowrap;
+  text-rendering: geometricPrecision;
 }
 .phrase,
 .blank {
@@ -83,7 +84,7 @@
   grid-column: 2;
   grid-row: 2;
   container-type: size;
-  height: 16rem;
+  height: 15.25rem;
   /* Off the edge of the board. */
   margin-right: -2.75rem;
 }
@@ -150,6 +151,12 @@
   background: currentColor;
 }
 
+@media (forced-colors: active) {
+  .peg[aria-selected='true']::after {
+    background: Highlight;
+  }
+}
+
 @media (min-width: 40rem) and (max-width: 63.99rem) {
   .stage {
     height: 28rem;
@@ -211,16 +218,22 @@
    The outline stands alone for a moment. Then the screen drops onto it, and
    as it lands the noun springs open to the width of the blank. */
 @media (prefers-reduced-motion: no-preference) {
-  .slot[data-state='hung'] [data-screen] {
+  /* Only while the stage says something is moving (stage.tsx). */
+  .slot[data-play] [data-screen] {
     animation:
-      land var(--dur-hang) var(--spring) var(--wait, 240ms) both,
-      appear 90ms linear var(--wait, 240ms) both;
+      land var(--dur-hang) var(--spring) var(--wait) both,
+      appear 90ms linear var(--wait) both;
   }
-  .noun {
-    animation: open 460ms var(--spring) calc(var(--wait, 240ms) + 100ms) both;
+  .noun[data-play] {
+    animation: open 460ms var(--spring) calc(var(--wait) + 100ms) both;
+  }
+  .slot[data-play='opening'],
+  .noun[data-play='opening'] {
+    --wait: 240ms;
   }
   /* Picked by hand: no waiting. */
-  .hero:has([data-state='leaving']) {
+  .slot[data-play='pick'],
+  .noun[data-play='pick'] {
     --wait: 60ms;
   }
   .slot[data-state='leaving'] {

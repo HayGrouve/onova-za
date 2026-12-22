@@ -3,9 +3,10 @@ import Link from 'next/link'
 import { Plate } from '@/components/board/plate'
 import { Silhouette } from '@/components/board/silhouette'
 import { buttonVariants } from '@/components/ui/button'
-import { siteRequestMailto } from '@/lib/contact'
+import { mailto, siteRequestMailto } from '@/lib/contact'
 import { paths } from '@/lib/paths'
 import { getProject } from '@/lib/projects'
+import { site } from '@/lib/site'
 
 import styles from './home.module.css'
 
@@ -15,7 +16,7 @@ const JOBS = [
   {
     proof: 'a-el-key',
     title: 'Каталог с бутон за оферта',
-    text: 'Подреждаш какво правиш, със снимки и по категории. Човек харесва нещо и пита за цената му направо от него.',
+    text: 'Подреждаш какво правиш, със снимки и по категории. Човек харесва нещо и пита за цената направо от страницата му.',
   },
   {
     proof: 'pops-and-love',
@@ -25,7 +26,7 @@ const JOBS = [
   {
     proof: 'ilindenche',
     title: 'Сайт, който обновяваш сам',
-    text: 'Менюто, бланките и новините ги сменя екипът, без мен.',
+    text: 'Майсторът на мебели може сам да качи нов проект. В детската градина менюто и новините ще ги сменя екипът.',
   },
 ]
 
@@ -61,12 +62,17 @@ export function Jobs() {
             направя и какво не. Докато го правя, гледаш го на истински адрес и
             казваш какво да сменя. Накрая сайтът е твой.
           </p>
-          <a
-            href={siteRequestMailto}
-            className={buttonVariants({ size: 'lg' })}
-          >
-            Искам сайт
-          </a>
+          <div className={styles.ask}>
+            <a
+              href={siteRequestMailto}
+              className={buttonVariants({ size: 'lg' })}
+            >
+              Искам сайт
+            </a>
+            <a href={mailto} className={`address ${styles.email}`}>
+              {site.author.email}
+            </a>
+          </div>
         </div>
       </div>
     </Plate>

@@ -66,14 +66,16 @@ export function HungScreen({
 // ahead of the transition the router then begins.
 export function StageLink({
   slug,
+  onLift,
   ...props
-}: ComponentProps<typeof Link> & { slug: string }) {
+}: ComponentProps<typeof Link> & { slug: string; onLift?: () => void }) {
   const owner = use(CoverOwnerContext)
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     // A click that opens another tab leaves this page as it is.
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
       return
     }
+    onLift?.()
     owner?.stage(slug)
   }
   return <Link {...props} onClick={onClick} />

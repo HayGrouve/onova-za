@@ -149,3 +149,13 @@ export function stretch(text: string, ems: number) {
       : 100 + (100 * (ems - normal)) / (wide - normal)
   return Math.round(Math.min(200, Math.max(50, width)) * 10) / 10
 }
+
+// The same for a word of any length: past the narrow end of the axis it is
+// set smaller, by `scale`, so it never runs out of its blank.
+export function fit(text: string, ems: number) {
+  const narrowest = advance(text, 0)
+  // Rounded down, so it is never a hair too wide.
+  const scale =
+    narrowest > ems ? Math.floor((ems / narrowest) * 1000) / 1000 : 1
+  return { at: stretch(text, ems), scale }
+}

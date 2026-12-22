@@ -5,7 +5,7 @@
 .item {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
   align-items: center;
   gap: clamp(0.875rem, 4vw, 3rem);
   min-width: 0;
@@ -23,7 +23,7 @@
 }
 
 .item:nth-child(even) {
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
 }
 .item:nth-child(even) .hang {
   order: 1;
@@ -85,18 +85,6 @@
 }
 
 @media (max-width: 39.99rem) {
-  /* Two flat screens after each other: the second one's words rise into the
-     room under the first one's screen. */
-  .item[data-kind='wide']:nth-child(odd):has(+ [data-kind='wide']) .hang {
-    align-self: start;
-    margin-top: 1rem;
-  }
-  .item[data-kind='wide']:nth-child(odd) + .item[data-kind='wide'] {
-    margin-top: -2.25rem;
-  }
-  .item[data-kind='wide']:nth-child(odd) + .item[data-kind='wide'] .hang {
-    align-self: end;
-  }
   .pitch,
   .name {
     font-size: 0.9375rem;
@@ -112,6 +100,54 @@
   }
   .open {
     padding-inline: 0.875rem;
+  }
+  .item[data-large] .actions {
+    column-gap: 0.75rem;
+  }
+  .item[data-large] .open {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* Large, on a phone: the words and the hanging share one place. The screen
+   stands at the edge of the page, on the right, then on the left, and the
+   shape goes on under the words from there. */
+@media (max-width: 39.99rem) {
+  .item[data-large],
+  .item[data-large]:nth-child(even) {
+    --shot: 46.5vw;
+    --box: calc(var(--shot) / var(--phone-screen));
+    /* From the edge of the page column to the screen's outer edge. */
+    --out: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .item[data-large] > * {
+    grid-area: 1 / 1;
+  }
+  .item[data-large] .hang,
+  .item[data-large][data-screen-left] .hang {
+    width: var(--box);
+    margin: 0 calc(-1 * (var(--box) * var(--phone-rest) + var(--out))) 0 0;
+    justify-self: end;
+  }
+  .item[data-large]:nth-child(even) .hang {
+    --turned: 1;
+    margin: 0 0 0 calc(-1 * (var(--box) * var(--phone-rest) + var(--out)));
+    justify-self: start;
+  }
+  .item[data-large] .text {
+    z-index: 1;
+    width: calc(100% + var(--out) - var(--shot) - 1rem);
+  }
+  .item[data-large]:nth-child(even) .text {
+    justify-self: end;
+  }
+}
+@media (max-width: 23.9rem) {
+  .item[data-large],
+  .item[data-large]:nth-child(even) {
+    --shot: 44vw;
   }
 }
 
@@ -134,7 +170,7 @@
   }
   .item[data-layout='side'][data-kind='tall'] {
     grid-template-columns:
-      calc(min(16.5vw - 1.85rem, 13rem) / var(--screen))
+      calc(min(16.5vw - 2.25rem, 12.6rem) / var(--screen))
       minmax(0, 1fr);
     gap: 1.25rem;
   }

@@ -151,6 +151,15 @@ describe('project schema', () => {
     expect(with_({ client: 'Somebody' })).toBe(false)
   })
 
+  it('hangs one phone capture at most in place of the cover', () => {
+    const screen = { ...valid.cover, frame: 'phone', onPhone: true }
+    const ok = (screens: unknown[]) =>
+      projectSchema.safeParse({ ...valid, screens }).success
+    expect(ok([screen])).toBe(true)
+    expect(ok([screen, screen])).toBe(false)
+    expect(ok([{ ...screen, frame: 'browser' }])).toBe(false)
+  })
+
   it('rejects hues in the purple band', () => {
     expect(projectSchema.safeParse({ ...valid, hue: 290 }).success).toBe(false)
   })

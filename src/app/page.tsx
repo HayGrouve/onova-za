@@ -37,12 +37,15 @@ export default function HomePage() {
       {/* The hero's stage and the board below can hang the same project;
           this decides which of the two is lifted into its page. */}
       <CoverOwner>
-        <Hero items={heroProjects(ownProjects)} appsId={APPS_ID} />
+        <Hero items={heroProjects(projects)} appsId={APPS_ID} />
         <Clients projects={clientProjects} />
         <Jobs />
         <Apps id={APPS_ID} projects={ownProjects} />
       </CoverOwner>
-      <Closing news={recentNews(projects, new Date())} />
+      <Closing
+        news={recentNews(projects, new Date())}
+        clients={clientProjects}
+      />
     </main>
   )
 }

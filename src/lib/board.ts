@@ -29,8 +29,8 @@ export type Placed = {
 // How wide a project wants to be, in px on a 1440 screen: as wide as makes
 // a phone's screen and a desktop's big enough to understand, plus the words
 // when they stand beside it.
-const SCREEN: Record<Kind, number> = { wide: 440, tall: 204, bare: 0 }
-const WORDS = 236
+const SCREEN: Record<Kind, number> = { wide: 452, tall: 203, bare: 0 }
+const WORDS = 244
 const BARE = 200
 
 function natural(p: Project, layout: Placed['layout']) {
@@ -78,22 +78,20 @@ export function boardRows(projects: readonly Project[]): Placed[][] {
 
 export type HungProject = Project & { cover: NonNullable<Project['cover']> }
 
-// What the hero can hang: own work with a screenshot whose noun is one word,
-// so it fits the blank. The ones with an Акаунт first, and few enough to
-// take in at a glance.
+// What the hero can hang: things with a screenshot, few enough to take in at
+// a glance. Mostly own work, the ones with an Акаунт first, and always the
+// first of the client work, because the page is about both. A noun of two
+// words is set smaller there, so own work brings only nouns of one.
 export function heroProjects(
   projects: readonly Project[],
   limit = 6,
 ): HungProject[] {
   const shown = projects.filter(
-    (p): p is HungProject =>
-      Boolean(p.cover) &&
-      p.owner === 'own' &&
-      p.status !== 'archived' &&
-      !p.za.includes(' '),
+    (p): p is HungProject => Boolean(p.cover) && p.status !== 'archived',
   )
-  return [
-    ...shown.filter((p) => p.akaunt),
-    ...shown.filter((p) => !p.akaunt),
-  ].slice(0, limit)
+  const client = shown.filter((p) => p.owner === 'client').slice(0, 1)
+  const own = shown.filter((p) => p.owner === 'own' && !p.za.includes(' '))
+  return [...own.filter((p) => p.akaunt), ...own.filter((p) => !p.akaunt)]
+    .slice(0, limit - client.length)
+    .concat(client)
 }

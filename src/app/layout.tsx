@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 
 import { AppDrawer } from '@/components/app-drawer/app-drawer'
+import { ContourSheet } from '@/components/board/silhouette'
 import { Html, InLanguage } from '@/components/language'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         >
           <InLanguage bg="Към съдържанието" en="Skip to content" />
         </a>
+        <ContourSheet />
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />

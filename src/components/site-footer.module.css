@@ -71,7 +71,8 @@
   color: var(--muted-foreground);
 }
 
-/* Every link is at least 32px tall (24px is the floor). */
+/* Every link is at least 32px tall with a mouse and 44px on a phone, where
+   the lists run like text (below). */
 .list a {
   display: inline-flex;
   align-items: center;
@@ -118,22 +119,41 @@
   }
 }
 
-/* An address says what it is, so a phone does without this heading. */
+/* On a phone every list runs like text, in rows a finger can hit, and only
+   the projects need their heading: it begins their names. */
 @media (max-width: 39.99rem) {
   /* The name does not need explaining twice on one small screen: /za-men
      has the entry. */
   .entry {
     display: none;
   }
-  .contact .list {
-    column-gap: 0.75rem;
+  .inner {
+    gap: 0;
   }
-  .contact .heading {
+  .map {
+    display: block;
+  }
+  .list,
+  .contact .list {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.625rem;
+    font-size: 0.9rem;
+  }
+  .list a {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  .map > :not(.projects) .heading {
     position: absolute;
     overflow: hidden;
     width: 1px;
     height: 1px;
     clip-path: inset(50%);
+  }
+  /* The list of links ends, and the rest of the map starts. */
+  .map > :nth-child(2) {
+    margin-top: 0.25rem;
   }
 }
 

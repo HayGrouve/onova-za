@@ -7,6 +7,7 @@ import styles from './home.module.css'
 
 // "сметката, кухнята и кафето"
 const listed = new Intl.ListFormat('bg', { type: 'conjunction' })
+const capital = (s: string) => s.charAt(0).toLocaleUpperCase('bg') + s.slice(1)
 
 // Every app of mine, on one continuous board (lib/board.ts makes the rows).
 export function Apps({
@@ -36,7 +37,7 @@ export function Apps({
         {withAkaunt.length > 1 && (
           <p className={styles.akaunt}>
             <span>
-              Онова за {listed.format(withAkaunt)} се отварят с един Акаунт.
+              {capital(listed.format(withAkaunt))} се отварят с един Акаунт.
             </span>{' '}
             <AkauntCta className={styles.akauntLink} />
           </p>

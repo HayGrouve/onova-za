@@ -28,7 +28,7 @@ export function WhatsNew({ news }: { news: readonly NewsLine[] }) {
       </h2>
       <ul className={styles.lines}>
         {lines.map(({ project, date, text }) => (
-          <li key={`${project.slug} ${date}`} className={styles.line}>
+          <li key={`${project.slug} ${date} ${text}`} className={styles.line}>
             <Silhouette name={project.silhouette} className={styles.shape} />
             <div>
               <div className={styles.about}>

@@ -1,7 +1,8 @@
 // Every published project, in editorial order: own work first, newest and
 // most alive on top, then client work, live before building. Adding a project
 // means one folder and one line here.
-// The home page keeps this order within each shelf and in the hero.
+// The home page keeps this order for client work, for each kind of screen
+// among the apps (lib/board.ts) and in the hero's row.
 import aElKey from './projects/a-el-key'
 import dictum from './projects/dictum'
 import ilindenche from './projects/ilindenche'

@@ -2,10 +2,12 @@
 
 import type { Route } from 'next'
 import {
+  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
   createContext,
   use,
+  useEffect,
   useRef,
   useState,
 } from 'react'
@@ -14,6 +16,12 @@ import { StageLink } from '@/components/board/cover-owner'
 
 import styles from './hero.module.css'
 
+// How the hero was left: which project hangs there. Coming back to the home
+// page finds it already hung, with no opening. Set only in the browser, so
+// the server HTML always holds the opening, and gone with the next full load:
+// nothing is stored.
+let left: string | undefined
+
 // Which project hangs on the hero's outline. The server HTML hangs the
 // first one, and CSS plays its drop once. After that nothing moves until you
 // pick a shape from the rack: no timer, no autoplay.
@@ -21,6 +29,11 @@ type State = {
   active: number
   // The one that has just been taken down, while it leaves.
   leaving: number | null
+  // What is moving: the opening, a pick, or nothing. Only while it says so
+  // does a screen drop, so nothing else that happens to it (being handed the
+  // name for a page change, coming back) plays the drop again.
+  play: 'opening' | 'pick' | null
+  settle: () => void
   count: number
   // The hangings that are in the page. A first visit loads one screenshot;
   // another is fetched when you reach for its shape.
@@ -38,25 +51,43 @@ function useStage() {
 }
 
 export function StageProvider({
-  count,
+  slugs,
   children,
 }: {
-  count: number
+  slugs: readonly string[]
   children: ReactNode
 }) {
-  const [active, setActive] = useState(0)
+  const count = slugs.length
+  const [active, setActive] = useState(() =>
+    left === undefined ? 0 : Math.max(0, slugs.indexOf(left)),
+  )
   const [leaving, setLeaving] = useState<number | null>(null)
-  const [ready, setReady] = useState<readonly number[]>([0])
+  const [play, setPlay] = useState<State['play']>(() =>
+    left === undefined ? 'opening' : null,
+  )
+  const [ready, setReady] = useState<readonly number[]>([active])
+  const slug = slugs[active]
+  useEffect(() => {
+    left = slug
+  }, [slug])
+
   const prepare = (i: number) =>
     setReady((list) => (list.includes(i) ? list : [...list, i]))
+  const settle = () => {
+    setPlay(null)
+    setLeaving(null)
+  }
   const hang = (i: number) => {
     if (i === active) return
     prepare(i)
     setLeaving(active)
+    setPlay('pick')
     setActive(i)
   }
   return (
-    <StageContext value={{ active, leaving, count, ready, prepare, hang }}>
+    <StageContext
+      value={{ active, leaving, play, settle, count, ready, prepare, hang }}
+    >
       {children}
     </StageContext>
   )
@@ -71,9 +102,9 @@ const PANEL = 'hero-stage'
 export function HungNoun({
   words,
 }: {
-  words: readonly { za: string; stretch: string }[]
+  words: readonly { za: string; style: CSSProperties }[]
 }) {
-  const { active } = useStage()
+  const { active, play, settle } = useStage()
   const word = words[active]
   if (!word) return null
   return (
@@ -81,7 +112,10 @@ export function HungNoun({
       key={word.za}
       className={styles.noun}
       data-word={word.za}
-      style={{ fontStretch: word.stretch }}
+      data-play={play ?? undefined}
+      style={word.style}
+      // The last thing to move.
+      onAnimationEnd={settle}
     />
   )
 }
@@ -96,7 +130,7 @@ export function Stage({
     hanging: ReactNode
   }[]
 }) {
-  const { active, leaving, count, ready } = useStage()
+  const { active, leaving, play, settle, count, ready } = useStage()
   const current = items[active]
   if (!current) return null
   return (
@@ -115,6 +149,7 @@ export function Stage({
             data-state={
               i === active ? 'hung' : i === leaving ? 'leaving' : 'away'
             }
+            data-play={(i === active && play) || undefined}
           >
             {item.hanging}
           </div>
@@ -124,6 +159,9 @@ export function Stage({
         slug={current.slug}
         href={current.href}
         className={styles.stageLink}
+        // Whatever is still moving is where it was going: the page change
+        // lifts it from there.
+        onLift={settle}
       >
         <span className="sr-only">Повече за онова за {current.za}</span>
       </StageLink>

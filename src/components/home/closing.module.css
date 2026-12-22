@@ -4,7 +4,7 @@
 .closing {
   display: grid;
   gap: 1.375rem;
-  padding-top: clamp(2rem, 4.2vw, 3.75rem);
+  padding-top: clamp(1.5rem, 4.2vw, 3.75rem);
 }
 
 .heading,
@@ -85,6 +85,11 @@
   margin-top: 0.5rem;
   line-height: 1.45;
 }
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
 .contact {
   position: relative;
   isolation: isolate;
@@ -115,6 +120,13 @@
   bottom: -1px;
   width: 6.25rem;
   color: var(--contour);
+}
+
+/* A phone has room for three of the four. */
+@media (max-width: 39.99rem) {
+  .line:nth-child(n + 4) {
+    display: none;
+  }
 }
 
 /* A tablet: the lines in two columns, then the other two side by side. */

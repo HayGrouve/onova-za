@@ -1,5 +1,5 @@
 import { Hanging } from '@/components/board/hanging'
-import { NOUN_EMS, nounStretch } from '@/components/board/noun'
+import { NOUN_EMS, nounStyle } from '@/components/board/noun'
 import { Silhouette } from '@/components/board/silhouette'
 import { buttonVariants } from '@/components/ui/button'
 import type { HungProject } from '@/lib/board'
@@ -24,7 +24,7 @@ export function Hero({
 }) {
   return (
     <section aria-labelledby="home-title">
-      <StageProvider count={items.length}>
+      <StageProvider slugs={items.map((p) => p.slug)}>
         <div className={`shell ${styles.hero}`}>
           <div className={styles.copy}>
             {/* The noun is drawn by CSS: the heading's text, read aloud or
@@ -40,7 +40,7 @@ export function Hero({
                 <HungNoun
                   words={items.map((p) => ({
                     za: p.za,
-                    stretch: nounStretch(p.za),
+                    style: nounStyle(p.za),
                   }))}
                 />
               </span>

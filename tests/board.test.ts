@@ -1,13 +1,15 @@
+import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 
+import { NOUN_EMS, nounStyle } from '@/components/board/noun'
 import { boardRows, heroProjects } from '@/lib/board'
 import { mailto, siteRequestMailto } from '@/lib/contact'
-import { baseOf } from '@/lib/hanging'
+import { baseOf, phoneCover } from '@/lib/hanging'
 import type { Project } from '@/lib/project-schema'
 import { projects } from '@/lib/projects'
 import { SILHOUETTES } from '@/lib/silhouettes'
 import { site } from '@/lib/site'
-import { naturalWidth, stretch } from '@/lib/stretch'
+import { fit, naturalWidth, stretch, widthAt } from '@/lib/stretch'
 
 // Only the fields the board reads; the rest of a Project does not matter.
 function make(
@@ -55,17 +57,40 @@ describe('silhouettes', () => {
     expect(projects.map((p) => p.silhouette)).not.toContain('box')
   })
 
-  it('hangs a screen at most 3 degrees crooked, clear of half the shape', () => {
+  // Measured on the paint itself, not on the box around it: a tent fills
+  // half of its box. Images are stubs here, so the usual phone and laptop.
+  it('hangs a screen at most 3 degrees crooked, over less than half of the paint', async () => {
     for (const p of projects) {
-      if (!p.cover) continue
-      const { w, h, phone, wide } = SILHOUETTES[p.silhouette]
-      const spot = p.cover.frame === 'phone' ? phone : wide
-      expect(Math.abs(spot.tilt), p.slug).toBeLessThanOrEqual(3)
-      // Images are stubs here, so the usual phone and laptop.
-      const height = spot.w * (p.cover.frame === 'phone' ? 2.17 : 0.66)
-      const across = Math.min(w, spot.x + spot.w) - Math.max(0, spot.x)
-      const down = Math.min(h, spot.y + height) - Math.max(0, spot.y)
-      expect((across * down) / (w * h), p.slug).toBeLessThan(0.5)
+      const shape = SILHOUETTES[p.silhouette]
+      const { data, info } = await sharp(
+        Buffer.from(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${shape.w}" height="${shape.h}"><path d="${shape.d}"/></svg>`,
+        ),
+      )
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true })
+      for (const shot of [p.cover, phoneCover(p)]) {
+        if (!shot) continue
+        const kind = shot.frame === 'phone' ? 'phone' : 'wide'
+        const { x, y, w, tilt } = shape[kind]
+        expect(Math.abs(tilt), p.slug).toBeLessThanOrEqual(3)
+        const h = w * (kind === 'phone' ? 844 / 390 : 900 / 1440)
+        // Turned around the middle of its top edge (hanging.module.css).
+        const turn = (tilt * Math.PI) / 180
+        let paint = 0
+        let covered = 0
+        for (let i = 0; i < info.width * info.height; i++) {
+          if (data[i * info.channels + 3] < 128) continue
+          paint++
+          const dx = (i % info.width) - (x + w / 2)
+          const dy = Math.floor(i / info.width) - y
+          const across = dx * Math.cos(turn) + dy * Math.sin(turn)
+          const down = dy * Math.cos(turn) - dx * Math.sin(turn)
+          if (Math.abs(across) <= w / 2 && down >= 0 && down <= h) covered++
+        }
+        expect(covered / paint, `${p.slug} ${kind}`).toBeLessThan(0.5)
+      }
     }
   })
 })
@@ -123,7 +148,7 @@ describe('boardRows', () => {
 })
 
 describe('heroProjects', () => {
-  it('takes own work with a screenshot and a one-word noun, Акаунт first', () => {
+  it('takes own work with a screenshot and a one-word noun, Акаунт first, and one client', () => {
     const list = [
       make('a'),
       make('b', { akaunt: true }),
@@ -132,9 +157,11 @@ describe('heroProjects', () => {
       make('e', { status: 'archived' }),
       make('f', { za: 'две думи' }),
       make('g', { akaunt: true }),
+      make('h', { owner: 'client' }),
     ]
-    expect(slugs(heroProjects(list))).toEqual(['b', 'g', 'a'])
-    expect(heroProjects(list, 2)).toHaveLength(2)
+    expect(slugs(heroProjects(list))).toEqual(['b', 'g', 'a', 'd'])
+    // However few fit, the client is one of them.
+    expect(slugs(heroProjects(list, 2))).toEqual(['b', 'd'])
   })
 })
 
@@ -147,6 +174,34 @@ describe('stretch', () => {
   it('is 100% at a word’s own width, and wider for a wider blank', () => {
     expect(stretch('сметката', naturalWidth('сметката'))).toBe(100)
     expect(stretch('кафето', 6.4)).toBeGreaterThan(stretch('клиентите', 6.4))
+  })
+})
+
+// Every за-фраза the schema lets in stays inside its blank.
+describe('fit', () => {
+  const words = ['и', 'щ', 'ж', 'ю', 'о', 'Щ'].flatMap((letter) =>
+    Array.from({ length: 27 }, (_, i) => letter.repeat(i + 2)),
+  )
+  const real = projects.flatMap((p) => [p.za, ...p.za.split(' ')])
+
+  it('never lets a word out of its blank, at 2 to 28 letters', () => {
+    for (const word of [...words, ...real, 'застраховките']) {
+      const { at, scale } = fit(word, NOUN_EMS)
+      expect(widthAt(word, at) * scale, word).toBeLessThanOrEqual(
+        NOUN_EMS + 0.02,
+      )
+      const { fontSize } = nounStyle(word)
+      expect(fontSize, word).toBe(scale < 1 ? `${scale}em` : undefined)
+    }
+  })
+
+  it('makes a word smaller only when the narrowest letters do not fit', () => {
+    for (const word of [...words, ...real]) {
+      const { at, scale } = fit(word, NOUN_EMS)
+      if (scale < 1) expect(at, word).toBe(50)
+    }
+    expect(fit('клиентите', NOUN_EMS).scale).toBe(1)
+    expect(fit('застраховките', NOUN_EMS).scale).toBeLessThan(1)
   })
 })
 

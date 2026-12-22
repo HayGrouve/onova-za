@@ -304,41 +304,43 @@ test('the footer links every project', async ({ page }) => {
   expect([...new Set(inMain)].sort()).toEqual([...inFooter].sort())
 })
 
-// The narrowest phone we design for. The header stays on one line with
-// 44px targets, and nothing (the longest за-фраза included) runs off the
-// side.
-test('a 360px phone fits every page without sideways scroll', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 360, height: 740 })
-  for (const path of [...pages, '/vhod']) {
-    await page.goto(path)
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    )
-    expect(overflow, path).toBeLessThanOrEqual(0)
-  }
-
-  // On the English page the bar has words of its own.
-  for (const path of ['/vhod', '/en']) {
-    await page.goto(path)
-    const targets = await page
-      // The link to the English page has no room here: it is in the footer.
-      .getByRole('banner')
-      .locator('a:visible')
-      .evaluateAll((links) =>
-        links.map((a) => a.getBoundingClientRect().toJSON() as DOMRect),
+// 360px is the narrowest phone we design for, and at 320 everything still
+// works. The header stays on one line with 44px targets, and nothing (the
+// longest за-фраза included) runs off the side.
+for (const width of [360, 320]) {
+  test(`a ${width}px phone fits every page without sideways scroll`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 740 })
+    for (const path of [...pages, '/vhod']) {
+      await page.goto(path)
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
       )
-    expect(targets, path).toHaveLength(4)
-    for (const t of targets) {
-      expect(t.height).toBeGreaterThanOrEqual(44)
-      expect(t.width).toBeGreaterThanOrEqual(44)
-      // One line: every target sits on the same row, inside the viewport.
-      expect(t.top).toBe(targets[0].top)
-      expect(t.right).toBeLessThanOrEqual(360)
+      expect(overflow, path).toBeLessThanOrEqual(0)
     }
-  }
-})
+
+    // On the English page the bar has words of its own.
+    for (const path of ['/vhod', '/en']) {
+      await page.goto(path)
+      const targets = await page
+        // The link to the English page has no room here: it is in the footer.
+        .getByRole('banner')
+        .locator('a:visible')
+        .evaluateAll((links) =>
+          links.map((a) => a.getBoundingClientRect().toJSON() as DOMRect),
+        )
+      expect(targets, path).toHaveLength(4)
+      for (const t of targets) {
+        expect(t.height).toBeGreaterThanOrEqual(44)
+        expect(t.width).toBeGreaterThanOrEqual(44)
+        // One line: every target sits on the same row, inside the viewport.
+        expect(t.top).toBe(targets[0].top)
+        expect(t.right).toBeLessThanOrEqual(width)
+      }
+    }
+  })
+}
 
 // The apps' redirectToSignIn writes Вход's query into the hash; Вход moves it
 // to the query, so it names the project and sends you back.
@@ -352,6 +354,7 @@ test('Вход reads redirect_url from a hash query', async ({ page }) => {
 })
 
 // Dates are compared as text: "2026-12-21" sorts like the day it is.
+// A phone shows fewer lines, so only the ones you can see count.
 test('Какво ново is at most four recent lines, newest first', async ({
   page,
 }) => {
@@ -360,7 +363,7 @@ test('Какво ново is at most four recent lines, newest first', async ({
   // Gone when nothing is recent, which is as it should be.
   if ((await section.count()) === 0) return
   const dates = await section
-    .locator('time')
+    .locator('time:visible')
     .evaluateAll((all) => all.map((t) => t.getAttribute('datetime') ?? ''))
   expect(dates.length).toBeGreaterThan(0)
   expect(dates.length).toBeLessThanOrEqual(4)

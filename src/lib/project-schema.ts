@@ -43,6 +43,12 @@ const shot = z.object({
   caption: z.string().max(140).optional(),
 })
 
+const screen = shot.extend({
+  // On a phone this one hangs on the Табло in place of the cover, where the
+  // project is shown large. One per project, taken on a phone.
+  onPhone: z.literal(true).optional(),
+})
+
 // One dated sentence about a real change (Новина in GLOSSARY.md). Nothing is
 // announced before it is out.
 const news = z.object({
@@ -185,7 +191,18 @@ export const projectSchema = z
     // Left out when the project has nothing worth a screenshot, like an app
     // that runs from a hotkey. Its label and page header are then text only.
     cover: shot.optional(),
-    screens: z.array(shot).max(4).default([]),
+    screens: z
+      .array(screen)
+      .max(4)
+      .refine(
+        (list) => list.filter((s) => s.onPhone).length < 2,
+        'Only one screen hangs on a phone',
+      )
+      .refine(
+        (list) => list.every((s) => !s.onPhone || s.frame === 'phone'),
+        'What hangs on a phone is a phone capture',
+      )
+      .default([]),
     // "За какво ти е": what it is and the problem it solves. 20 to 70 words.
     // Every project has it, unless a story takes its place.
     body: z.object({ about: inline }).optional(),

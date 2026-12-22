@@ -23,10 +23,11 @@ export function Clients({ projects }: { projects: readonly Project[] }) {
           <BoardItem
             key={p.slug}
             project={p}
+            large
             layout={i === 0 ? 'side' : 'under'}
             sizes={
               i === 0
-                ? '(min-width: 90rem) 660px, (min-width: 64rem) 46vw, 48vw'
+                ? '(min-width: 90rem) 670px, (min-width: 64rem) 41vw, 48vw'
                 : undefined
             }
           />
