@@ -360,6 +360,12 @@ test('no Bulgarian on the English page goes unmarked', async ({ page }) => {
     return found
   })
   expect(unmarked).toEqual([])
+  // Nor in what the pictures say, the phone's ones too.
+  const alts = await page
+    .locator('main img')
+    .evaluateAll((all) => all.map((img) => img.getAttribute('alt') ?? ''))
+  expect(alts.length).toBeGreaterThan(0)
+  expect(alts.filter((alt) => /\p{Script=Cyrillic}/u.test(alt))).toEqual([])
 })
 
 test('the skip link moves focus to the main content', async ({
@@ -677,6 +683,51 @@ test('a client page asks for a site, also from the sticky bar', async ({
     await expect(ask.getByRole('link', { name: 'Искам сайт' })).toBeVisible()
     await expect(bar).toBeHidden()
   }
+})
+
+// You cannot install it from the phone in your hand, so the bar says so.
+test('the sticky bar says when something is for a computer', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  for (const [slug, lines] of [
+    ['dictum', 1],
+    ['onova-za-smetkata', 0],
+  ] as const) {
+    await page.goto(`/proekti/${slug}`)
+    await page.evaluate(() => window.scrollTo(0, 1200))
+    const bar = page.locator('[data-sticky-cta]')
+    await expect(bar).toBeVisible()
+    await expect(
+      bar.getByText('За компютъра').filter({ visible: true }),
+    ).toHaveCount(lines)
+  }
+})
+
+// On a phone the capture that hangs as the cover is not shown again below.
+test('no screen shows twice on a project page', async ({ page }) => {
+  const shown = (within: string) =>
+    page
+      .locator(within)
+      .locator('img')
+      .filter({ visible: true })
+      .evaluateAll((all) => all.map((img) => img.getAttribute('alt')))
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const slug of projectSlugs) {
+    await page.goto(`/proekti/${slug}`)
+    const below = await shown('main section[aria-label="Екрани"]')
+    expect(new Set(below).size, slug).toBe(below.length)
+    for (const hung of await shown('main header')) {
+      expect(below, slug).not.toContain(hung)
+    }
+  }
+
+  // Where the window hangs, the capture keeps its place in the row.
+  await page.goto('/proekti/pops-and-love')
+  const [hung] = await shown('main header')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  expect(await shown('main header')).not.toContain(hung)
+  expect(await shown('main section[aria-label="Екрани"]')).toContain(hung)
 })
 
 // The Индекс ends the same way, and tells search engines the order it shows.

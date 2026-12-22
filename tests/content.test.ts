@@ -5,6 +5,7 @@ import { clampChroma, wcagContrast } from 'culori'
 import { describe, expect, it } from 'vitest'
 
 import { registry } from '@/content/registry'
+import { phoneCover } from '@/lib/hanging'
 import { projectSchema } from '@/lib/project-schema'
 import { projects, relatedTo } from '@/lib/projects'
 import { absolute, projectTitle } from '@/lib/seo'
@@ -38,6 +39,15 @@ describe('project registry', () => {
       .map((p) => `${projectTitle(p)} | онова за`)
       .filter((title) => title.length > 62)
     expect(tooLong).toEqual([])
+  })
+
+  // The English page hangs client work, and says what its pictures show.
+  it('describes the pictures of client work in English', () => {
+    for (const p of projects) {
+      if (p.owner !== 'client' || !p.cover) continue
+      expect(p.en.alt, p.slug).toBeTruthy()
+      if (phoneCover(p)) expect(p.en.altOnPhone, p.slug).toBeTruthy()
+    }
   })
 
   it('redirects old slugs to a project, never away from one', () => {

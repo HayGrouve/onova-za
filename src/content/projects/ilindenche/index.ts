@@ -15,6 +15,7 @@ export default defineProject({
     za: 'the kindergarten',
     line: 'The week’s menu with allergens marked, and searchable forms, all readable on a phone.',
     client: 'Ilindenche, Kindergarten No. 52, Sofia',
+    alt: 'The home page: a welcome in Bulgarian, photos of the two buildings and their yards, opening hours 07:00 to 19:00, two buildings, 11 groups.',
   },
   owner: 'client',
   client: { name: 'ДГ № 52 „Илинденче“, София' },

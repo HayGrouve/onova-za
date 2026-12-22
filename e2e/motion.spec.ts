@@ -116,8 +116,7 @@ const flightAt = (page: Page, slug: string, ms: number) =>
       return {
         tilt: (Math.atan2(m.b, m.a) * 180) / Math.PI,
         w: parseFloat(part('group').width) * Math.hypot(m.a, m.b),
-        old: Number(part('old').opacity),
-        fresh: Number(part('new').opacity),
+        h: parseFloat(part('group').height) * Math.hypot(m.c, m.d),
       }
     },
     [`cover-${slug}`, ms] as const,
@@ -143,43 +142,79 @@ test('a pressed screen is straight in the air and hangs tilted again', async ({
   expect(landed.w).toBeGreaterThan(left.w)
 })
 
-// On a phone the board hangs a phone's screen and the page a window's, for
-// client work and for an app.
-for (const slug of ['pops-and-love', 'onova-za-kuhnyata']) {
-  test(`${slug}: a phone's picture turns over into a window's and back`, async ({
+// Which screens the browser photographs for the page change held by holdFlight.
+const inFlight = (page: Page) =>
+  page.evaluate(() => [
+    ...new Set(
+      document
+        .getAnimations()
+        .map((a) => a.effect)
+        .filter((e) => e instanceof KeyframeEffect)
+        .map((e) => /\((cover-[^)]+)\)/.exec(e.pseudoElement ?? '')?.[1])
+        .filter(Boolean),
+    ),
+  ])
+
+const picture = (page: Page, within: string) =>
+  page
+    .locator(within)
+    .locator('[data-screen] img')
+    .filter({ visible: true })
+    .getAttribute('src')
+
+// There and back by a link: one picture in the air, the same at both ends,
+// that only grows on the way to its page and only shrinks on the way home.
+// The other screens the two pages share stay on their nails.
+for (const [width, slug] of [
+  [390, 'pops-and-love'],
+  [390, 'onova-za-smetkata'],
+  [390, 'onova-za-kuhnyata'],
+  [768, 'onova-za-kuhnyata'],
+  [1440, 'onova-za-kuhnyata'],
+] as const) {
+  test(`at ${width}px ${slug} flies alone and is one picture all the way`, async ({
     page,
   }) => {
     await holdFlight(page)
-    await page.setViewportSize({ width: 390, height: 844 })
+    await page.setViewportSize({ width, height: 844 })
     await page.goto('/')
     const item = page.locator(`#${slug}`)
     await item.scrollIntoViewIfNeeded()
+    const onBoard = await picture(page, `#${slug}`)
+
+    const heights = async () => {
+      expect(await inFlight(page)).toEqual([`cover-${slug}`])
+      const all: number[] = []
+      for (let ms = 0; ms < 420; ms += 10) {
+        all.push((await flightAt(page, slug, ms)).h)
+      }
+      return all
+    }
+    const land = () =>
+      page.evaluate(() => {
+        for (const a of document.getAnimations()) a.finish()
+        delete document.documentElement.dataset.held
+      })
+    const steps = (all: number[]) => all.slice(1).map((h, i) => h - all[i])
+
     await item.getByRole('link', { name: /Повече/ }).click()
     await page.locator('html[data-held]').waitFor()
-    for (const ms of [0, 20, 40, 50, 60, 80, 120, 200, 400]) {
-      const { old, fresh } = await flightAt(page, slug, ms)
-      expect([old, fresh], `at ${ms}ms`).toEqual(ms < 52 ? [1, 0] : [0, 1])
-    }
-    const left = await flightAt(page, slug, 0)
-    expect((await flightAt(page, slug, 200)).tilt).toBeCloseTo(0)
-    expect((await flightAt(page, slug, 419)).w).toBeGreaterThan(left.w)
-
-    // And home by a link: it drops onto its outline, the phone's side up.
-    await page.evaluate(() => {
-      for (const a of document.getAnimations()) a.finish()
-      delete document.documentElement.dataset.held
-    })
+    const there = await heights()
+    expect(Math.min(...steps(there))).toBeGreaterThan(-0.5)
+    expect(there.at(-1)).toBeGreaterThan(there[0])
+    await land()
     await expect(page).toHaveURL(new RegExp(`/proekti/${slug}$`))
+    expect(await picture(page, 'main header')).toBe(onBoard)
+
     await page
       .getByRole('navigation', { name: 'Трохи' })
       .getByRole('link', { name: 'Начало' })
       .click()
     await page.locator('html[data-held]').waitFor()
-    const { old, fresh } = await flightAt(page, slug, 200)
-    expect([old, fresh]).toEqual([0, 1])
-    await page.evaluate(() => {
-      for (const a of document.getAnimations()) a.finish()
-    })
+    const back = await heights()
+    expect(Math.max(...steps(back))).toBeLessThan(0.5)
+    expect(back.at(-1)).toBeLessThan(back[0])
+    await land()
     await expect(item.locator('[data-screen]')).toBeInViewport()
   })
 }

@@ -94,6 +94,7 @@ export default function EnglishPage() {
           <Proof
             as="div"
             project={first}
+            alt={{ cover: first.en.alt, onPhone: first.en.altOnPhone }}
             eager
             sizes="(min-width: 90rem) 520px, (min-width: 40rem) 37vw, 66vw"
             className={styles.lead}
@@ -121,6 +122,7 @@ export default function EnglishPage() {
               <Proof
                 key={p.slug}
                 project={p}
+                alt={{ cover: p.en.alt, onPhone: p.en.altOnPhone }}
                 sizes="(min-width: 90rem) 340px, (min-width: 64rem) 24vw, (min-width: 40rem) 32vw, 45vw"
               >
                 <Words project={p} />

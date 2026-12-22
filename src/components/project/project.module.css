@@ -130,6 +130,13 @@
 .measured:not([data-frame='phone'], [data-frame='none']) {
   --cover-w: 100%;
 }
+/* On a phone the same picture hangs as on the board, over half as wide as
+   the page. */
+@media (max-width: 39.99rem) {
+  .measured[data-phone] {
+    --cover-w: calc(52vw / var(--phone-screen));
+  }
+}
 @media (min-width: 40rem) {
   .measured {
     --tall: 64vw;
@@ -162,6 +169,19 @@
 .cover > div {
   width: var(--cover-w);
   margin: 0 auto calc(var(--sink) * -1 * var(--cover-w));
+}
+
+@media (max-width: 39.99rem) {
+  /* The screen is what you read, so it stands whole at the right edge. Its
+     shape is drawn in towards it, or half of it would be off the page. */
+  .cover[data-phone] > div {
+    margin: 0 0.25rem calc(var(--phone-sink) * -1 * var(--cover-w))
+      calc(100% - var(--cover-w) - 0.25rem);
+  }
+  .cover[data-phone] [data-shape] {
+    transform: scale(0.66);
+    transform-origin: var(--phone-nail) var(--phone-feet);
+  }
 }
 
 /* A tablet, as on the home page: the name over all of it, the words under it
@@ -273,6 +293,11 @@
     )
     clamp(2rem, 4.5vw, 4rem);
 }
+@media (max-width: 39.99rem) {
+  .plate[data-phone] {
+    padding-top: calc(var(--phone-over) * var(--cover-w) + 3rem);
+  }
+}
 .heading {
   margin-left: -0.05em;
   font-family: var(--font-display), var(--font-text), sans-serif;
@@ -368,6 +393,13 @@
   display: grid;
   gap: 1.75rem;
   margin-top: clamp(2rem, 5vw, 4.5rem);
+}
+
+/* The only screen may hang as the cover on a phone. */
+@media (max-width: 39.99rem) {
+  .screens:has(> .onPhone:empty) {
+    display: none;
+  }
 }
 
 /* One of the two sets is there, never both (screens.tsx). */

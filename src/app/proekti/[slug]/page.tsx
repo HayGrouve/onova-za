@@ -6,6 +6,7 @@ import { About, Abilities } from '@/components/project/about'
 import { Actions } from '@/components/project/actions'
 import { Breadcrumb } from '@/components/project/breadcrumb'
 import { Closing } from '@/components/project/closing'
+import { forComputer } from '@/components/project/facts'
 import { Hero } from '@/components/project/hero'
 import styles from '@/components/project/project.module.css'
 import { Related } from '@/components/project/related'
@@ -63,7 +64,7 @@ export default async function ProjectPage({
       </div>
       <About project={p} />
       <div className="shell">
-        <Screens screens={p.screens} />
+        <Screens project={p} />
         <Abilities project={p} />
         <Related projects={relatedTo(p)} />
         <Closing project={p} />
@@ -76,6 +77,9 @@ export default async function ProjectPage({
             <span className={styles.stickyNoun}>
               {forClient ? 'теб' : p.za}
             </span>
+            {forComputer(p) && (
+              <span className={styles.stickyPhrase}>{forComputer(p)}</span>
+            )}
           </p>
           {forClient ? (
             <a href={siteRequestMailto} className={buttonVariants()}>

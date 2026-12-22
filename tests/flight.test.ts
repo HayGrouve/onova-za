@@ -4,8 +4,8 @@ import { type Pose, poseAt } from '@/components/board/flight'
 
 const board: Pose = { x: 200, y: 500, w: 200, h: 125, tilt: 2 }
 const cover: Pose = { x: 900, y: 300, w: 500, h: 312, tilt: -2.5 }
-const phone: Pose = { x: 250, y: 300, w: 180, h: 390, tilt: 2.5 }
-const window: Pose = { x: 220, y: 620, w: 240, h: 150, tilt: 2 }
+const small: Pose = { x: 80, y: 300, w: 109, h: 236, tilt: 2.5 }
+const large: Pose = { x: 270, y: 500, w: 203, h: 439, tilt: 2.5 }
 
 const frames = (from: Pose, to: Pose) =>
   Array.from({ length: 101 }, (_, i) => poseAt(from, to, i / 100))
@@ -15,16 +15,16 @@ describe('a screen in the air', () => {
     for (const [from, to] of [
       [board, cover],
       [cover, board],
-      [phone, window],
+      [small, large],
     ] as const) {
       const start = poseAt(from, to, 0)
       expect(start).toMatchObject({ x: from.x, y: from.y, tilt: from.tilt })
-      expect(start.sx * to.w).toBeCloseTo(from.w)
+      expect(start.size * to.w).toBeCloseTo(from.w)
       const end = poseAt(from, to, 1)
       expect(end.x).toBeCloseTo(to.x)
       expect(end.y).toBeCloseTo(to.y)
       expect(end.tilt).toBeCloseTo(to.tilt)
-      expect([end.sx, end.sy]).toEqual([1, 1])
+      expect(end.size).toBe(1)
     }
   })
 
@@ -34,17 +34,15 @@ describe('a screen in the air', () => {
     expect(Math.min(...all.map((f) => f.tilt))).toBeLessThan(cover.tilt * 1.2)
   })
 
-  it('only grows on its way to something larger', () => {
-    const sizes = frames(board, cover).map((f) => f.sx)
-    expect(sizes).toEqual([...sizes].sort((a, b) => a - b))
-  })
-
-  it('turns over early when the two pictures differ, and only then', () => {
-    const thinnest = (from: Pose, to: Pose) => {
-      const wide = frames(from, to).map((f) => f.sx)
-      return wide.indexOf(Math.min(...wide))
+  it('only grows on its way to something larger, and only shrinks back', () => {
+    for (const [from, to] of [
+      [board, cover],
+      [small, large],
+    ] as const) {
+      const up = frames(from, to).map((f) => f.size)
+      expect(up).toEqual([...up].sort((a, b) => a - b))
+      const down = frames(to, from).map((f) => f.size)
+      expect(down).toEqual([...down].sort((a, b) => b - a))
     }
-    expect([12, 13]).toContain(thinnest(phone, window))
-    expect(thinnest(board, cover)).toBe(0)
   })
 })

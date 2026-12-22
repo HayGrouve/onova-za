@@ -1,5 +1,6 @@
 import { Screenshot } from '@/components/screenshot'
-import type { Shot } from '@/lib/project-schema'
+import { phoneCover } from '@/lib/hanging'
+import type { Project, Shot } from '@/lib/project-schema'
 
 import styles from './project.module.css'
 import { screenRows } from './screen-rows'
@@ -16,15 +17,23 @@ const SIZES = {
 // board so they can be read. One is always the big one, and each has its
 // caption beside it, in the room the others leave. A window with a phone's
 // shot of the same page (`onPhone`) gives way to it on a phone; the one not
-// shown is never downloaded.
-export function Screens({ screens }: { screens: readonly Shot[] }) {
+// shown is never downloaded. On a phone the one that hangs as the cover is
+// not here again.
+export function Screens({ project: p }: { project: Project }) {
+  const { screens } = p
   if (screens.length === 0) return null
-  const narrow = screens.map(({ onPhone, ...shot }) =>
-    onPhone ? { ...onPhone, frame: 'phone' as const } : shot,
-  )
+  const hung = phoneCover(p)?.src
+  const narrow = screens
+    .map(({ onPhone, ...shot }) =>
+      onPhone ? { ...onPhone, frame: 'phone' as const } : shot,
+    )
+    .filter((shot) => shot.src !== hung)
+  const same = screens.every((shot, i) => shot.src === narrow[i]?.src)
   return (
     <section aria-label="Екрани" className={styles.screens}>
-      {screens.some((shot) => shot.onPhone) ? (
+      {same ? (
+        <Rows screens={screens} />
+      ) : (
         <>
           <div className={styles.onWide}>
             <Rows screens={screens} />
@@ -33,8 +42,6 @@ export function Screens({ screens }: { screens: readonly Shot[] }) {
             <Rows screens={narrow} />
           </div>
         </>
-      ) : (
-        <Rows screens={screens} />
       )}
     </section>
   )

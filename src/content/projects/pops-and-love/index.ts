@@ -16,6 +16,9 @@ export default defineProject({
     za: 'cake pops',
     line: 'You fill a box with cake pops, see the price and order on Viber. In Bulgarian and English.',
     client: 'Pops and Love',
+    alt: 'The home page: “Cake pops to order.” in large Bulgarian letters, next to a vase of glazed cake pops and a “See the flavours” button.',
+    altOnPhone:
+      'Filling a box on a phone: six cake pops, two of each of three flavours, for €15.00, and the three shapes with their prices.',
   },
   owner: 'client',
   client: { name: 'Pops and Love' },
@@ -57,7 +60,7 @@ export default defineProject({
       src: flavours,
       frame: 'phone',
       alt: '„Нашите вкусове“ на телефон: кейк попс на клечка, а Какао се представя в балонче: „Здравей, аз съм Какао.“',
-      caption: 'Какао е един от шестте вкуса.',
+      caption: 'Докосваш кейк попс и той ти се представя.',
     },
     {
       src: box,

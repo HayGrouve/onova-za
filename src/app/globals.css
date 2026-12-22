@@ -576,9 +576,9 @@
     animation-duration: var(--dur-hang);
   }
   /* The browser fades one picture into the other by adding up their light,
-     and a frame where both are whole is twice as bright. Most of these are
-     the same picture twice, so the new one simply stands there, and the old
-     one leaves from on top of it. */
+     and a frame where both are whole is twice as bright. These are the same
+     picture twice, so the new one simply stands there, and the old one
+     leaves from on top of it. */
   ::view-transition-new(.lift),
   ::view-transition-new(.drop) {
     animation: none;

@@ -2,6 +2,11 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { publicPages } from './pages'
 
+// What an eager picture is where it does not show (screenshot.tsx). It is in
+// the page itself, so there is no file to ask for.
+const BLANK =
+  'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
+
 // Every picture is a static file made before the build
 // (scripts/screenshots.mjs). Vercel's optimiser answers 402 once its monthly
 // quota is gone, so no page may ask it for anything.
@@ -51,12 +56,14 @@ for (const path of publicPages) {
     expect(named.filter((url) => url.includes('/_next/image'))).toEqual([])
 
     const answers = await Promise.all(
-      named.map(async (url) => {
-        const answer = await request.get(url)
-        const { 'content-type': type = '', 'cache-control': cache = '' } =
-          answer.headers()
-        return { url, status: answer.status(), type, cache }
-      }),
+      named
+        .filter((url) => url !== BLANK)
+        .map(async (url) => {
+          const answer = await request.get(url)
+          const { 'content-type': type = '', 'cache-control': cache = '' } =
+            answer.headers()
+          return { url, status: answer.status(), type, cache }
+        }),
     )
     for (const { url, status, type, cache } of answers) {
       expect(status, url).toBe(200)

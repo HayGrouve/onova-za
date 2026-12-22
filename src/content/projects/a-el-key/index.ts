@@ -17,6 +17,7 @@ export default defineProject({
     za: 'furniture',
     line: 'A furniture maker’s finished kitchens, wardrobes and bedrooms, each with a way to ask for a quote.',
     client: 'Andrey Kakrinski',
+    alt: 'The home page: “Furniture to order, quality without compromise” in Bulgarian, over a photo of a living room, with a button to the catalogue.',
   },
   owner: 'client',
   client: { name: 'Андрей Какрински' },

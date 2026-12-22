@@ -24,6 +24,10 @@ export function signIn(
   }
 }
 
+// A phone cannot run it, and "Свали" does not say so.
+export const forComputer = (p: Pick<Project, 'type'>) =>
+  p.type === 'desktop' ? 'За компютъра' : undefined
+
 // Why there is nothing to open, instead of a dead button.
 export function noLinkReason(p: Project) {
   if (p.status === 'archived') return 'Вече не е онлайн. Стои тук за спомен.'

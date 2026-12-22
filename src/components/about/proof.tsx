@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { Hanging } from '@/components/board/hanging'
+import { phoneCover } from '@/lib/hanging'
 import type { Project } from '@/lib/project-schema'
 
 import styles from './about.module.css'
@@ -11,6 +12,7 @@ export function Proof({
   project,
   sizes,
   eager,
+  alt,
   as: Tag = 'li',
   className,
   children,
@@ -19,17 +21,32 @@ export function Proof({
   // The width of the screenshot itself.
   sizes: string
   eager?: boolean
+  // What the screenshot shows, and the one that hangs in its place on a
+  // phone, in the language of the page when that is not Bulgarian.
+  alt?: { cover?: string; onPhone?: string }
   as?: 'li' | 'div'
   className?: string
   children: ReactNode
 }) {
+  const { cover } = project
+  const phone = phoneCover(project)
   return (
     <Tag
       data-hangs=""
       className={className ? `${styles.proof} ${className}` : styles.proof}
     >
       <Hanging
-        project={project}
+        project={
+          cover && alt?.cover
+            ? { ...project, cover: { ...cover, alt: alt.cover } }
+            : project
+        }
+        phone={
+          phone && {
+            shot: { ...phone, alt: alt?.onPhone ?? phone.alt },
+            sizes: '40vw',
+          }
+        }
         sizes={sizes}
         eager={eager}
         className={styles.proofHang}

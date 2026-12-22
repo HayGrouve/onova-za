@@ -9,6 +9,7 @@ import {
   createContext,
   use,
   useState,
+  useSyncExternalStore,
 } from 'react'
 
 import { fly } from './flight'
@@ -35,6 +36,32 @@ export function CoverOwner({ children }: { children: ReactNode }) {
   )
 }
 
+// The project whose screen flies on the page change that has just begun: the
+// one whose page you go to, or else the one whose page you leave. Two pages
+// can hang more of the same screens (the board, and "Още онова за"), and each
+// would get a picture of its own that crosses the page over this one.
+let flying: string | undefined
+const watchers = new Set<() => void>()
+const slugOf = (path: string) => /^\/proekti\/([^/]+)\/?$/.exec(path)?.[1]
+
+if (typeof window !== 'undefined') {
+  // Capture, so the screens know before the router acts on the same click.
+  window.addEventListener(
+    'click',
+    (e) => {
+      const link = e.target instanceof Element && e.target.closest('a')
+      if (!link) return
+      flying = slugOf(link.pathname) ?? slugOf(location.pathname)
+      watchers.forEach((tell) => tell())
+    },
+    { capture: true },
+  )
+}
+const watch = (tell: () => void) => {
+  watchers.add(tell)
+  return () => void watchers.delete(tell)
+}
+
 // Around the screen of a <Hanging>. globals.css has the two motions: a
 // screen is lifted onto a page (`lift`) and drops onto an outline (`drop`).
 export function HungScreen({
@@ -48,6 +75,11 @@ export function HungScreen({
 }) {
   const staged = use(CoverOwnerContext)?.staged === slug
   const named = role === 'stage' ? staged : !staged
+  const flies = useSyncExternalStore(
+    watch,
+    () => flying === slug,
+    () => false,
+  )
   return (
     // Keyed, so giving the name away is an unmount: React (in development)
     // keeps a list of mounted names and only takes one off it when its
@@ -55,7 +87,7 @@ export function HungScreen({
     <ViewTransition
       key={named ? 'named' : 'lent'}
       name={named ? `cover-${slug}` : undefined}
-      share={role === 'cover' ? 'lift' : 'drop'}
+      share={!flies ? 'none' : role === 'cover' ? 'lift' : 'drop'}
       onShare={fly}
       default="none"
     >
