@@ -187,11 +187,11 @@ test('a project page shares its own image', async ({ page, request }) => {
 test('the home heading reads as one phrase', async ({ page }) => {
   await page.goto('/')
   const h1 = page.locator('h1')
-  await expect(h1).toHaveText('онова за малките полезни неща')
+  await expect(h1).toHaveText('онова за малките и големите неща')
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'онова за малките полезни неща',
+      name: 'онова за малките и големите неща',
     }),
   ).toBeVisible()
 })

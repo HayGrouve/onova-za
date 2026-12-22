@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     name: site.name,
     short_name: site.name,
-    description: 'Малки приложения и сайтове. Всяко е за нещо.',
+    description: 'Малки и големи приложения и сайтове. Всяко е за нещо.',
     lang: 'bg',
     start_url: `/?${DRAWER_QUERY_PARAM}=1`,
     scope: '/',

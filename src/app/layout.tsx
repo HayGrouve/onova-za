@@ -16,11 +16,11 @@ import './globals.css'
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${site.name}: малки приложения и сайтове от ${site.author.name}`,
+    default: `${site.name}: приложения и сайтове от ${site.author.name}`,
     template: `%s | ${site.name}`,
   },
   description:
-    'Малки приложения за всеки ден и сайтове по поръчка от Цветомир Цеков. Всяко е за нещо конкретно.',
+    'Малки и големи приложения и сайтове по поръчка от Цветомир Цеков. Всяко е за нещо конкретно.',
   applicationName: site.name,
   authors: [{ name: site.author.name, url: `${SITE_URL}/za-men` }],
   creator: site.author.name,

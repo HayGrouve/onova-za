@@ -63,7 +63,9 @@ for (const { path, what } of [
     await expect(home).toHaveAttribute('href', '/')
     await home.click()
     await expect(page).toHaveURL(`${site}/`)
-    await expect(page.locator('h1')).toHaveText('онова за малките полезни неща')
+    await expect(page.locator('h1')).toHaveText(
+      'онова за малките и големите неща',
+    )
   })
 }
 

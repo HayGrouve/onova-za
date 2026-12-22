@@ -27,7 +27,7 @@ const siteImage = {
   url: '/opengraph-image',
   width: 1200,
   height: 630,
-  alt: 'онова за: малки приложения и сайтове. Всяко е за нещо.',
+  alt: 'онова за: малки и големи приложения и сайтове. Всяко е за нещо.',
 }
 
 // The one pair of pages in two languages: who I am, what I make and how to

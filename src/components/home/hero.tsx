@@ -29,7 +29,7 @@ export function Hero({
         <div className={`shell ${styles.hero}`}>
           <div className={styles.copy}>
             {/* The noun is drawn by CSS: the heading's text, read aloud or
-                extracted, is always "онова за малките полезни неща". */}
+                extracted, is always "онова за малките и големите неща". */}
             <h1 id="home-title" className={styles.title}>
               <span
                 className={styles.phrase}
@@ -45,11 +45,11 @@ export function Hero({
                   }))}
                 />
               </span>
-              <span className="sr-only">малките полезни неща</span>
+              <span className="sr-only">малките и големите неща</span>
             </h1>
             <p className={styles.lede}>
-              Аз съм {site.author.name}, от {site.author.city}. Правя малки
-              приложения и сайтове по поръчка.
+              Аз съм {site.author.name}, от {site.author.city}. Правя малки и
+              големи приложения и сайтове по поръчка.
             </p>
             <div className={styles.actions}>
               <a

@@ -188,7 +188,7 @@ export async function projectOgImage(p: Project, siteHost: string) {
 // The site's own card. `line` is what it says under the name.
 export async function siteOgImage(
   projects: readonly Project[],
-  line = 'Малки приложения и сайтове. Всяко е за нещо.',
+  line = 'Малки и големи приложения и сайтове. Всяко е за нещо.',
 ) {
   const fonts = await fontsPromise
   const shapes = projects.map((p) => p.silhouette)

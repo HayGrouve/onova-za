@@ -27,7 +27,7 @@ export const metadata: Metadata = pageMeta({
   ownImage: true,
   locale: 'en_GB',
   description:
-    'I’m Tsvetomir Tsekov, a full-stack web developer in Sofia, Bulgaria. I build websites for clients and small apps of my own, each named after what it’s for.',
+    'I’m Tsvetomir Tsekov, a full-stack web developer in Sofia, Bulgaria. I build websites for clients and my own apps, big and small, each named after what it’s for.',
 })
 
 const lastUpdate =
@@ -75,7 +75,8 @@ export default function EnglishPage() {
             {author.latinRole} in {author.latinCity}, Bulgaria.
           </p>
           <p className={styles.lede}>
-            I build websites for clients, and small apps that I’d use myself.
+            I build websites for clients, and apps big and small that I’d use
+            myself.
           </p>
           <div className={styles.actions}>
             <a href={englishMailto} className={buttonVariants({ size: 'lg' })}>

@@ -29,7 +29,7 @@ The site is the entry to one person's work: a marketing page and CV that wins pa
 - On a phone a client's name for its work is at least as big as an app's, and a section heading is clearly bigger than both.
 - One folder and one line really adds a project: no other file has to change except the shape's path.
 - **A tablet (640 to 1023px wide) has its own composition**, neither a stretched phone nor a shrunk desktop. Projects share rows, words stand beside what they describe, and no row leaves more than about a third of the board empty by accident. The home page is at most 4,800px tall at 768, measured after a real scroll, and 5,000px at every other width from 640 to 1023, with no jump over 600px between 1023 and 1024. Between 640 and 767 (a phone on its side) it may stay simpler.
-- On a phone an app whose cover is a desktop window hangs a real phone capture of the same page instead (`hangsOnPhone`), so its words can be read. Home may be 5,400px at 390 for this.
+- On a phone an app whose cover is a desktop window hangs a real phone capture of the same page instead (`hangsOnPhone`), so its words can be read. Home may be 5,450px at 390 for this.
 
 ## The look
 

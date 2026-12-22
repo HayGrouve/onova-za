@@ -15,10 +15,10 @@ import { site } from '@/lib/site'
 
 export const metadata: Metadata = pageMeta({
   path: '/',
-  title: `${site.name}: малки приложения и сайтове от ${site.author.name}`,
+  title: `${site.name}: приложения и сайтове от ${site.author.name}`,
   absoluteTitle: true,
   description:
-    'Малки приложения за всеки ден и сайтове по поръчка от Цветомир Цеков. Всяко е за нещо конкретно.',
+    'Малки и големи приложения и сайтове по поръчка от Цветомир Цеков. Всяко е за нещо конкретно.',
 })
 
 // Built again at most once a day, so a line in Какво ново that has turned 90
