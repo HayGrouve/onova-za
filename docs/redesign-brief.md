@@ -16,6 +16,16 @@ The site is the entry to one person's work: a marketing page and CV that wins pa
 6. In scope: client stories, launcher features in the drawer (pins with reorder, recents, keyboard), "Какво ново". Out of scope: work history, CV timeline, PDF, tech stacks, blog, now page, form.
 7. Still settled from before: the drawer stays and stays frosted glass with lit icon tiles in each project's own hue; no rainbow, no surface mixing several project hues; slim sticky header, never a hamburger; no portrait; related projects before the closing CTA and a sticky CTA on phones; Акаунт and Вход behaviour, URLs, redirects, legal text and JSON-LD facts do not change unless this brief says so.
 
+### Settled during the rounds (lead, not the owner)
+
+- Home height: up to 5,600px at 1440 and 4,900px at 390. Client work hung large on a phone matters more than the old 60% target.
+- The drawer's lit tiles stay, each in its own hue. The glyph on a tile is the project's own Контур, so one project has one shape everywhere.
+- "Мога" and "може" are for what works today. A client site that is not live yet speaks in the future ("Какво ще може").
+- The site promises only what every past job shows. Staff updating their own site is offered, not promised.
+- English on a phone: a visible link near "Кой прави това" on the home page is enough. The phone header stays Проекти, За мен, Вход.
+- The hero shows both kinds of work: at least one shape in its row is a client's.
+- Works from 320px wide; designed from 360.
+
 ## The look
 
 **One governing object: the painted board.** It replaces the card grid; it does not decorate it.
