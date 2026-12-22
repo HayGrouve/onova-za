@@ -19,13 +19,25 @@ The product's own name ("Dictum", "Pops and Love"). Shown next to the за-фр�
 What the project does, in one plain sentence. Shown on cards.
 _Avoid_: description (that is the meta description, a different field)
 
-**Библиотека** (library):
-The homepage, the hub's front door: "онова за ___" over a real screenshot, then every project on its Рафт.
-_Avoid_: portfolio, dashboard, feed
+**Табло** (board):
+The painted surface every page stands on, like a workshop wall where each tool has its outline. Projects hang on it.
+_Avoid_: card grid, wall, dashboard
 
-**Рафт** (shelf, `src/lib/shelves.ts`):
-A group on the homepage by how you use a project: С един Акаунт, Без Вход, За компютъра, За клиенти. Derived from the data, registry order inside, empty ones hidden.
-_Avoid_: category, section
+**Контур** (`silhouette`):
+A project's own painted shape on the Табло: the pot, the cup, the tent. It says what the thing is when the name is missing.
+_Avoid_: icon (that is the lit tile in the drawer), logo
+
+**Табелка** (plate):
+A calm sheet on the Табло that holds long text or a form.
+_Avoid_: card, panel
+
+**История** (`story`):
+What a client project's page tells: Задачата, Какво направих, Какво може сега.
+_Avoid_: case study, testimonial
+
+**Новина** (`news`):
+One dated sentence about a real change in a project. Shown in Какво ново and as "Ново" in the app drawer, gone after 90 days.
+_Avoid_: changelog, post
 
 **Индекс** (index):
 `/proekti`, the dense table of every project with status, type, years and domain.

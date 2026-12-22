@@ -1,6 +1,6 @@
 # онова за: strategy
 
-Synthesis of `docs/research/01` to `05`. This is the brief every page is built against.
+Synthesis of `docs/research/01` to `05`. The December 2026 redesign, `docs/redesign-brief.md` (Табло), replaces the visual parts, the home page order and the rules about paid work; where they differ, the brief wins.
 
 **Design read:** a personal project hub and portfolio for Bulgarian visitors (and, second, hiring managers and clients), with a playful but disciplined Bulgarian label and signage language, leaning toward native CSS and Tailwind v4 tokens, Sofia Sans with Bulgarian letterforms, and View Transition motion.
 
