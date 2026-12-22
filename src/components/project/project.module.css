@@ -132,14 +132,21 @@
 }
 @media (min-width: 40rem) {
   .measured {
-    --tall: max(30rem, 56vw);
+    --tall: 64vw;
+    --cover-w: min(54vw, var(--tall) * var(--ratio));
+  }
+  .measured:not([data-frame='phone'], [data-frame='none']) {
+    --cover-w: calc(43vw / var(--screen));
   }
 }
-@media (min-width: 64rem) {
+@media (min-width: 56rem) {
   .measured {
     /* A little taller than the hero's stage on the home page. */
     --tall: clamp(34rem, 100svh - 4rem, 48rem);
+    --cover-w: min(100%, var(--tall) * var(--ratio));
   }
+}
+@media (min-width: 64rem) {
   .measured:not([data-frame='phone'], [data-frame='none']) {
     --cover-w: calc(min(40.5vw, 36.5rem) / var(--screen));
   }
@@ -157,7 +164,61 @@
   margin: 0 auto calc(var(--sink) * -1 * var(--cover-w));
 }
 
-@media (min-width: 64rem) {
+/* A tablet, as on the home page: the name over all of it, the words under it
+   on the left, and on the right the cover on the edge of the plate. The shape
+   of a window goes on under the words. */
+@media (min-width: 40rem) and (max-width: 55.99rem) {
+  .hero {
+    --beside: 42vw;
+    container-type: inline-size;
+    grid-template-columns: minmax(0, 1fr) calc(var(--beside) - 1.5rem);
+    grid-template-rows: repeat(5, auto) 1fr;
+    gap: 0 1.5rem;
+  }
+  .hero[data-frame='phone'] {
+    --beside: 54vw;
+  }
+  .hero[data-frame='none'] {
+    --beside: 50vw;
+  }
+  /* Its parts stand in the grid themselves, over the shape. */
+  .intro {
+    display: contents;
+  }
+  .intro > * {
+    position: relative;
+    z-index: 2;
+    grid-column: 1;
+  }
+  .intro > .title {
+    grid-column: 1 / -1;
+  }
+  .intro > :last-child {
+    margin-bottom: 1.5rem;
+  }
+  .cover {
+    grid-area: 2 / 2 / span 5;
+    align-self: end;
+    display: grid;
+    justify-content: end;
+    margin-top: 1.25rem;
+    margin-right: -1rem;
+  }
+  .cover > div {
+    margin-inline: 0;
+  }
+  /* Text twice as large needs all of the width, so the cover goes under it. */
+  @container (max-width: 30rem) {
+    .intro > * {
+      grid-column: 1 / -1;
+    }
+    .cover {
+      grid-area: 7 / 1 / auto / -1;
+    }
+  }
+}
+
+@media (min-width: 56rem) {
   .hero {
     grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
     gap: clamp(2rem, 4vw, 4.5rem);
@@ -259,6 +320,15 @@
 }
 
 @media (min-width: 40rem) and (max-width: 63.99rem) {
+  .aboutGrid,
+  .task {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1.5rem;
+  }
+  .task .lead {
+    margin-top: 0;
+  }
   .doneGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem 2.5rem;
@@ -408,6 +478,32 @@
   .phones .shot:nth-child(2) {
     align-self: end;
   }
+  .window .shot {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    gap: 1.5rem;
+  }
+  .window:nth-child(even) .shot {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
+  }
+}
+
+/* Windows: the big one on the left, the next smaller, from the right, and so
+   on, each with its words beside it. */
+@media (min-width: 40rem) {
+  .window .shot {
+    display: grid;
+    align-items: end;
+  }
+  .window:nth-child(even) .shotScreen {
+    order: 1;
+  }
+  .window .caption {
+    margin-top: 0;
+  }
+  .window:nth-child(even) .caption {
+    align-self: start;
+    justify-self: end;
+  }
 }
 
 @media (min-width: 64rem) {
@@ -473,27 +569,15 @@
     width: auto;
   }
 
-  /* Windows: the big one on the left, the next smaller, from the right, and
-     so on, each with its words beside it. */
   .window .shot {
-    display: grid;
     grid-template-columns: minmax(0, 66fr) minmax(0, 34fr);
-    align-items: end;
     gap: 2rem;
   }
   .window:nth-child(even) .shot {
     grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
   }
-  .window:nth-child(even) .shotScreen {
-    order: 1;
-  }
   .window .caption {
-    margin-top: 0;
     font-size: clamp(1.125rem, 0.6rem + 1vw, 1.5rem);
-  }
-  .window:nth-child(even) .caption {
-    align-self: start;
-    justify-self: end;
   }
 }
 
@@ -517,6 +601,12 @@
   font-weight: 800;
 }
 
+@media (min-width: 40rem) {
+  .can {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: 1.5rem;
+  }
+}
 @media (min-width: 64rem) {
   .can {
     grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
@@ -537,10 +627,10 @@
 
 /* Three across: the screens stand on one line and the words start on the
    next, whatever hangs. */
-@media (min-width: 64rem) {
+@media (min-width: 40rem) {
   .board {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: clamp(2rem, 5vw, 5rem);
+    column-gap: clamp(1.25rem, 5vw, 5rem);
     row-gap: 1rem;
   }
   .board > li {
@@ -610,6 +700,12 @@
 @media (max-width: 24rem) {
   .standing {
     --stand: 4rem;
+  }
+}
+
+@media (min-width: 40rem) {
+  .standing {
+    --stand: 9rem;
   }
 }
 

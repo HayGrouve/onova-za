@@ -5,8 +5,11 @@ import styles from './project.module.css'
 import { screenRows } from './screen-rows'
 
 const SIZES = {
-  phone: ['(min-width: 64rem) 25vw, 70vw', '(min-width: 64rem) 21vw, 56vw'],
-  window: ['(min-width: 64rem) 66vw, 92vw', '(min-width: 64rem) 54vw, 92vw'],
+  phone: [
+    '(min-width: 64rem) 25vw, (min-width: 40rem) 42vw, 70vw',
+    '(min-width: 64rem) 21vw, (min-width: 40rem) 34vw, 56vw',
+  ],
+  window: ['(min-width: 40rem) 66vw, 92vw', '(min-width: 40rem) 57vw, 92vw'],
 }
 
 // The screens after the cover, in their true proportions, straight on the

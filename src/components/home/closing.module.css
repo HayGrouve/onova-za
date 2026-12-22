@@ -131,22 +131,53 @@
 }
 
 /* A tablet: the lines in two columns, then the other two side by side. */
-@media (min-width: 48rem) and (max-width: 63.99rem) {
+@media (min-width: 40rem) and (max-width: 74.99rem) {
   .closing {
-    --tall: 34rem;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-    gap: 2.25rem 3rem;
+    --tall: 31rem;
+    padding-top: 1rem;
+    grid-template-columns: minmax(0, 12fr) minmax(0, 13fr);
+    gap: 1.125rem clamp(1.5rem, 4vw, 3rem);
   }
   .news {
     grid-column: 1 / -1;
   }
+  .maker > .heading {
+    font-size: clamp(1.75rem, 4.4vw, 2.125rem);
+  }
+  .question {
+    font-size: clamp(1.75rem, 4.5vw, 3rem);
+  }
+  /* The words stand clear of the box. */
+  .contact {
+    --box: min(12vw, 6.25rem);
+  }
+  .contact .actions {
+    max-width: calc(100% - var(--box) - 0.5rem);
+  }
+  .box {
+    width: var(--box);
+  }
+  /* Two columns, or one with very large text. */
   .lines {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem 3rem;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, max(17rem, 35%)), 1fr)
+    );
+    gap: 0.875rem clamp(1.5rem, 4vw, 3rem);
   }
 }
 
-@media (min-width: 64rem) {
+/* No room for the box beside the address on one line. */
+@media (min-width: 40rem) and (max-width: 45.99rem) {
+  .contact .actions {
+    max-width: none;
+  }
+  .box {
+    display: none;
+  }
+}
+
+@media (min-width: 75rem) {
   .closing {
     --tall: 40rem;
     grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);

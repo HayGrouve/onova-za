@@ -32,7 +32,7 @@ export default function ProjectsPage() {
         <h1 className="font-display -ml-[0.05em] text-[min(13.5vw,clamp(2.125rem,1rem+4.6vw,5rem))] leading-[1.02] font-extrabold [font-stretch:84%]">
           Всички проекти
         </h1>
-        <p className="max-w-[26rem] text-lg leading-snug font-medium lg:pb-2">
+        <p className="max-w-[26rem] text-lg leading-snug font-medium md:max-w-none lg:max-w-[26rem] lg:pb-2">
           {DESCRIPTION}
         </p>
       </header>

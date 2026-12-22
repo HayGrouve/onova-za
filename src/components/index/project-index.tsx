@@ -35,8 +35,10 @@ function Row({ project: p }: { project: Project }) {
         <Noun za={p.za} />
       </h3>
       <p className={styles.pitch}>
-        {name && <strong>{name}. </strong>}
-        {p.pitch}{' '}
+        <span>
+          {name && <strong>{name}. </strong>}
+          {p.pitch}
+        </span>{' '}
         <Link href={paths.project(p.slug)} className={styles.more}>
           Повече
           <span className="sr-only"> за онова за {p.za}</span>

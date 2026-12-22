@@ -75,7 +75,7 @@ export default function AboutPage() {
             as="div"
             project={first}
             eager
-            sizes="(min-width: 90rem) 520px, (min-width: 64rem) 37vw, 66vw"
+            sizes="(min-width: 90rem) 520px, (min-width: 40rem) 37vw, 66vw"
             className={styles.lead}
           >
             <ClientWords project={first} />
@@ -98,7 +98,7 @@ export default function AboutPage() {
               <Proof
                 key={p.slug}
                 project={p}
-                sizes="(min-width: 90rem) 340px, (min-width: 64rem) 24vw, 45vw"
+                sizes="(min-width: 90rem) 340px, (min-width: 64rem) 24vw, (min-width: 40rem) 32vw, 45vw"
               >
                 <ClientWords project={p} />
               </Proof>

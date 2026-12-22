@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 
 import { STATUSES } from '@/content/taxonomy'
-import { kindOf } from '@/lib/board'
+import { type Fold, kindOf } from '@/lib/board'
 import { baseOf, measure, phoneCover } from '@/lib/hanging'
 import { nameAddsSomething, nameIsClient } from '@/lib/project-facts'
 import type { Project } from '@/lib/project-schema'
@@ -13,17 +13,18 @@ import { ProjectActions } from './project-actions'
 
 // How wide the screenshot itself gets in each place.
 const SIZES = {
-  wide: '(min-width: 90rem) 600px, (min-width: 64rem) 44vw, 48vw',
-  tall: '(min-width: 90rem) 230px, (min-width: 64rem) 17vw, 26vw',
+  wide: '(min-width: 90rem) 600px, (min-width: 75rem) 44vw, 48vw',
+  tall: '(min-width: 90rem) 230px, (min-width: 75rem) 17vw, 26vw',
   bare: '1px',
 }
 
 const round = (n: number) => Math.round(n * 1000) / 1000
 
 // As shares of the hanging's width: how far the box goes on under the shape,
-// and how far a corner of the crooked screen hangs out under the box.
+// how far a corner of the crooked screen hangs out under the box, and how
+// much of the shape shows on either side of the screen.
 function measured(p: Project) {
-  const { shape, spot, y, w, h } = measure(p)
+  const { shape, spot, x, y, w, h } = measure(p)
   if (!spot || !p.cover) return { spot, w }
   const foot = y + h
   const lean = (spot.w / 2) * Math.sin((Math.abs(spot.tilt) * Math.PI) / 180)
@@ -34,6 +35,8 @@ function measured(p: Project) {
     w,
     below: round((foot - baseOf(shape.d)) / w),
     sag: round(Math.max(0, corner - foot) / w),
+    left: round((spot.x - x) / w),
+    right: round(1 - (spot.x - x + spot.w) / w),
   }
 }
 
@@ -50,7 +53,7 @@ function entry(p: Project) {
 // A project hanging on the Табло, with its noun and what it does beside it:
 // the one way to show a project in a list. It is an <li>, so it goes into a
 // <ul>. On a phone the hanging and the words stand side by side; `layout`
-// says how they stand on a wide screen. Show one per project on a page: the
+// says how they stand on a tablet and up. Show one per project on a page: the
 // screen's transition name must be unique.
 //
 // `large` is for the few that a page is about: on a phone too the screen is
@@ -61,6 +64,7 @@ export function BoardItem({
   headingLevel: Heading = 'h3',
   layout = kindOf(p) === 'tall' ? 'side' : 'under',
   share,
+  fold,
   large = false,
   sizes,
   className,
@@ -73,13 +77,15 @@ export function BoardItem({
   layout?: 'side' | 'tuck' | 'under' | 'stack'
   // Its share of a row on a wide screen, 0 to 1 (lib/board.ts).
   share?: number
+  // Its place among two columns, on a narrower one.
+  fold?: Fold
   large?: boolean
   sizes?: string
   className?: string
 }) {
   const note = entry(p)
   // The client by name, or the product's own name when it has one.
-  const { spot, w, below, sag } = measured(p)
+  const { spot, w, below, sag, left, right } = measured(p)
   const phone = large ? phoneCover(p) : undefined
   const small = measure({ ...p, cover: phone ?? p.cover })
   const name = p.client?.name ?? (nameAddsSomething(p) ? p.name : undefined)
@@ -95,6 +101,7 @@ export function BoardItem({
       data-large={
         large && small.spot ? kindOf({ cover: phone ?? p.cover }) : undefined
       }
+      data-at={fold?.at}
       // The screen stands at the left edge, so that side stays on the page.
       data-screen-left={spot && spot.x <= 0 ? '' : undefined}
       className={className ? `${styles.item} ${className}` : styles.item}
@@ -106,6 +113,13 @@ export function BoardItem({
           '--screen': spot && round(spot.w / w),
           '--below': below,
           '--sag': sag,
+          '--left': left,
+          '--right': right,
+          ...(fold && {
+            '--row': `${fold.row} / span ${fold.rows}`,
+            '--narrow': `${fold.narrow.from} / span ${fold.narrow.span}`,
+            '--roomy': `${fold.roomy.from} / span ${fold.roomy.span}`,
+          }),
           ...(large &&
             small.spot && {
               '--phone-screen': round(small.spot.w / small.w),

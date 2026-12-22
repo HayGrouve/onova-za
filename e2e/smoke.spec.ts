@@ -28,6 +28,27 @@ async function passesAxe(
   }
 }
 
+// Links and buttons with something else on top of them.
+const coveredControls = (page: Page) =>
+  page.evaluate(() => {
+    const out: string[] = []
+    for (const el of document.querySelectorAll<HTMLElement>(
+      'main a[href], main button',
+    )) {
+      if (!el.checkVisibility({ visibilityProperty: true })) continue
+      el.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const hit = [...el.getClientRects()].some((r) => {
+        const top = document.elementFromPoint(
+          r.x + r.width / 2,
+          r.y + r.height / 2,
+        )
+        return top !== null && el.contains(top)
+      })
+      if (!hit) out.push(el.innerText.trim() || el.outerHTML.slice(0, 120))
+    }
+    return out
+  })
+
 async function jsonLd(page: Page) {
   const blocks = await page
     .locator('script[type="application/ld+json"]')
@@ -42,24 +63,7 @@ for (const path of pages) {
     test('every link and button can be pressed', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto(path)
-      const covered = await page.evaluate(() => {
-        const out: string[] = []
-        for (const el of document.querySelectorAll<HTMLElement>(
-          'main a[href], main button',
-        )) {
-          if (!el.checkVisibility({ visibilityProperty: true })) continue
-          el.scrollIntoView({ block: 'center', behavior: 'instant' })
-          const hit = [...el.getClientRects()].some((r) => {
-            const top = document.elementFromPoint(
-              r.x + r.width / 2,
-              r.y + r.height / 2,
-            )
-            return top !== null && el.contains(top)
-          })
-          if (!hit) out.push(el.innerText.trim() || el.outerHTML.slice(0, 120))
-        }
-        return out
-      })
+      const covered = await coveredControls(page)
       expect(covered).toEqual([])
     })
 
@@ -436,6 +440,103 @@ for (const width of [360, 320]) {
     }
   })
 }
+
+// A tablet has a composition of its own: projects share rows, and shapes run
+// on behind the words beside them.
+test('a tablet fits every page, and every link can be pressed', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 820, height: 1180 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const path of [...pages, '/vhod']) {
+    await page.goto(path)
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    expect(overflow, path).toBeLessThanOrEqual(0)
+    expect(await coveredControls(page), path).toEqual([])
+  }
+})
+
+// The stage takes its height from what stands beside it, and once came out
+// empty: its screen was 0px wide on most tablets and in a low window.
+test('the hero hangs its screen on a tablet and in a low window', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'sets its own sizes')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [width, height] of [
+    [640, 960],
+    [768, 1024],
+    [820, 1180],
+    [895, 1180],
+    [912, 1368],
+    [1280, 560],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    const screen = await page
+      .locator('#hero-stage [data-state="hung"] [data-screen]')
+      .boundingBox()
+    expect(screen?.width, `${width}`).toBeGreaterThan(130)
+    if (width > height) continue
+    // All of it on the first screen, with the start of the client work.
+    expect(screen!.y + screen!.height, `${width}`).toBeLessThan(height)
+    const work = await page.locator('#za-klienti li').first().boundingBox()
+    expect(work?.y, `${width}`).toBeLessThan(height * 0.8)
+  }
+})
+
+// A shape may run behind words, a screen never: neither could be read.
+test('no words lie on a screen, from a tablet to a small laptop', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'sets its own sizes')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [640, 768, 820, 912, 1023, 1024, 1100]) {
+    await page.setViewportSize({ width, height: 1180 })
+    for (const path of ['/', '/za-men', '/en', ...projectPages]) {
+      await page.goto(path)
+      await page.addStyleTag({
+        content: '* { content-visibility: visible !important }',
+      })
+      const over = await page.evaluate(async () => {
+        await document.fonts.ready
+        const screens = [...document.querySelectorAll('main [data-screen]')]
+          .map((el) => el.getBoundingClientRect())
+          .filter((r) => r.width > 0)
+        const out: string[] = []
+        const range = document.createRange()
+        const texts = document.createTreeWalker(
+          document.querySelector('main') as HTMLElement,
+          NodeFilter.SHOW_TEXT,
+        )
+        while (texts.nextNode()) {
+          const { currentNode: node } = texts
+          if (!node.textContent?.trim()) continue
+          if (node.parentElement?.closest('.sr-only, script')) continue
+          range.selectNodeContents(node)
+          for (const t of range.getClientRects()) {
+            // The box of a line is a little taller than its letters, and the
+            // box around a crooked screen a little larger than the screen.
+            const hit = screens.some(
+              (s) =>
+                t.left < s.right - 8 &&
+                t.right > s.left + 8 &&
+                t.top + 4 < s.bottom - 8 &&
+                t.bottom - 4 > s.top + 8,
+            )
+            if (hit) out.push(node.textContent.trim().slice(0, 40))
+          }
+        }
+        return out
+      })
+      expect(over, `${path} at ${width}px`).toEqual([])
+    }
+  }
+})
 
 // Text at twice its size (WCAG 1.4.4): the header takes more lines, and
 // nothing in it leaves the screen.

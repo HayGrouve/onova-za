@@ -79,8 +79,8 @@ export function Hero({
                   eager
                   sizes={
                     p.cover.frame === 'phone'
-                      ? '(min-width: 64rem) 20vw, 34vw'
-                      : '(min-width: 64rem) 40vw, 56vw'
+                      ? '(min-width: 64rem) 20vw, (min-width: 40rem) 22vw, 34vw'
+                      : '(min-width: 64rem) 40vw, (min-width: 40rem) 39vw, 56vw'
                   }
                 />
               ),

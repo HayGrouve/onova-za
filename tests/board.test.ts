@@ -2,7 +2,7 @@ import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 
 import { NOUN_EMS, nounStyle, WIDEST } from '@/components/board/noun'
-import { boardRows, heroProjects } from '@/lib/board'
+import { boardRows, COLUMNS, heroProjects } from '@/lib/board'
 import { englishMailto, mailto, siteRequestMailto } from '@/lib/contact'
 import { baseOf, phoneCover } from '@/lib/hanging'
 import type { Project } from '@/lib/project-schema'
@@ -160,6 +160,103 @@ describe('boardRows', () => {
 
   it('has nothing to hang without projects', () => {
     expect(boardRows([])).toEqual([])
+  })
+})
+
+// The same rows where there is room for two columns: a tablet and a small
+// laptop.
+describe('the fold of the board', () => {
+  const kinds = ['phone', 'browser', false] as const
+  const board = (frames: readonly (typeof kinds)[number][]) =>
+    boardRows(frames.map((frame, i) => make(`p${i}`, { frame }))).flat()
+  // Every board of up to four things, and some longer ones.
+  const some = (n: number) =>
+    Array.from({ length: Math.min(3 ** n, 100) }, (_, seed) =>
+      Array.from({ length: n }, (_, i) => kinds[Math.floor(seed / 3 ** i) % 3]),
+    )
+  const boards = [1, 2, 3, 4, 5, 6, 9, 14].flatMap(some).map(board)
+
+  it('fills the grid with no hole and nothing over another', () => {
+    for (const placed of boards) {
+      for (const room of ['narrow', 'roomy'] as const) {
+        const taken = new Set<string>()
+        let cells = 0
+        let last = 0
+        for (const { fold } of placed) {
+          const { from, span } = fold[room]
+          for (let r = fold.row; r < fold.row + fold.rows; r++) {
+            last = Math.max(last, r)
+            for (let c = from; c < from + span; c++) {
+              cells++
+              taken.add(`${r}:${c}`)
+            }
+          }
+        }
+        expect(taken.size).toBe(cells)
+        expect(taken.size).toBe(last * COLUMNS)
+      }
+    }
+  })
+
+  // Down the left column, then down the right, and on to the next two: the
+  // order of the page is the order the eye takes.
+  it('keeps the order of the page', () => {
+    for (const placed of boards) {
+      let right = false
+      let end = 0
+      placed.forEach(({ fold }, i) => {
+        const before = placed[i - 1]?.fold
+        if (!before) return
+        end = Math.max(end, before.row + before.rows - 1)
+        right = before.at === 'right'
+        if (fold.at === before.at && fold.row <= end) {
+          expect(fold.row).toBe(before.row + before.rows)
+        } else if (fold.at === 'right') {
+          expect(right).toBe(false)
+        } else {
+          expect(fold.row).toBe(end + 1)
+        }
+      })
+    }
+  })
+
+  it('never hangs more than two screens side by side, or one squeezed', () => {
+    for (const placed of boards) {
+      for (const { fold, kind } of placed) {
+        if (fold.at === 'alone') continue
+        expect(fold.narrow.span).toBeGreaterThanOrEqual(COLUMNS * 0.38 - 1)
+        const beside = placed.filter(
+          (p) =>
+            p.fold.row < fold.row + fold.rows &&
+            fold.row < p.fold.row + p.fold.rows,
+        )
+        if (kind !== 'bare') {
+          expect(
+            beside.filter((p) => p.kind !== 'bare').length,
+          ).toBeLessThanOrEqual(2)
+        }
+      }
+    }
+  })
+
+  it('stacks a bare outline with the screen that is less tall', () => {
+    const [phone, bare, wide] = board(['phone', 'browser', false])
+    expect([phone.kind, bare.kind, wide.kind]).toEqual(['tall', 'bare', 'wide'])
+    expect(phone.fold).toMatchObject({ at: 'left', row: 1, rows: 2 })
+    expect(bare.fold).toMatchObject({ at: 'right', row: 1, rows: 1 })
+    expect(wide.fold).toMatchObject({ at: 'right', row: 2, rows: 1 })
+  })
+
+  it('lets one too many hang alone, and the rest big beside small', () => {
+    const placed = board(['phone', 'browser', 'phone', 'browser', 'browser'])
+    const alone = placed.filter((p) => p.fold.at === 'alone')
+    expect(alone).toHaveLength(1)
+    for (const left of placed.filter((p) => p.fold.at === 'left')) {
+      const right = placed.find(
+        (p) => p.fold.at === 'right' && p.fold.row === left.fold.row,
+      )
+      expect(right?.kind).not.toBe(left.kind)
+    }
   })
 })
 

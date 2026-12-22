@@ -95,7 +95,7 @@ export default function EnglishPage() {
             as="div"
             project={first}
             eager
-            sizes="(min-width: 90rem) 520px, (min-width: 64rem) 37vw, 66vw"
+            sizes="(min-width: 90rem) 520px, (min-width: 40rem) 37vw, 66vw"
             className={styles.lead}
           >
             <Words project={first} level="h2" />
@@ -121,7 +121,7 @@ export default function EnglishPage() {
               <Proof
                 key={p.slug}
                 project={p}
-                sizes="(min-width: 90rem) 340px, (min-width: 64rem) 24vw, 45vw"
+                sizes="(min-width: 90rem) 340px, (min-width: 64rem) 24vw, (min-width: 40rem) 32vw, 45vw"
               >
                 <Words project={p} />
               </Proof>

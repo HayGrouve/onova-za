@@ -255,6 +255,19 @@
     margin-left: 0.375rem;
   }
 }
+/* The same on a tablet, which has one link more. */
+@media (min-width: 40rem) {
+  @container (max-width: 33rem) {
+    .bar,
+    .nav {
+      flex-wrap: wrap;
+    }
+    .bar {
+      height: auto;
+      padding-block: 0.25rem;
+    }
+  }
+}
 /* Where the browser itself is set to large text: a header this tall would
    hold a quarter of the screen, so it scrolls away. */
 @media (max-width: 18rem) {

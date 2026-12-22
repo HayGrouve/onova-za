@@ -1,5 +1,4 @@
-/* One project on the board. On a phone (and up to a small laptop) the
-   hanging takes one side and the words the other, and the sides alternate
+/* One project on the board. On a phone the hanging takes one side and the words the other, and the sides alternate
    down the page; the hanging runs a little off the edge. */
 
 .item {
@@ -36,7 +35,7 @@
 }
 
 .noun {
-  --noun-w: min(100cqi, 19rem);
+  --noun-w: min(100cqi, var(--noun-most, 19rem));
 }
 
 .name {
@@ -175,7 +174,9 @@
   }
 }
 
-@media (min-width: 64rem) {
+/* From a tablet up the words stand under the hanging, or beside it where the
+   layout says so. */
+@media (min-width: 40rem) {
   .item,
   .item:nth-child(even) {
     align-items: end;
@@ -187,11 +188,61 @@
     order: 0;
   }
 
+  .item[data-layout] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  /* Clear of the lowest corner of the screen, its shadow included. */
+  .item:not([data-layout='side']) .text {
+    margin-top: calc(1.125rem + 100% * var(--sag, 0));
+  }
+
+  .item[data-layout='side']:where(:not([data-kind='tall'])) {
+    grid-template-columns: minmax(0, 13fr) minmax(0, 10fr);
+    gap: clamp(1rem, 2vw, 2rem);
+  }
+}
+
+/* Among two columns the outer ones run a little off the board, by no more
+   than the shape has free on that side. A bare outline is small there. */
+@media (min-width: 40rem) and (max-width: 74.99rem) {
+  /* Its words stand beside it. */
+  .item[data-at][data-kind='bare'] {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 7fr);
+    align-items: center;
+    gap: 1rem;
+  }
+  .item[data-at][data-kind='bare'] .text {
+    margin-top: 0;
+  }
+
+  .item[data-at='left'] .hang {
+    --off: min(2rem, 100% * var(--left, 0) * 0.5);
+  }
+  .item[data-at='right'] .hang {
+    --off: min(2rem, 100% * var(--right, 0) * 0.5);
+    margin-left: 0;
+  }
+  .item[data-at='alone'][data-layout][data-kind] {
+    grid-template-columns: minmax(0, 13fr) minmax(0, 10fr);
+    align-items: center;
+    gap: 2rem;
+  }
+  .item[data-at='alone'][data-layout][data-kind] .text {
+    display: block;
+    margin: 0;
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 57.99rem) {
+  .item[data-layout='side'][data-kind='tall'] .text {
+    margin-top: calc(1.125rem + 100% * var(--sag, 0));
+  }
+}
+
+@media (min-width: 58rem) {
   /* A phone's screen gets its width (208px of 1440) and the words what is
      left. */
-  .item[data-layout='side'] {
-    grid-template-columns: minmax(0, 13fr) minmax(0, 10fr);
-  }
   .item[data-layout='side'][data-kind='tall'] {
     grid-template-columns:
       calc(min(16.5vw - 2.25rem, 12.6rem) / var(--screen))
@@ -202,8 +253,6 @@
   /* The words stand under the shape, beside the foot of the screen. */
   .item[data-layout='tuck'] {
     --hang: calc(min(16.5vw - 2.25rem, 12.6rem) / var(--screen));
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
   }
   .item[data-layout='tuck'] .hang {
     width: var(--hang);
@@ -213,12 +262,6 @@
     margin-left: calc(var(--hang) * var(--screen) + 2.75rem);
   }
 
-  .item[data-layout='under'],
-  .item[data-layout='stack'] {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  /* Clear of the lowest corner of the screen, its shadow included. */
   .item[data-layout='under'] .text,
   .item[data-layout='stack'] .text {
     margin-top: calc(1.5rem + 100% * var(--sag, 0));
@@ -236,7 +279,21 @@
   .item[data-layout='under'][data-kind='wide'] .pitch {
     margin-top: 0;
   }
+}
 
+/* Among two columns there is more room than that: the words take what they
+   need and the screen the rest. */
+@media (min-width: 58rem) and (max-width: 74.99rem) {
+  .item[data-at='left'][data-layout='side'][data-kind='tall'],
+  .item[data-at='right'][data-layout='side'][data-kind='tall'] {
+    grid-template-columns: minmax(0, 1fr) clamp(11rem, 18vw, 14rem);
+  }
+  .item[data-layout='tuck']:not([data-at='alone']) {
+    --hang: 100%;
+  }
+}
+
+@media (min-width: 64rem) {
   .pitch {
     font-size: 1.0625rem;
   }

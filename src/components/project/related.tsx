@@ -4,10 +4,11 @@ import type { Project } from '@/lib/project-schema'
 
 import styles from './project.module.css'
 
-// How wide the screenshot itself gets here, three across or beside its words.
+// How wide the screenshot itself gets here, three across or, on a phone, beside
+// its words.
 const SIZES = {
-  wide: '(min-width: 64rem) 20vw, 32vw',
-  tall: '(min-width: 64rem) 15vw, 24vw',
+  wide: '(min-width: 40rem) 20vw, 32vw',
+  tall: '(min-width: 40rem) 15vw, 24vw',
   bare: undefined,
 }
 

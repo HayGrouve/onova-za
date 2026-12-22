@@ -46,8 +46,8 @@ export function Cover({ project: p }: { project: Project }) {
         eager
         sizes={
           p.cover?.frame === 'phone'
-            ? '(min-width: 64rem) 330px, 50vw'
-            : '(min-width: 64rem) 41vw, 72vw'
+            ? '(min-width: 64rem) 330px, (min-width: 40rem) 27vw, 50vw'
+            : '(min-width: 64rem) 41vw, (min-width: 40rem) 43vw, 72vw'
         }
       />
     </div>

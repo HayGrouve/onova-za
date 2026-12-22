@@ -7,7 +7,7 @@ import { projectSlugs } from './pages'
 // so one run on a computer says it all.
 test.skip(({ isMobile }) => isMobile, 'sets its own sizes')
 
-const WIDTHS = [360, 390, 768, 1024, 1440, 1920]
+const WIDTHS = [360, 390, 640, 768, 820, 912, 1023, 1024, 1440, 1920]
 
 // Every screen that hangs in <main>: whose it is and how wide, not turned.
 // Not the one just taken down on the hero: it no longer has the link.

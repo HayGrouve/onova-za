@@ -98,7 +98,6 @@
     width: max-content;
   }
 }
-
 /* On top of the row, 44px tall. */
 .open {
   position: relative;
@@ -127,6 +126,70 @@
   .open {
     grid-area: auto / 2 / auto / -1;
     justify-self: start;
+  }
+}
+
+/* On a tablet "Повече" stands with the way in, at the end of the row.
+   In containers, so that very large text gets the rows of a phone. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  @container (min-width: 34rem) {
+    .row {
+      grid-template-columns: 3.5rem minmax(0, 1fr) auto auto;
+      column-gap: 1.25rem;
+    }
+    .shape {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+    .noun {
+      --noun-w: 11.5rem;
+    }
+    .pitch {
+      display: contents;
+    }
+    .pitch > span,
+    .facts {
+      grid-column: 2 / -1;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+    .row .more {
+      display: inline-flex;
+      align-items: center;
+      grid-area: 1 / 3;
+      min-height: 2.75rem;
+    }
+    .row .open {
+      grid-area: 1 / 4;
+      min-width: 4rem;
+    }
+  }
+  @container (min-width: 43rem) {
+    .row {
+      grid-template-columns: 3.5rem 11.5rem minmax(0, 1fr) auto auto;
+    }
+    .shape {
+      grid-row: 1 / span 2;
+      align-self: center;
+      margin-top: 0;
+    }
+    .noun {
+      grid-row: 1 / span 2;
+    }
+    .pitch > span {
+      grid-area: 1 / 3;
+      align-self: end;
+    }
+    .facts {
+      grid-area: 2 / 3;
+      align-self: start;
+    }
+    .row .more {
+      grid-area: 1 / 4 / span 2;
+    }
+    .row .open {
+      grid-area: 1 / 5 / span 2;
+    }
   }
 }
 
