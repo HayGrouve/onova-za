@@ -1,23 +1,63 @@
 import { expect, test } from '@playwright/test'
 
+import { securityHeaders } from '../next.config'
 import { watchConsole } from './console'
 import { deletionHooks } from './deletion-hooks'
+import { origins } from './origins'
+import { langOf, projectPages, publicPages } from './pages'
 
 // Production, once a day. A failed run is the alert: GitHub emails the owner.
-
-// Clerk's Frontend API and every project subdomain answer 200.
-const origins = [
-  'https://onovaza.com',
-  'https://clerk.onovaza.com',
-  ...['smetkata', 'klientite', 'kuhnyata', 'kafeto', 'imotite', 'kampinga'].map(
-    (name) => `https://${name}.onovaza.com`,
-  ),
-]
 
 for (const origin of origins) {
   test(`${origin} answers 200`, async ({ request }) => {
     const response = await request.get(origin)
     expect(response.status()).toBe(200)
+  })
+}
+
+// Read from the HTML, without a browser: the pages are static, so what the
+// server sends is what a visitor gets. A redirect is a failure too.
+for (const path of publicPages) {
+  test(`${path} is the page it should be`, async ({ request }) => {
+    const response = await request.get(path, { maxRedirects: 0 })
+    expect(response.status()).toBe(200)
+    // Scripts carry the page's data, which may quote a tag.
+    const html = (await response.text()).replace(
+      /<script\b[^>]*>[\s\S]*?<\/script>/g,
+      '',
+    )
+    expect(html.match(/<html\b[^>]*\slang="([^"]*)"/)?.[1]).toBe(langOf(path))
+    expect([...html.matchAll(/<h1[\s>]/g)]).toHaveLength(1)
+  })
+}
+
+// What next.config.ts says is what a browser gets: a page, a project page,
+// the two pages with Clerk and a static file. The policy depends on the
+// environment; tests/uptime.test.ts checks this run expects production's.
+for (const path of ['/', projectPages[0], '/vhod', '/akaunt', '/favicon.ico']) {
+  test(`${path} sends the security headers`, async ({ request }) => {
+    const response = await request.get(path, { maxRedirects: 0 })
+    const headers = response.headers()
+    for (const { key, value } of securityHeaders) {
+      expect(headers[key.toLowerCase()], key).toBe(value)
+    }
+  })
+}
+
+// Vercel's own address for production sends everyone to the domain, path and
+// query kept (`productionHostRedirect` in next.config.ts).
+for (const path of ['/', `${projectPages[0]}?c=1&d=2`]) {
+  test(`onova-za.vercel.app${path} answers 308 to the domain`, async ({
+    request,
+  }) => {
+    const response = await request.get(`https://onova-za.vercel.app${path}`, {
+      maxRedirects: 0,
+    })
+    expect(response.status()).toBe(308)
+    // Compared as a URL: a bare origin may come without its trailing slash.
+    expect(new URL(response.headers().location).href).toBe(
+      `https://onovaza.com${path}`,
+    )
   })
 }
 
