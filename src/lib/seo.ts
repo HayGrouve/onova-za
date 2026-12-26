@@ -194,6 +194,8 @@ const APP_CATEGORY: Partial<Record<string, string>> = {
 export function projectGraph(p: Project): Graph {
   const url = absolute(paths.project(p.slug))
   const subjectId = `${url}#subject`
+  // The language of the project itself. The page about it is in Bulgarian.
+  const inLanguage = p.uiLanguage === 'both' ? ['bg', 'en'] : p.uiLanguage
 
   let subject: WebApplication | SoftwareApplication | CreativeWork
   if (p.owner === 'own' && (p.type === 'app' || p.type === 'desktop')) {
@@ -201,7 +203,7 @@ export function projectGraph(p: Project): Graph {
       '@id': subjectId,
       name: p.name,
       description: p.description,
-      inLanguage: p.uiLanguage === 'both' ? ['bg', 'en'] : p.uiLanguage,
+      inLanguage,
       applicationCategory: APP_CATEGORY[p.topics[0]] ?? 'UtilitiesApplication',
       creator: { '@id': ids.person },
       brand: { '@id': ids.brand },
@@ -230,7 +232,7 @@ export function projectGraph(p: Project): Graph {
       genre: TYPES[p.type].label,
       dateCreated: String(p.years.from),
       creator: { '@id': ids.person },
-      inLanguage: 'bg',
+      inLanguage,
       ...(p.links.live ? { url: p.links.live } : {}),
     }
   }
