@@ -34,8 +34,9 @@ updates:
           - minor
           - patch
     ignore:
-      # The types follow the Node version in .nvmrc. Remove this to move
-      # them to a new major when .nvmrc moves.
+      # The types follow the Node version in .nvmrc. When that moves to a new
+      # major, move @types/node by hand in the same commit; this rule then
+      # holds it there.
       - dependency-name: '@types/node'
         update-types:
           - version-update:semver-major
