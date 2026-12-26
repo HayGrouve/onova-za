@@ -1,17 +1,18 @@
 import type { ReactNode } from 'react'
 
+import { FlatScreen } from '@/components/board/flat-screen'
 import { Hanging } from '@/components/board/hanging'
-import { phoneCover } from '@/lib/hanging'
 import type { Project } from '@/lib/project-schema'
 
 import styles from './about.module.css'
 
-// A project hung as proof of something said beside it: the screen on its
-// shape, and a few words under it.
+// A project as proof of something said beside it, with a few words under it.
+// `hung` on its shape is for the one beside the name; the rest are plain
+// screens, all in one size.
 export function Proof({
   project,
   sizes,
-  eager,
+  hung = false,
   alt,
   as: Tag = 'li',
   id,
@@ -21,39 +22,34 @@ export function Proof({
   project: Project
   // The width of the screenshot itself.
   sizes: string
-  eager?: boolean
-  // What the screenshot shows, and the one that hangs in its place on a
-  // phone, in the language of the page when that is not Bulgarian.
-  alt?: { cover?: string; onPhone?: string }
+  hung?: boolean
+  // What the screenshot shows, in the language of the page when that is not
+  // Bulgarian.
+  alt?: string
   as?: 'li' | 'div'
   id?: string
   className?: string
   children: ReactNode
 }) {
   const { cover } = project
-  const phone = phoneCover(project)
   return (
     <Tag
       id={id}
-      data-hangs=""
+      data-hangs={hung ? '' : undefined}
       className={className ? `${styles.proof} ${className}` : styles.proof}
     >
-      <Hanging
-        project={
-          cover && alt?.cover
-            ? { ...project, cover: { ...cover, alt: alt.cover } }
-            : project
-        }
-        phone={
-          phone && {
-            shot: { ...phone, alt: alt?.onPhone ?? phone.alt },
-            sizes: '40vw',
+      {hung ? (
+        <Hanging
+          project={
+            cover && alt ? { ...project, cover: { ...cover, alt } } : project
           }
-        }
-        sizes={sizes}
-        eager={eager}
-        className={styles.proofHang}
-      />
+          sizes={sizes}
+          eager
+          className={styles.proofHang}
+        />
+      ) : (
+        <FlatScreen project={project} alt={alt} sizes={sizes} />
+      )}
       <div className={styles.proofText}>{children}</div>
     </Tag>
   )

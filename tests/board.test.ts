@@ -2,7 +2,7 @@ import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 
 import { NOUN_EMS, nounStyle, WIDEST } from '@/components/board/noun'
-import { boardRows, COLUMNS, heroProjects } from '@/lib/board'
+import { heroProject } from '@/lib/board'
 import { englishMailto, mailto, siteRequestMailto } from '@/lib/contact'
 import { baseOf, phoneCover } from '@/lib/hanging'
 import type { Project } from '@/lib/project-schema'
@@ -17,19 +17,14 @@ function make(
   extra: {
     owner?: Project['owner']
     status?: Project['status']
-    akaunt?: boolean
-    za?: string
     frame?: 'phone' | 'browser' | false
   } = {},
 ): Project {
   const { frame = 'phone' } = extra
   return {
     slug,
-    za: extra.za ?? slug,
     owner: extra.owner ?? 'own',
     status: extra.status ?? 'live',
-    akaunt: extra.akaunt ? { subdomain: slug } : undefined,
-    silhouette: 'box',
     cover: frame
       ? {
           frame,
@@ -42,11 +37,9 @@ function make(
   } as unknown as Project
 }
 
-const slugs = (list: readonly Project[]) => list.map((p) => p.slug)
-
 describe('silhouettes', () => {
   // The schema makes every project name one; two projects with the same
-  // shape could not be told apart on the rack.
+  // shape could not be told apart.
   it('gives every project a shape of its own', () => {
     const names = projects.map((p) => p.silhouette)
     expect(new Set(names).size).toBe(names.length)
@@ -140,190 +133,17 @@ describe('phoneCover', () => {
   })
 })
 
-describe('boardRows', () => {
-  const kinds = ['phone', 'browser', false] as const
-  const mixed = (n: number) =>
-    Array.from({ length: n }, (_, i) =>
-      make(`p${i}`, { frame: kinds[(i * 2) % 3] }),
-    )
-
-  it('hangs every project once, and every row fills the board', () => {
-    for (let n = 1; n <= 16; n++) {
-      const rows = boardRows(mixed(n))
-      const hung = rows.flat().map((p) => p.project.slug)
-      expect(hung.sort(), `${n}`).toEqual(slugs(mixed(n)).sort())
-      for (const row of rows) {
-        const full = row.reduce((sum, p) => sum + p.share, 0)
-        expect(full, `${n}`).toBeCloseTo(1)
-      }
-    }
-  })
-
-  it('puts a big screen and a small one in a row, turning which is first', () => {
-    const rows = boardRows([
-      make('a'),
-      make('b', { frame: 'browser' }),
-      make('c'),
-      make('d', { frame: 'browser' }),
-    ])
-    expect(rows.map((row) => slugs(row.map((p) => p.project)))).toEqual([
-      ['a', 'b'],
-      ['d', 'c'],
-    ])
-  })
-
-  // Beside the shape they would stand far from a screen on its other side.
-  it('keeps the words near a phone, whichever side of its shape it hangs on', () => {
-    const shapes = Object.keys(SILHOUETTES) as Project['silhouette'][]
-    const at = (left: boolean) =>
-      shapes.find((s) => SILHOUETTES[s].phone.x <= 0 === left)
-    for (const [left, layout] of [
-      [true, 'tuck'],
-      [false, 'side'],
-    ] as const) {
-      const silhouette = at(left)
-      if (!silhouette) throw new Error('no such shape')
-      const [[placed]] = boardRows([{ ...make('a'), silhouette }])
-      expect(placed.layout, silhouette).toBe(layout)
-    }
-  })
-
-  it('has nothing to hang without projects', () => {
-    expect(boardRows([])).toEqual([])
-  })
-
-  // Its screen would fill the board, so board-item.module.css puts the words
-  // beside it.
-  it('says which one has a row to itself', () => {
-    const three = [
-      make('a'),
-      make('b', { frame: 'browser' }),
-      make('c', { frame: 'browser' }),
-    ]
-    const lone = (list: readonly Project[]) =>
-      boardRows(list)
-        .flat()
-        .filter((p) => p.alone)
-        .map((p) => p.project.slug)
-    expect(lone(three)).toEqual(['c'])
-    expect(lone(three.slice(0, 2))).toEqual([])
-    expect(lone(three.slice(1, 2))).toEqual(['b'])
-    expect(lone(projects.filter((p) => p.owner === 'own'))).toEqual([])
-  })
-})
-
-// The same rows where there is room for two columns: a tablet and a small
-// laptop.
-describe('the fold of the board', () => {
-  const kinds = ['phone', 'browser', false] as const
-  const board = (frames: readonly (typeof kinds)[number][]) =>
-    boardRows(frames.map((frame, i) => make(`p${i}`, { frame }))).flat()
-  // Every board of up to four things, and some longer ones.
-  const some = (n: number) =>
-    Array.from({ length: Math.min(3 ** n, 100) }, (_, seed) =>
-      Array.from({ length: n }, (_, i) => kinds[Math.floor(seed / 3 ** i) % 3]),
-    )
-  const boards = [1, 2, 3, 4, 5, 6, 9, 14].flatMap(some).map(board)
-
-  it('fills the grid with no hole and nothing over another', () => {
-    for (const placed of boards) {
-      for (const room of ['narrow', 'roomy'] as const) {
-        const taken = new Set<string>()
-        let cells = 0
-        let last = 0
-        for (const { fold } of placed) {
-          const { from, span } = fold[room]
-          for (let r = fold.row; r < fold.row + fold.rows; r++) {
-            last = Math.max(last, r)
-            for (let c = from; c < from + span; c++) {
-              cells++
-              taken.add(`${r}:${c}`)
-            }
-          }
-        }
-        expect(taken.size).toBe(cells)
-        expect(taken.size).toBe(last * COLUMNS)
-      }
-    }
-  })
-
-  // Down the left column, then down the right, and on to the next two: the
-  // order of the page is the order the eye takes.
-  it('keeps the order of the page', () => {
-    for (const placed of boards) {
-      let right = false
-      let end = 0
-      placed.forEach(({ fold }, i) => {
-        const before = placed[i - 1]?.fold
-        if (!before) return
-        end = Math.max(end, before.row + before.rows - 1)
-        right = before.at === 'right'
-        if (fold.at === before.at && fold.row <= end) {
-          expect(fold.row).toBe(before.row + before.rows)
-        } else if (fold.at === 'right') {
-          expect(right).toBe(false)
-        } else {
-          expect(fold.row).toBe(end + 1)
-        }
-      })
-    }
-  })
-
-  it('never hangs more than two screens side by side, or one squeezed', () => {
-    for (const placed of boards) {
-      for (const { fold, kind } of placed) {
-        if (fold.at === 'alone') continue
-        expect(fold.narrow.span).toBeGreaterThanOrEqual(COLUMNS * 0.38 - 1)
-        const beside = placed.filter(
-          (p) =>
-            p.fold.row < fold.row + fold.rows &&
-            fold.row < p.fold.row + p.fold.rows,
-        )
-        if (kind !== 'bare') {
-          expect(
-            beside.filter((p) => p.kind !== 'bare').length,
-          ).toBeLessThanOrEqual(2)
-        }
-      }
-    }
-  })
-
-  it('stacks a bare outline with the screen that is less tall', () => {
-    const [phone, bare, wide] = board(['phone', 'browser', false])
-    expect([phone.kind, bare.kind, wide.kind]).toEqual(['tall', 'bare', 'wide'])
-    expect(phone.fold).toMatchObject({ at: 'left', row: 1, rows: 2 })
-    expect(bare.fold).toMatchObject({ at: 'right', row: 1, rows: 1 })
-    expect(wide.fold).toMatchObject({ at: 'right', row: 2, rows: 1 })
-  })
-
-  it('lets one too many hang alone, and the rest big beside small', () => {
-    const placed = board(['phone', 'browser', 'phone', 'browser', 'browser'])
-    const alone = placed.filter((p) => p.fold.at === 'alone')
-    expect(alone).toHaveLength(1)
-    for (const left of placed.filter((p) => p.fold.at === 'left')) {
-      const right = placed.find(
-        (p) => p.fold.at === 'right' && p.fold.row === left.fold.row,
-      )
-      expect(right?.kind).not.toBe(left.kind)
-    }
-  })
-})
-
-describe('heroProjects', () => {
-  it('takes own work with a screenshot and a one-word noun, Акаунт first, and one client', () => {
+describe('heroProject', () => {
+  it('is the first of my own that has a screenshot and is not archived', () => {
     const list = [
-      make('a'),
-      make('b', { akaunt: true }),
-      make('c', { frame: false }),
-      make('d', { owner: 'client' }),
-      make('e', { status: 'archived' }),
-      make('f', { za: 'две думи' }),
-      make('g', { akaunt: true }),
-      make('h', { owner: 'client' }),
+      make('a', { owner: 'client' }),
+      make('b', { frame: false }),
+      make('c', { status: 'archived' }),
+      make('d'),
+      make('e'),
     ]
-    expect(slugs(heroProjects(list))).toEqual(['b', 'g', 'a', 'd'])
-    // However few fit, the client is one of them.
-    expect(slugs(heroProjects(list, 2))).toEqual(['b', 'd'])
+    expect(heroProject(list)?.slug).toBe('d')
+    expect(heroProject(list.slice(0, 3))).toBeUndefined()
   })
 })
 

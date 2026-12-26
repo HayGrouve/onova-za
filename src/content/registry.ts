@@ -1,8 +1,8 @@
 // Every published project, in editorial order: own work first, newest and
 // most alive on top, then client work, live before building. Adding a project
 // means one folder, one line here and a shape (README.md, "Add a project").
-// The home page keeps this order for client work, for each kind of screen
-// among the apps (lib/board.ts) and in the hero's row.
+// The home page keeps this order in both of its lists, and the first app with
+// a screenshot hangs in the hero (heroProject in lib/board.ts).
 import aElKey from './projects/a-el-key'
 import dictum from './projects/dictum'
 import ilindenche from './projects/ilindenche'

@@ -1,15 +1,12 @@
 import type { Metadata } from 'next'
 
-import { CoverOwner } from '@/components/board/cover-owner'
 import { Apps } from '@/components/home/apps'
 import { Clients } from '@/components/home/clients'
-import { Closing } from '@/components/home/closing'
+import { Contact } from '@/components/home/contact'
 import { Hero } from '@/components/home/hero'
-import { Jobs } from '@/components/home/jobs'
 import { JsonLd } from '@/components/json-ld'
-import { heroProjects } from '@/lib/board'
-import { recentNews } from '@/lib/news'
-import { clientProjects, ownProjects, projects } from '@/lib/projects'
+import { heroProject } from '@/lib/board'
+import { clientProjects, ownProjects } from '@/lib/projects'
 import { homeGraph, pageMeta } from '@/lib/seo'
 import { site } from '@/lib/site'
 
@@ -21,28 +18,20 @@ export const metadata: Metadata = pageMeta({
     'Сайтове по поръчка и собствени приложения от Цветомир Цеков в София. Всяко е за нещо конкретно.',
 })
 
-// Built again at most once a day, so a line in Какво ново that has turned 90
-// days old goes away without a deploy.
-export const revalidate = 86400
-
+const CLIENTS_ID = 'za-klienti'
 const APPS_ID = 'prilozheniya'
 
-// The hub, in the order a stranger asks: what is this and whose, what has he
-// made for others, what can he make for me, what can I use right now, is it
-// alive, and how do I write to him.
+// The hub, one thing at a time and in the order a stranger asks: whose is
+// this and what does he do, what has he made for others, what has he made for
+// himself, and how do I write to him.
 export default function HomePage() {
   return (
     <main id="main" className="overflow-x-clip">
       <JsonLd data={homeGraph()} />
-      {/* The hero's stage and the board below can hang the same project;
-          this decides which of the two is lifted into its page. */}
-      <CoverOwner>
-        <Hero items={heroProjects(projects)} appsId={APPS_ID} />
-        <Clients projects={clientProjects} />
-        <Jobs />
-        <Apps id={APPS_ID} projects={ownProjects} />
-      </CoverOwner>
-      <Closing news={recentNews(projects, new Date())} />
+      <Hero project={heroProject(ownProjects)} nextId={CLIENTS_ID} />
+      <Clients id={CLIENTS_ID} projects={clientProjects} />
+      <Apps id={APPS_ID} projects={ownProjects} />
+      <Contact />
     </main>
   )
 }

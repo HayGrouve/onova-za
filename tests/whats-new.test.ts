@@ -2,8 +2,8 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { revalidate } from '@/app/page'
-import { WhatsNew } from '@/components/home/whats-new'
+import { revalidate } from '@/app/proekti/page'
+import { WhatsNew } from '@/components/index/whats-new'
 import type { NewsLine } from '@/lib/news'
 import { projects } from '@/lib/projects'
 
@@ -16,7 +16,7 @@ const lines = projects.slice(0, 6).map((project, n) => ({
   text: `Новина ${n}.`,
 }))
 
-describe('Какво ново on the home page', () => {
+describe('Какво ново on the Индекс', () => {
   it('is not there when nothing is recent', () => {
     expect(render([])).toBe('')
   })

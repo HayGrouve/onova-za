@@ -2,6 +2,19 @@
 
 What every builder builds against and every reviewer grades against. Research: `docs/research/08-structure-and-features.md`, `docs/research/09-look-and-motion.md`. Where this file and an older doc disagree, this file wins.
 
+## The cleaner version (owner, 2026-12-26)
+
+The owner likes the look and finds the pages "very busy and crammed with information and images". He wants "a single flow", so that a visitor understands what the page is about, which projects are his and which are his clients'. Where the text below disagrees with this section, this section wins:
+
+- **Home** has four sections: the hero, За клиенти, Моите приложения, contact. Какво мога and Кой прави това are now one or two sentences in the contact and the hero, with a link to За мен. Какво ново stands on `/proekti`.
+- **The hero** has a headline one can read ("онова за малките и големите неща") and one hung example. The row of shapes to pick from is gone.
+- **One picture per project.** Client work shows a straight screenshot, the apps show their shapes. A shape with a tilted screen on it is kept for one thing on a page. Sizes in a list are equal, sides do not alternate. This replaces "Vary the size of what hangs" and "alternating sides".
+- **Project pages**: the screens line up, and the related projects are shapes.
+- **За мен and `/en`**: one hung proof beside the name; За мен links to the client work on the home page and does not show it again.
+- On a phone a client's window stays a window (it replaces `hangsOnPhone` for client work), so it is the same picture on the board and on its page.
+
+The paint, the lettering, the shapes, the drawer and every settled Decision below stay.
+
 ## Why
 
 The site is the entry to one person's work: a marketing page and CV that wins paid client work, a showcase of apps anyone can use, and the owner's own launcher (the app drawer). The owner finds the soft look generic: "steer away from the generic AI look of the rounded corners with simple borders". He wants it polished and interesting, with better colour and motion.

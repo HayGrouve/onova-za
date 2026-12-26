@@ -117,8 +117,8 @@ export default function EnglishPage() {
             as="div"
             id="client-work"
             project={first}
-            alt={{ cover: first.en.alt, onPhone: first.en.altOnPhone }}
-            eager
+            alt={first.en.alt}
+            hung
             sizes="(min-width: 90rem) 520px, (min-width: 40rem) 37vw, 66vw"
             className={styles.lead}
           >
@@ -145,7 +145,7 @@ export default function EnglishPage() {
               <Proof
                 key={p.slug}
                 project={p}
-                alt={{ cover: p.en.alt, onPhone: p.en.altOnPhone }}
+                alt={p.en.alt}
                 sizes="(min-width: 90rem) 340px, (min-width: 64rem) 24vw, (min-width: 40rem) 32vw, 45vw"
               >
                 <Words project={p} />

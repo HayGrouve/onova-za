@@ -1,6 +1,5 @@
 import Link from 'next/link'
 
-import { buttonVariants } from '@/components/ui/button'
 import { paths } from '@/lib/paths'
 import type { Project } from '@/lib/project-schema'
 import { waysIn } from '@/lib/ways-in'
@@ -13,22 +12,16 @@ export function ProjectActions({ project: p }: { project: Project }) {
   const [action] = waysIn(p)
   return (
     <div className={styles.actions}>
+      <Link href={paths.project(p.slug)} className={styles.more}>
+        Повече
+        <span className="sr-only"> за онова за {p.za}</span>
+      </Link>
       {action && (
-        <a
-          href={action.href}
-          className={`${buttonVariants({ variant: 'secondary' })} ${styles.open}`}
-        >
+        <a href={action.href} className={styles.open}>
           {action.label}
           <span className="sr-only"> онова за {p.za}</span>
         </a>
       )}
-      <Link
-        href={paths.project(p.slug)}
-        className={`${buttonVariants({ variant: 'quiet' })} ${styles.more}`}
-      >
-        Повече
-        <span className="sr-only"> за онова за {p.za}</span>
-      </Link>
     </div>
   )
 }

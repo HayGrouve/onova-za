@@ -18,27 +18,6 @@ const BLANK =
 const srcSetOf = (src: string) =>
   resized[src]?.map((file) => `${file.src} ${file.width}w`).join(', ')
 
-// For a lazy picture that a phone shows on its first screen: asks for it
-// there and nowhere else. Render it after the hero, whose picture goes first.
-export function PreloadOnPhone({
-  src,
-  sizes,
-}: {
-  src: StaticImageData
-  sizes: string
-}) {
-  const srcSet = srcSetOf(src.src)
-  if (!srcSet) return null
-  return (
-    <PreloadPicture
-      type="image/avif"
-      srcSet={srcSet}
-      sizes={sizes}
-      media={SHOWN.phone.at}
-    />
-  )
-}
-
 // A project's screenshot, in the size its place needs. Not next/image: the
 // sizes are made before the build (scripts/screenshots.mjs), so they are
 // plain static files and nothing has to resize them later. It keeps what

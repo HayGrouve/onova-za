@@ -46,7 +46,15 @@ describe('project registry', () => {
     for (const p of projects) {
       if (p.owner !== 'client' || !p.cover) continue
       expect(p.en.alt, p.slug).toBeTruthy()
-      if (phoneCover(p)) expect(p.en.altOnPhone, p.slug).toBeTruthy()
+    }
+  })
+
+  // The home page shows it in one size with the others, on a phone too, and
+  // it flies from there to its page: it has to be the same picture.
+  it('shows client work by one picture at every width', () => {
+    for (const p of projects) {
+      if (p.owner !== 'client') continue
+      expect(phoneCover(p), p.slug).toBeUndefined()
     }
   })
 

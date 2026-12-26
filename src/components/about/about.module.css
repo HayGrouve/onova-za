@@ -113,6 +113,28 @@
   width: 92%;
 }
 
+/* What I say about it, with the way to see it. */
+.work {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.75rem clamp(2rem, 4vw, 4rem);
+  margin-top: clamp(0rem, 4vw, 3.5rem);
+}
+.work p {
+  max-width: 34rem;
+  font-size: clamp(1.125rem, 1.4vw, 1.25rem);
+  line-height: 1.5;
+  hyphens: manual;
+}
+.work a {
+  margin-top: 0.375rem;
+}
+@media (min-width: 40rem) {
+  .work {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
 .clientsText > p {
   max-width: 32rem;
   margin-top: 0.75rem;
@@ -126,14 +148,7 @@
   margin-top: 1.5rem;
 }
 
-/* Each as wide as a phone lets it be, on one side and then on the other. */
 @media (max-width: 39.99rem) {
-  .proofs > li > :first-child {
-    width: 92%;
-  }
-  .proofs > li:nth-child(even) > :first-child {
-    margin-left: auto;
-  }
   /* A noun stays smaller than the heading over it. */
   .noun {
     --noun-w: min(100cqi, 12.5rem);
@@ -192,9 +207,6 @@
     grid-row: span 2;
     grid-template-rows: subgrid;
     row-gap: 0;
-  }
-  .proofs > li > :first-child {
-    align-self: end;
   }
   .clientsText {
     display: grid;
@@ -326,58 +338,6 @@
   display: none;
 }
 
-/* Every project, by its shape and its за-фраза, in a fixed grid: the word
-   beside its shape on a phone, under it where there is room. */
-.rack {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin-top: 1.75rem;
-}
-.rack a {
-  display: grid;
-  grid-template-columns: 3.25rem minmax(0, 1fr);
-  align-items: center;
-  gap: 0.625rem;
-  font-weight: 700;
-  line-height: 1.2;
-  hyphens: manual;
-}
-.rack svg {
-  justify-self: center;
-  max-width: 100%;
-  height: 3rem;
-}
-.rack a:hover span {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.25em;
-}
-
-@media (max-width: 22.49rem) {
-  .rack a {
-    grid-template-columns: 2.75rem minmax(0, 1fr);
-    gap: 0.5rem;
-    font-size: 0.875rem;
-  }
-}
-
-@media (min-width: 48rem) {
-  .rack {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 1.5rem 1rem;
-  }
-  .rack a {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
-    gap: 0.5rem;
-  }
-  .rack svg {
-    justify-self: start;
-    height: 3.5rem;
-  }
-}
-
 @media (min-width: 64rem) {
   .opener {
     right: 6vw;
@@ -394,18 +354,6 @@
   .why > p {
     margin-top: 2.25rem;
     font-size: 1.25rem;
-  }
-  .rack {
-    margin-top: 2.25rem;
-  }
-}
-
-@media (min-width: 80rem) {
-  .rack {
-    grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
-  }
-  .rack svg {
-    height: 4.5rem;
   }
 }
 
@@ -571,10 +519,13 @@
 }
 
 @media (min-width: 40rem) {
-  /* The heading takes the first place, then the apps. */
   .appsGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.75rem clamp(2rem, 6vw, 6rem);
+  }
+  /* The heading over all of them. */
+  .appsGrid > :first-child {
+    grid-column: 1 / -1;
   }
 }
 

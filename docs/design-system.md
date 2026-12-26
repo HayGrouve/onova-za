@@ -4,6 +4,8 @@ The one look for every page: **Табло**, a painted tool board where each too
 
 **Never:** a bordered card, a hairline with a soft shadow, a pill, a chip, a coloured status dot, a small label above a heading, 01/02/03, monospace for flavour, an arrow on every link, a gradient, texture, hooks or screws, an outline button.
 
+**One line to follow.** Every page is one column of sections read from top to bottom, each with one heading that says what it is and one kind of thing in it. The home page: who and what, За клиенти, Моите приложения, how to write. A section earns its place only if a stranger needs it there; dated news and extra pictures stand a page deeper.
+
 ## What is painted
 
 | Thing          | Token       | Use                                                                                   |
@@ -29,39 +31,40 @@ Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project 
 <Silhouette name={p.silhouette} className="w-16 text-contour" />   // the shape alone, in currentColor
 <Hanging project={p} sizes="(min-width: 64rem) 40vw, 90vw" />     // the shape with its real screen on it
 <Noun za={p.za} />                                                // the noun, painted to one width
-<BoardItem project={p} headingLevel="h3" layout="under" />        // all of it, with pitch and actions; an <li>
+<FlatScreen project={p} sizes="(min-width: 64rem) 28vw, 90vw" />   // the real screen, straight, no shape behind it
+<BoardItem project={p} />                                         // one picture, the noun, the pitch and the actions; an <li>
 <Plate as="section"><div className="shell">...</div></Plate>      // a sheet
 ```
 
-- **`Hanging`** (`components/board/hanging.tsx`): give it a width, the height follows. `sizes` is the width of the screenshot itself. `role`: `board` in a list (default), `stage` on the hero, `cover` on the project's own page. `eager` for the one above the fold. No cover: the outline stays empty, on purpose. Put `data-hangs` on whatever should make it swing when pointed at. A `className` may set its width. `phone={{ shot, sizes }}` hangs another picture on a phone; `phoneCover(project)` finds it: the screen marked `hangsOnPhone` (or its `onPhone`), else the cover's own `onPhone`. Only the picture that shows is fetched, an `eager` one too.
+- **`Hanging`** (`components/board/hanging.tsx`): the shape with its screen on it, for **one** thing on a page: the example in the hero, the cover of a project's own page, the lead proof beside a name. Never in a list: ten tilted screens on ten shapes are what made the site hard to read. Give it a width, the height follows. `sizes` is the width of the screenshot itself. `role`: `board` (default), or `cover` on the project's own page. `eager` for the one above the fold. No cover: the outline stays empty, on purpose. Put `data-hangs` on whatever should make it swing when pointed at. `phone={{ shot, sizes }}` hangs another picture on a phone; `phoneCover(project)` finds it. Only the picture that shows is fetched. Client work has no `phoneCover`: the board shows its window at every width, and the picture that flies must be the one that lands (`tests/content.test.ts`).
+- **`FlatScreen`** (`components/board/flat-screen.tsx`): the screenshot straight, with the one hard shadow and nothing behind it, in a room of 16 by 10 that is the same for every project. For several projects that stand together and are compared. No screenshot: the shape stands in the room.
 - **`Noun`** fills its container, or `--noun-w`. The face has a width axis, so `src/lib/stretch.ts` solves `font-stretch` on the server and nothing moves in the browser. A word too long for the narrowest letters is set smaller too (`fit`), so all 28 letters the schema allows stay in the blank. The face has one weight, so no word is opened past 125% (`WIDEST`), where its strokes start to look thin beside its neighbour: a short one is set up to a tenth larger instead. `tight` gives taller letters in the same room on a phone. For a noun on one line of your own, `nounStyle(za)`. Always with "онова за" before it, visible or `sr-only`.
-- **`BoardItem`** is the only way to show a project in a list of pictures. On a phone the hanging and the words stand side by side, alternating. From a tablet up (40rem) `layout="side"` puts the words beside, `"under"` below, and `"tuck"` in under the shape, for a phone that hangs at its left edge; `boardRows` picks. The words always clear the lowest corner of the tilted screen (`--sag`). "Повече" covers the whole item; "Отвори" or "Свали" lies on top. It says a Статус only when it is not "На живо". One per project on a page. A project with a phone capture (`phoneCover`) hangs it on a phone at the edge of the page, 28% of its width, and its shape stands on the noun, always the same height, with less than a third of it under the screen. `large` is for client work: on a phone its screen is half as wide as the page, its noun is at least as big as an app's, and its shape stays clear of the button.
+- **`BoardItem`** is the only way to show a project in a list, and every item of a list looks the same. **One picture, never two**: its shape, or with `screenSizes` its screenshot. Screenshots are for the work for clients on the home page, where the look is the point; everywhere else the shape. Then the noun, the name when it adds something, the pitch with one short note (С Акаунт, Без Вход, За компютъра, or a Статус other than "На живо"), "Повече" and "Отвори" or "Свали". "Повече" covers the whole item.
 - **`Plate`**: a full-width `<section>` by default, also `main` or `div`. Put a `shell` inside. A page whose last thing is a plate, or a shape standing on the footer, marks it `data-flush` so the footer comes right up to it.
-- `src/lib/board.ts` makes the rows of the home page from the data: a big and a small screen in each, as wide as their screens need. Nothing is placed by hand. One with a row to itself (`alone`) has its words beside it, so its screen is never blown up to the width of the board. Below 75rem the same rows **fold** into two columns (`fold` on each `Placed`): the columns are as wide as it takes for both to end on one line, and a bare outline stands above or below a screen in the shorter one. There are two folds, `narrow` (40 to 57.99rem, words under every screen) and `roomy` (58 to 74.99rem, a phone's words beside it). The heights it reckons with are in `WORDS_IN`: change how much room the words take and measure those again.
-- **The tablet** (40 to 74.99rem) is a board of its own, neither a stretched phone nor a small desktop: always two things side by side, the first client on its own row, body text 16px or more. The home page's hero and a project's take their wide layout from 56rem; before that the phrase or the name runs over the whole width and the words stand beside the screen.
+- `src/lib/board.ts`: `heroProject` picks what hangs in the hero, the first own project with a screenshot. The rest of the home page is two plain lists in the order of the registry.
+- **The tablet** (40 to 63.99rem): client work is one project per row with the words beside the screen, the apps stand three in a row. A project's hero takes its wide layout from 56rem.
 - Never put `min-height` on a `container-type: size` box: when it decides the height, `cqh` inside is 0 and the screen is gone. Give the height to its parent.
-- **`.later`** (`home.module.css`) is on every section of the home page below the first screens: `content-visibility: auto`, so the browser lays it out when you come near. `--tall` is its height without the padding, per width. When a section grows or shrinks by a lot, measure it again, or the page jumps a little on the way down. Shapes may run up to 12rem past its edge.
-- **The hero** is a first screen less the header and less the app drawer's tab, so the tab never lies on the rack. On a phone on its side (under 30rem tall) the phrase is smaller and an action shows. The first client's screen is on a phone's first screen too: `first` on its `BoardItem` asks for that picture right after the hero's.
+- **The hero** says who and what in one headline, one sentence and two actions, with one hung example beside them. Its screen is as tall as the window leaves room for (`--most`), and in a low window the letters get smaller, so the actions stay clear of the app drawer's tab.
 
 ## The project page
 
 `src/app/proekti/[slug]/page.tsx` and `components/project/`. The same page for both owners, in the same order:
 
-1. **Hero** on the board: "онова за" and the noun at one width, the client or the product's name, pitch, the action, one line of facts. A download says for which systems it is and which file to take (`files`). No Статус when it is "На живо". The cover's shape stands on the edge of the plate below (`baseOf` in `lib/hanging.ts` finds its feet) and the screen may hang a little over it. On a tablet the words and the cover stand side by side, and the cover is never smaller than the same screen on a board (`e2e/motion.spec.ts`); on a wide screen the shape of a window goes on under the words on the left. On a phone a project with a phone capture (`phoneCover`) hangs that one, 52% of the page's width, with its shape made smaller and standing on the plate. No screenshot: the empty outline takes the whole room, on purpose.
+1. **Hero** on the board: "онова за" and the noun at one width, the client or the product's name, pitch, the action, one line of facts. A download says for which systems it is and which file to take (`files`). No Статус when it is "На живо". The cover's shape stands on the edge of the plate below (`baseOf` in `lib/hanging.ts` finds its feet) and the screen may hang a little over it. On a tablet the words and the cover stand side by side, and the cover is never smaller than the same screen on a board (`e2e/motion.spec.ts`); on a wide screen the shape of a window goes on under the words on the left. On a phone a project with a phone capture (`phoneCover`) hangs that one, 52% of the page's width, with its shape made smaller and standing on the plate; a window without one stands straight across the whole width, with no shape behind it. No screenshot: the empty outline takes the whole room, on purpose.
 2. **Plate**: "За какво ти е" for my own work; for a client the first half of its История, Задачата and Какво направих, with "Не е мое" in the next free place.
-3. **Screens** (`screens.tsx`), straight on the board, never in wells: the first is the big one, captions stand in the room the others leave. `screenRows` makes the rows: windows alone, phones up to three. Two phones hang as a pair, 4rem apart, words on the outer sides. On a phone a desktop window hangs larger than the page and runs off its edge; better, give it `onPhone`, a phone's shot of the same page, which takes its place there. The capture that already hangs as the cover on a phone is left out of the row there.
+3. **Screens** (`screens.tsx`), straight on the board, never in wells. `screenRows` makes the rows: windows alone, on the left with their words on the right; phones up to three, all one size on one line, with their words under them. On a phone a phone's screen has its words beside it, and a window the width of the page has them under it; better for a window, give it `onPhone`, a phone's shot of the same page. The capture that already hangs as the cover on a phone is left out of the row there.
 4. **Какво може сега**, client work only. The title comes from the Статус: a site that is not live yet says **Какво ще може**, and its abilities say "ще".
-5. **Още онова за**: three `BoardItem`s, `layout="stack"`, in one row from a tablet up. Then the last word, with a shape standing on the footer: the action again, or "Искаш нещо подобно?" with "Искам сайт".
+5. **Още онова за**: three `BoardItem`s with their shapes, in one row from a tablet up. Then the last word, with a shape standing on the footer: the action again, or "Искаш нещо подобно?" with "Искам сайт".
 
 - **История** is `story` in the project's file, only for client work and instead of `body`. Write only what the client's site or repo shows: no results, no quotes, nothing about how the client felt. Each ability starts with who can do it, in bold.
 - **`StickyCta`** (phones) offers what the page's last word offers: "Отвори" or "Свали", and on a client's page "онова за теб" with "Искам сайт". Something to install on a computer (`type: 'desktop'`) says "За компютъра" there. It watches `[data-cta="hero"]` and `[data-cta="closing"]`, so both must be there.
 - **`Screenshot`** (`components/screenshot.tsx`) is the only way to show a picture. Always give it `sizes`, the width it is really shown at. The files are made before the build, so Vercel's image optimiser, which has a quota, is never asked; ESLint refuses `next/image`.
 - **`waysIn(p)`** (`lib/ways-in.ts`) is the one place that decides between "Отвори" and "Свали", the best first. Another language names the button from `kind`.
-- "Начало" in the breadcrumb goes to `/#<slug>`, the project's own place on the board, so the screen drops onto its outline in view.
+- "Начало" in the breadcrumb goes to `/#<slug>`, the project's own place on the home page, so a screen that flies back lands in view.
 
 ## The index
 
-`/proekti` (`components/index/`): one row per project, clients first. The light shapes and the nouns, all painted to one width, are two straight columns to run down with your eyes. No lines and no table: space parts the rows and the one you point at is painted. "Повече" takes the whole row to the project's page; "Отвори" or "Свали" lies on top. The page ends as a client's page does, with "Искаш нещо подобно?" (`AskForSite`).
+`/proekti` (`components/index/`): one row per project, clients first. The light shapes and the nouns, all painted to one width, are two straight columns to run down with your eyes. No lines and no table: space parts the rows and the one you point at is painted. "Повече" takes the whole row to the project's page; "Отвори" or "Свали" lies on top. Under the rows stands **Какво ново** (`whats-new.tsx`): at most four dated lines from `news`, none older than 90 days, so the page is built again once a day (`revalidate`). The page ends as a client's page does, with "Искаш нещо подобно?" (`AskForSite`).
 
 ## Type
 
@@ -103,8 +106,8 @@ Every project names a `silhouette` from `src/lib/silhouettes.ts`. A new project 
 
 - They are **one pair**: hreflang on both and in the sitemap (`languagesOf` in `lib/seo.ts`). The home page is outside it on purpose, so an English phone in Bulgaria still gets the apps.
 - `<Html>` (`components/language.tsx`) sets `lang` on the document from the path. Anything Bulgarian on `/en` carries `lang="bg"`; a test looks for what does not.
-- `/en` says about a project only what is in its own `en`: what it is the thing for, one honest line, the client's name in Latin letters, and what its picture shows (`alt`, and `altOnPhone` for the phone capture). A test asks every client with a cover for them.
-- `PaintedName`: a name on two lines of one width, solved on the server. `Proof`: a hanging with words under it. `Entry`: "онова за" as a dictionary has it, beside the shape of the thing its example asks for. That shape is never named and is no project's, so it is not in `lib/silhouettes.ts`.
+- `/en` says about a project only what is in its own `en`: what it is the thing for, one honest line, the client's name in Latin letters, and what its picture shows (`alt`). A test asks every client with a cover for them.
+- `PaintedName`: a name on two lines of one width, solved on the server. `Proof`: a screenshot with words under it, straight; `hung` on its shape for the one beside the name. `Entry`: "онова за" as a dictionary has it, beside the shape of the thing its example asks for. That shape is never named and is no project's, so it is not in `lib/silhouettes.ts`.
 - Each has its own `opengraph-image.tsx`, with his name. The letters behind “Искам сайт” and “Write to me” (`lib/contact.ts`) are the visitor's own: stems to finish, never questions put to him.
 - No portrait and nothing instead of one. The name, the work and the first person do it.
 
@@ -158,12 +161,12 @@ The pages you use or read. `src/components/board/sheet.module.css` is their one 
 Motion explains the board. Transform and opacity only, except one word that opens to its width. Tokens: `--dur-press`, `--dur-hover`, `--dur-hang`, `--ease-out` and the one spring, `--spring`.
 
 1. **Lift and hang.** A screen carries `cover-<slug>` through a page change: `lift` onto its page, `drop` back on its outline (durations in `globals.css`). `board/flight.ts` puts one `transform` of its own in place of the browser's animation of that name (changing its keyframes does not hold in Chromium): the screen comes off its nail, is straight for the middle third, comes to the new nail from above, drops onto it and swings to rest. The compositor plays it, so a busy page does not stop it. Nobody waits for it: a scroll or a press sets the screen down at once, and a press on the header or the drawer's tab, which are pictures meanwhile, is made again.
-   - It is never smaller where it lands. `.measured` in `project.module.css` sizes the cover after the largest place a screen hangs (the hero's stage, the first client on the home page) and gives the plate below the room the cover hangs over. Make a screen larger somewhere and `e2e/motion.spec.ts` tells you to make the cover larger.
-   - It is one picture all the way: whatever hangs a project on a phone hangs its `phoneCover` (the board, its own page, `Proof`), so the screen only grows or shrinks.
-   - Only the project whose link you press, or whose page you leave, flies (`board/cover-owner.tsx`). The other screens the two pages share get no picture of their own, so nothing crosses over it.
+   - It is never smaller where it lands. `.measured` in `project.module.css` sizes the cover after the largest place a screen hangs (the hero, the client work on the home page, `Proof`) and gives the plate below the room the cover hangs over. Make a screen larger somewhere and `e2e/motion.spec.ts` tells you to make the cover larger.
+   - It is one picture all the way: the hero and the project's own page hang the same `phoneCover` on a phone, so the screen only grows or shrinks.
+   - Only the project whose link you press, or whose page you leave, flies (`board/hung-screen.tsx`). The other screens the two pages share get no picture of their own, so nothing crosses over it.
    - The page that was left fades in 130ms on top of the new one, which fades in live from under it (`src/app/template.tsx`). The old picture is the browser's one screenful of the root, which React hides and `globals.css` shows. Never wrap a page in a `<ViewTransition>`: the browser would photograph all of it. `page-in` starts at 0.01, not 0, or the screen in the air is empty.
    - The browser's Back button does not animate. Between pages with no screen in common the new page only fades in.
-2. **The blank.** On the home page the first screen drops onto its outline once and its noun springs open. Then nothing moves until you pick a shape. The pick is remembered while the tab is open, and coming back shows it already hung.
+2. **The first hang.** On the home page the example's screen drops onto its outline once, in CSS (`hero.module.css`). Then nothing moves by itself.
 3. **Pointing** at a hanging with a mouse lets it swing from its top edge, once (`board/nail.tsx`). It is let go, not held: leaving does not stop it, and it cannot be started over while it swings. It is an animation started by `pointerenter`, never `:hover`, which would drop it in one frame.
 4. **Pressing** a control moves it into its shadow.
 
@@ -171,17 +174,17 @@ Never: reveal on scroll, loops, autoplay, motion on blocks of text. Every `trans
 
 ### Forced colours
 
-Windows high contrast takes our paints and shadows away. Buttons get an edge, a shape on the board becomes an outline, and the picked shape on the hero keeps its bar in `Highlight`. Look with `forcedColors: 'active'` in Playwright.
+Windows high contrast takes our paints and shadows away. Buttons get an edge, a shape on the board becomes an outline. Look with `forcedColors: 'active'` in Playwright.
 
 ### View transition names
 
-| Name                 | On                                              |
-| -------------------- | ----------------------------------------------- |
-| `cover-<slug>`       | the screen of a `Hanging` (set by `HungScreen`) |
-| `site-header`        | the header, so a lifted screen passes under it  |
-| `app-drawer-trigger` | the app drawer's tab, for the same reason       |
+| Name                 | On                                                              |
+| -------------------- | --------------------------------------------------------------- |
+| `cover-<slug>`       | the screen of a `Hanging` or `FlatScreen` (set by `HungScreen`) |
+| `site-header`        | the header, so a lifted screen passes under it                  |
+| `app-drawer-trigger` | the app drawer's tab, for the same reason                       |
 
-A name must be unique on a page: one hanging per project, and never one for the project whose page it is beside its cover. The home page hangs a project twice, on the hero and on the board, so `<CoverOwner>` (`board/cover-owner.tsx`) wraps both and lends the name to the hero when its link is pressed.
+A name must be unique on a page: one hanging per project, and never one for the project whose page it is beside its cover. The home page shows no screen twice: the hero has an app's, За клиенти has the clients', and the apps under them are shapes.
 
 ## Before you ship a page
 

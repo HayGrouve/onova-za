@@ -4,8 +4,8 @@ import { Screenshot } from '@/components/screenshot'
 import { measure } from '@/lib/hanging'
 import type { Project, Shot } from '@/lib/project-schema'
 
-import { HungScreen } from './cover-owner'
 import styles from './hanging.module.css'
+import { HungScreen } from './hung-screen'
 import { Nail } from './nail'
 import { Silhouette } from './silhouette'
 
@@ -47,8 +47,8 @@ export function Hanging({
   // The width of the screenshot itself, for the browser to pick a file.
   sizes: string
   // Where this one stands, for the lift from the board to a project's page:
-  // `board` in a list, `stage` on the hero, `cover` on the project's page.
-  role?: 'board' | 'stage' | 'cover'
+  // `board` anywhere but on the project's own page, where it is the `cover`.
+  role?: 'board' | 'cover'
   // What hangs in place of the cover on a phone, and how wide it gets.
   phone?: { shot: Shot; sizes: string }
   eager?: boolean

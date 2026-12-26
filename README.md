@@ -46,7 +46,7 @@ Nothing else: the project is on the home page, the index, in related projects, t
 
 `hue` (OKLCH degrees, anything outside 270 to 320) is the allowed one farthest from every other project's (`scripts/pick-hue.mjs`), and every allowed hue keeps its contrast, so change it only if you like.
 
-How it hangs on the home page comes from the data: `silhouette` is its painted outline, `cover` puts a screen on it, `cover.frame` says how much room it takes (on a phone a desktop window is too small to read, so hang a phone capture there instead: `onPhone` on the `cover`, or `hangsOnPhone: true` on one of its `screens`), and `owner` decides between За клиенти and Приложения. The rest is `src/lib/board.ts`. The order in `src/content/registry.ts` is the order everywhere.
+How it stands on the home page comes from the data: `owner` decides between За клиенти and Моите приложения. Client work shows its `cover`, a straight desktop screenshot; an app shows its `silhouette`, and its `cover` hangs on its own page. `cover.frame` says how much room a screenshot takes. An app's desktop window is too small to read on a phone, so its page can hang a phone capture there instead: `onPhone` on the `cover`, or `hangsOnPhone: true` on one of its `screens`. The order in `src/content/registry.ts` is the order everywhere, and the first app with a screenshot hangs in the hero.
 
 Slugs use the official Bulgarian transliteration (`kuhnyata`, not `kuhnqta`); a product's own Latin name wins (`dictum`).
 

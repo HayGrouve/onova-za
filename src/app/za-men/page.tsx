@@ -6,7 +6,6 @@ import { Entry } from '@/components/about/entry'
 import { PaintedName } from '@/components/about/painted-name'
 import { Proof } from '@/components/about/proof'
 import { Plate } from '@/components/board/plate'
-import { Silhouette } from '@/components/board/silhouette'
 import { JsonLd } from '@/components/json-ld'
 import { buttonVariants } from '@/components/ui/button'
 import { STATUSES } from '@/content/taxonomy'
@@ -32,9 +31,9 @@ const lastUpdate =
     .sort()
     .at(-1) ?? '2026-10-05'
 
-// The client work comes from the registry: the first one hangs beside the
-// name, the rest beside what I say about them.
-const [first, ...rest] = clientProjects
+// One piece of client work hangs beside the name, the first in the registry.
+// All of it is on the home page, one link away.
+const [first] = clientProjects
 
 export default function AboutPage() {
   const { author } = site
@@ -74,7 +73,7 @@ export default function AboutPage() {
           <Proof
             as="div"
             project={first}
-            eager
+            hung
             sizes="(min-width: 90rem) 520px, (min-width: 40rem) 37vw, 66vw"
             className={styles.lead}
           >
@@ -82,29 +81,21 @@ export default function AboutPage() {
           </Proof>
         )}
 
-        <section aria-labelledby="za-klienti" className={styles.clients}>
-          <div className={styles.clientsText}>
-            <h2 id="za-klienti" className={styles.heading}>
-              Сайт, който върши работа
-            </h2>
+        <section aria-labelledby="za-klienti" className={styles.work}>
+          <h2 id="za-klienti" className={styles.heading}>
+            Сайт, който върши работа
+          </h2>
+          <div>
             <p>
               Винаги започвам с въпроса какво трябва да могат да направят хората
               на сайта ти: да си подредят поръчка, да поискат оферта или да
               намерят нужната бланка. Структурата и визията се градят около
               това.
             </p>
+            <Link href={`${paths.home()}#za-klienti`} className={styles.more}>
+              Виж сайтовете за клиенти
+            </Link>
           </div>
-          <ul className={styles.proofs}>
-            {rest.map((p) => (
-              <Proof
-                key={p.slug}
-                project={p}
-                sizes="(min-width: 90rem) 340px, (min-width: 64rem) 24vw, (min-width: 40rem) 32vw, 45vw"
-              >
-                <ClientWords project={p} />
-              </Proof>
-            ))}
-          </ul>
         </section>
       </div>
 
@@ -114,21 +105,6 @@ export default function AboutPage() {
         usage={<i>разг.</i>}
         meaning="Това, което казваш, когато не помниш името на нещо, но знаеш за какво служи."
         example="„Дай ми онова за отваряне на бутилки.“"
-        after={
-          <ul className={styles.rack}>
-            {projects.map((p) => (
-              <li key={p.slug}>
-                <Link href={paths.project(p.slug)}>
-                  <Silhouette name={p.silhouette} />
-                  <span>
-                    <span className="sr-only">онова за </span>
-                    {p.za}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        }
       >
         <p>
           Приех израза буквално: вместо да измислям помпозни имена, кръщавам

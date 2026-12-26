@@ -20,7 +20,7 @@ Synthesis of `docs/research/01` to `05`. The December 2026 redesign, `docs/redes
 
 | Path                 | Page    | Notes                                                                                                                                        |
 | -------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                  | Library | Hub: "онова за ___" over real screenshots, then every project on a Рафт: С един Акаунт, Без Вход, За компютъра, За клиенти.                  |
+| `/`                  | Library | Hub, in one line down the page: who and what with one hung example, За клиенти (screenshots), Моите приложения (shapes), how to write.       |
 | `/proekti`           | Index   | Dense table of every project: за-phrase, name, status, type, years, domain. Doubles as the owner's dashboard. `CollectionPage` + `ItemList`. |
 | `/proekti/[slug]`    | Project | One page per project, own or client.                                                                                                         |
 | `/za-men`            | About   | Short. Who, what, why "онова за", profiles, contact. `ProfilePage`.                                                                          |

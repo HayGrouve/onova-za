@@ -3,34 +3,34 @@ import type { Project } from '@/lib/project-schema'
 
 import styles from './home.module.css'
 
-const ID = 'za-klienti'
-
-// The work for clients, before anything of my own: the first one as large as
-// the board allows, the rest side by side.
-export function Clients({ projects }: { projects: readonly Project[] }) {
+// The work for clients, before anything of my own: what each site looks like,
+// all in one size, side by side.
+export function Clients({
+  id,
+  projects,
+}: {
+  id: string
+  projects: readonly Project[]
+}) {
   if (projects.length === 0) return null
   return (
     <section
-      id={ID}
-      aria-labelledby={`${ID}-title`}
-      className={`shell ${styles.section} ${styles.clientsGrid}`}
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={`shell ${styles.section}`}
     >
-      <h2 id={`${ID}-title`} className={styles.heading}>
-        За клиенти
-      </h2>
+      <div className={styles.head}>
+        <h2 id={`${id}-title`} className={styles.heading}>
+          За клиенти
+        </h2>
+        <p>Сайтове, които направих по поръчка.</p>
+      </div>
       <ul className={styles.clients}>
-        {projects.map((p, i) => (
+        {projects.map((p) => (
           <BoardItem
             key={p.slug}
             project={p}
-            large
-            first={i === 0}
-            layout={i === 0 ? 'side' : 'under'}
-            sizes={
-              i === 0
-                ? '(min-width: 90rem) 670px, (min-width: 64rem) 41vw, 48vw'
-                : undefined
-            }
+            screenSizes="(min-width: 90rem) 420px, (min-width: 64rem) 29vw, (min-width: 40rem) 44vw, 90vw"
           />
         ))}
       </ul>
