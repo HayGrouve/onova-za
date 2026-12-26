@@ -77,6 +77,33 @@ test('the policy keeps the page out of frames and plugins', () => {
   )
 })
 
+// Chrome warns about a feature it does not know, in the header itself. This
+// is not in watchConsole: the warning has no URL, so there a frame of
+// Clerk's or of Vercel's toolbar would count as ours. Every route sends the
+// same header, so one page is enough.
+test('Chrome knows every feature in the permissions policy', async ({
+  page,
+}) => {
+  const warnings: string[] = []
+  page.on('console', (message) => {
+    if (message.text().startsWith('Error with Permissions-Policy header')) {
+      warnings.push(message.text())
+    }
+  })
+  // Keeps the toolbar's frame off a preview (BASE_URL).
+  await page.route('https://vercel.live/**', (route) => route.abort())
+  await page.goto('/')
+  expect(warnings).toEqual([])
+})
+
+// Chrome dropped the Topics API. An older Chromium, like the one in CI, may
+// still know the feature and not warn about it.
+test('the permissions policy leaves browsing-topics out', () => {
+  const policy = securityHeaders.find(({ key }) => key === 'Permissions-Policy')
+  expect(policy?.value).toContain('camera=()')
+  expect(policy?.value).not.toContain('browsing-topics')
+})
+
 test('the public pages load with a clean console', async ({ page }) => {
   const problems = watchConsole(page)
   for (const path of publicPages) {
