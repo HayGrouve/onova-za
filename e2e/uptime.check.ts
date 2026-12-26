@@ -35,6 +35,10 @@ for (const path of publicPages) {
     )
     expect(html.match(/<html\b[^>]*\slang="([^"]*)"/)?.[1]).toBe(langOf(path))
     expect([...html.matchAll(/<h1[\s>]/g)]).toHaveLength(1)
+    // Each page names its own address, so another page served here shows.
+    const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1]
+    expect(canonical, 'canonical').toBeDefined()
+    expect(new URL(canonical!).href).toBe(`https://onovaza.com${path}`)
   })
 }
 
@@ -44,6 +48,7 @@ for (const path of publicPages) {
 for (const path of ['/', projectPages[0], '/vhod', '/akaunt', '/favicon.ico']) {
   test(`${path} sends the security headers`, async ({ request }) => {
     const response = await request.get(path, { maxRedirects: 0, timeout })
+    expect(response.status()).toBe(200)
     const headers = response.headers()
     for (const { key, value } of securityHeaders) {
       expect(headers[key.toLowerCase()], key).toBe(value)
