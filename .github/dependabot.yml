@@ -19,11 +19,27 @@ updates:
       clerk:
         patterns:
           - '@clerk/*'
+      # Minor and patch only, so a major update that breaks something comes
+      # as its own PR and does not hold back the rest of the group.
+      # @playwright/test also gets its own PR. Its version must match the
+      # image tag in the workflows, which Dependabot does not change here:
+      # that PR fails until the new tag is added to it by hand.
       dev-tooling:
         dependency-type: development
         exclude-patterns:
           - eslint-config-next
           - '@clerk/*'
+          - '@playwright/test'
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # The types follow the Node version in .nvmrc. When that moves to a new
+      # major, move @types/node by hand in the same commit; this rule then
+      # holds it there.
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
   - package-ecosystem: github-actions
     directory: /
     schedule:
