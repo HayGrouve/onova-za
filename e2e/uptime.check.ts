@@ -7,10 +7,17 @@ import { origins } from './origins'
 import { langOf, projectPages, publicPages } from './pages'
 
 // Production, once a day. A failed run is the alert: GitHub emails the owner.
+// What it should be comes from the code that is checked out: `main` in the
+// daily run. After an Instant Rollback on Vercel the run can fail until `main`
+// matches production again.
+
+// For the checks without a browser. A healthy host answers in under a second,
+// so a silent one should not take the 30 seconds a test may.
+const timeout = 10_000
 
 for (const origin of origins) {
   test(`${origin} answers 200`, async ({ request }) => {
-    const response = await request.get(origin)
+    const response = await request.get(origin, { timeout })
     expect(response.status()).toBe(200)
   })
 }
@@ -19,7 +26,7 @@ for (const origin of origins) {
 // server sends is what a visitor gets. A redirect is a failure too.
 for (const path of publicPages) {
   test(`${path} is the page it should be`, async ({ request }) => {
-    const response = await request.get(path, { maxRedirects: 0 })
+    const response = await request.get(path, { maxRedirects: 0, timeout })
     expect(response.status()).toBe(200)
     // Scripts carry the page's data, which may quote a tag.
     const html = (await response.text()).replace(
@@ -36,7 +43,7 @@ for (const path of publicPages) {
 // environment; tests/uptime.test.ts checks this run expects production's.
 for (const path of ['/', projectPages[0], '/vhod', '/akaunt', '/favicon.ico']) {
   test(`${path} sends the security headers`, async ({ request }) => {
-    const response = await request.get(path, { maxRedirects: 0 })
+    const response = await request.get(path, { maxRedirects: 0, timeout })
     const headers = response.headers()
     for (const { key, value } of securityHeaders) {
       expect(headers[key.toLowerCase()], key).toBe(value)
@@ -52,6 +59,7 @@ for (const path of ['/', `${projectPages[0]}?c=1&d=2`]) {
   }) => {
     const response = await request.get(`https://onova-za.vercel.app${path}`, {
       maxRedirects: 0,
+      timeout,
     })
     expect(response.status()).toBe(308)
     // Compared as a URL: a bare origin may come without its trailing slash.
@@ -71,6 +79,7 @@ for (const [name, origin] of Object.entries(deletionHooks)) {
     const response = await request.post(`${origin}/clerk/webhook`, {
       data: '{}',
       maxRedirects: 0,
+      timeout,
     })
     expect(response.status()).toBe(400)
   })

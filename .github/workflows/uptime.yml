@@ -1,9 +1,11 @@
 name: Uptime
 
-# Once a day against production: Вход shows Clerk's sign-in form,
-# clerk.onovaza.com and every project subdomain answer 200, and every Акаунт
-# project still listens for deleted accounts. A failed run is the alert:
-# GitHub emails the owner.
+# Once a day against production: every public page answers with its heading
+# and language, the security headers are the ones in next.config.ts,
+# onova-za.vercel.app answers 308 to the domain, Вход shows Clerk's sign-in
+# form, clerk.onovaza.com and every project subdomain answer 200, and every
+# Акаунт project still listens for deleted accounts. A failed run is the
+# alert: GitHub emails the owner.
 on:
   schedule:
     - cron: '17 5 * * *'
