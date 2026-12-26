@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 
 import { ProjectIndex } from '@/components/index/project-index'
+import { WhatsNew } from '@/components/index/whats-new'
 import { JsonLd } from '@/components/json-ld'
 import { AskForSite } from '@/components/project/closing'
 import { OWNERS } from '@/content/taxonomy'
+import { recentNews } from '@/lib/news'
 import { paths } from '@/lib/paths'
-import { clientProjects, ownProjects } from '@/lib/projects'
+import { clientProjects, ownProjects, projects } from '@/lib/projects'
 import { collectionGraph, pageMeta } from '@/lib/seo'
 
 // The page says in its lede what it promises in search results.
@@ -17,6 +19,10 @@ export const metadata: Metadata = pageMeta({
   title: 'Всички проекти',
   description: DESCRIPTION,
 })
+
+// Built again at most once a day, so a line in Какво ново that has turned 90
+// days old goes away without a deploy.
+export const revalidate = 86400
 
 // In the order of the home page: work for others first.
 const groups = [
@@ -39,6 +45,7 @@ export default function ProjectsPage() {
       {groups.map((g) => (
         <ProjectIndex key={g.id} id={g.id} title={g.title} projects={g.items} />
       ))}
+      <WhatsNew news={recentNews(projects, new Date())} />
       <AskForSite heading="Трябва ти сайт?" />
     </main>
   )

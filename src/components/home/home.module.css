@@ -1,308 +1,92 @@
-/* The home page under the hero. One continuous board, broken once by the
-   plate that says what I can make for you. Its end is closing.module.css. */
+/* The home page under the hero, one thing after another: the work for
+   clients on the board, my own apps on a plate, and how to write to me. Every
+   section starts the same way, on the left: what it is, in a word and in a
+   sentence. */
 
 .section {
-  padding-top: clamp(1.25rem, 3vw, 2.5rem);
+  padding-block: clamp(3rem, 7vw, 6rem);
 }
-
-/* Far below the first screen. The browser lays it out when it comes near and
-   not before the first picture, which is nearly half of the first layout.
-   Links to a place in it, the search in the page and a screen on its way back
-   (board/hanging.tsx) still find it. --tall is about how tall it is, so the
-   scrollbar is right from the start; shapes may run this far past the edge. */
-.later {
-  content-visibility: auto;
-  contain-intrinsic-height: auto var(--tall);
-  overflow-clip-margin: 12rem;
+.head > p {
+  max-width: 34rem;
+  margin-top: 0.75rem;
+  font-size: clamp(1.125rem, 1.4vw, 1.25rem);
+  line-height: 1.4;
+  hyphens: manual;
 }
-
-.heading {
-  max-width: 14em;
+.heading,
+.question {
   margin-left: -0.05em;
   font-family: var(--font-display), var(--font-text), sans-serif;
-  font-size: min(
-    11vw,
-    clamp(1.75rem, 9vw, max(2.2rem, min(1rem + 3vw, 3.25rem)))
-  );
   font-weight: 800;
   font-stretch: 84%;
   line-height: 1.04;
+}
+.heading {
+  font-size: min(11vw, clamp(1.875rem, 1rem + 3.4vw, 3.5rem));
 }
 
 /* ------------------------------------------------------------ За клиенти */
 
 .clients {
   display: grid;
-  gap: 1.5rem;
-  margin-top: 0.5rem;
+  gap: 2.75rem;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
 }
-/* On a phone the first screen rises beside the heading. */
-@media (max-width: 39.99rem) {
-  .clients {
-    margin-top: -1.25rem;
-  }
-  /* Over the shape that comes up with it. */
-  .clientsGrid > .heading {
-    position: relative;
-    z-index: 1;
-    justify-self: start;
-  }
-  /* However large the text, its words stay clear of the heading. */
-  .clients > :first-child > :last-child {
-    align-self: end;
-    padding-top: 2.25rem;
-  }
-}
-
-/* The first one is as large as the board allows, with the heading in the
-   room above its words; the rest stand side by side. The heading starts well
-   past the middle, clear of the app drawer's tab on the first screen. */
-@media (min-width: 40rem) {
-  .clientsGrid {
+/* A tablet has no room for three: the words stand beside each screen. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .clients > li {
     display: grid;
-    grid-template-columns: minmax(0, 14fr) minmax(0, 8fr);
-    column-gap: clamp(1rem, 2vw, 2rem);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3rem);
   }
-  .clientsGrid > .heading {
-    grid-area: 1 / 2;
-    align-self: start;
-  }
-  .clients {
-    grid-area: 1 / 1 / 2 / 3;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: end;
-    gap: 1rem clamp(2rem, 4vw, 4rem);
+  .clients > li > :last-child {
     margin-top: 0;
   }
-  .clients > :first-child {
-    grid-column: 1 / -1;
-  }
 }
-@media (min-width: 40rem) and (max-width: 63.99rem) {
-  /* In two lines, over the noun it is bigger than. */
-  .clientsGrid {
-    --heading: min(6vw, 3.75rem);
-  }
-  .clientsGrid > .heading {
-    width: min-content;
-    font-size: var(--heading);
-  }
+@media (min-width: 64rem) {
   .clients {
-    gap: 0.25rem clamp(1.75rem, 11vw - 2.5rem, 3.75rem);
-  }
-  .clients > :first-child {
-    --lead: minmax(0, 14fr) minmax(0, 8fr);
-    grid-template-columns: var(--lead);
-    align-items: end;
-  }
-  .clients > :first-child > :first-child {
-    --off: 2rem;
-  }
-  .clients > :first-child > :last-child {
-    margin-top: calc(var(--heading) * 2.08 + 2rem);
-  }
-  /* The screens on one line and the words from the next. */
-  .clients > :not(:first-child) {
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-  }
-  .clients > :not(:first-child) > :last-child {
-    --noun-most: 16rem;
-    align-self: start;
-  }
-  /* The work for clients speaks louder than my own. */
-  .board {
-    --noun-most: 14.5rem;
-  }
-}
-@media (min-width: 64rem) {
-  .clientsGrid {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  }
-  .clientsGrid > .heading {
-    font-size: clamp(2.5rem, 5vw, 4.5rem);
-  }
-  .clients > :first-child {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: start;
-  }
-  /* Its words follow the heading; on a big screen the shape below comes up to
-     them. */
-  .clients > :first-child > :last-child {
-    margin-top: clamp(5.5rem, 9.5vw, 8.5rem);
-  }
-}
-
-@media (min-width: 80rem) {
-  .clients > :nth-child(3) {
-    margin-top: -8rem;
-  }
-}
-
-/* ----------------------------------------------------- Какво мога (plate) */
-
-.plate {
-  --tall: 49rem;
-  margin-top: clamp(1.25rem, 3vw, 2.5rem);
-  padding-block: clamp(1.25rem, 3vw, 2.5rem);
-}
-
-.jobsGrid {
-  display: grid;
-  gap: 1rem;
-}
-
-.jobs {
-  display: grid;
-  gap: 0.75rem;
-}
-.job {
-  display: grid;
-  grid-template-columns: 3.25rem minmax(0, 1fr);
-  gap: 0.75rem;
-}
-.jobShape {
-  width: 100%;
-  height: 3.25rem;
-  color: light-dark(var(--board), #1d5a86);
-}
-.jobTitle {
-  font-size: 1.125rem;
-  font-weight: 800;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.jobText {
-  hyphens: manual;
-  max-width: 30rem;
-  margin-top: 0.25rem;
-  line-height: 1.45;
-}
-.proof {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  /* A full touch, in the room of one line. */
-  margin-block: -0.375rem -0.625rem;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.25em;
-}
-.proof:hover {
-  text-decoration-thickness: 4px;
-}
-
-@media (max-width: 39.99rem) {
-  .jobText {
-    font-size: 0.9375rem;
-    line-height: 1.4;
-  }
-}
-
-.how p {
-  max-width: 34rem;
-  margin-block: 0.375rem 1rem;
-  line-height: 1.5;
-}
-/* The button opens a letter. Without a mail program nothing happens, so the
-   address stands beside it. */
-.ask {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1.5rem;
-}
-.ask .email {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-weight: 700;
-}
-.email:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.25em;
-}
-
-/* The heading over how it goes on the left, the jobs on the right. */
-@media (min-width: 40rem) {
-  .jobsGrid {
-    grid-template-columns: minmax(min(15rem, 45%), 2fr) minmax(0, 3fr);
-    grid-template-rows: auto 1fr;
-    gap: 1.25rem clamp(1.5rem, 5vw, 3.5rem);
-  }
-  .jobs {
-    grid-area: 1 / 2 / 3 / 3;
-    gap: 0.75rem;
-  }
-  .job {
-    grid-template-columns: min(11vw, 6rem) minmax(0, 1fr);
-    align-items: center;
-    gap: 1.25rem;
-  }
-  .jobShape {
-    height: min(10vw, 5.5rem);
-  }
-  .jobTitle {
-    font-size: 1.25rem;
-  }
-  .how {
-    align-self: end;
-  }
-}
-
-@media (min-width: 64rem) {
-  .jobsGrid {
-    grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
-    gap: 2rem clamp(3rem, 6vw, 6rem);
-  }
-  .jobs {
-    gap: 1.25rem;
-  }
-  .job {
-    grid-template-columns: 8.5rem minmax(0, 1fr);
-    gap: 2rem;
-  }
-  .jobShape {
-    height: 7.75rem;
-  }
-  .jobTitle {
-    font-size: 1.5rem;
-  }
-  .jobText,
-  .how p {
-    font-size: 1.125rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem clamp(1.5rem, 4vw, 3rem);
   }
 }
 
 /* ------------------------------------------------------------ Приложения */
 
+.plate {
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
 .apps {
-  /* A link here stops right under the header, with no strip of the plate. */
-  scroll-margin-top: -1rem;
-  --tall: 122rem;
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(1.75rem, 3.5vw, 3rem);
+}
+@media (min-width: 40rem) {
+  .apps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem clamp(1.5rem, 4vw, 3.5rem);
+  }
+}
+@media (min-width: 75rem) {
+  .apps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
-.appsHead {
-  display: grid;
-  gap: 0.375rem;
-}
 .akaunt {
   max-width: 40rem;
-  line-height: 1.4;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  line-height: 1.45;
+  color: var(--muted-foreground);
 }
 .akauntLink {
-  display: inline-flex;
-  align-items: center;
   position: relative;
-  min-height: 1.75rem;
   font-weight: 800;
+  color: var(--foreground);
   text-decoration: underline;
-  text-decoration-thickness: 3px;
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.25em;
 }
-
 /* 44px to touch, in the room of its line. */
 .akauntLink::after {
   content: '';
@@ -313,109 +97,62 @@
   translate: -50% -50%;
 }
 
-.board {
-  display: grid;
-  gap: 1.5rem;
+/* --------------------------------------------------------------- the ask */
+
+.contact {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+.question {
+  max-width: 12em;
+  font-size: min(11vw, clamp(2rem, 1rem + 4.4vw, 4.5rem));
+}
+.phrase {
+  white-space: nowrap;
+}
+.offer,
+.how {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  font-size: clamp(1.125rem, 1.4vw, 1.25rem);
+  line-height: 1.5;
+  hyphens: manual;
+}
+.how {
   margin-top: 0.75rem;
 }
-
-/* Two columns, each as wide as makes both end on one line (lib/board.ts). */
-@media (min-width: 40rem) and (max-width: 74.99rem) {
-  .plate {
-    --tall: 27rem;
-  }
-  .apps {
-    --tall: calc(76rem + 70vw);
-  }
-  .appsHead {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 0.375rem 2rem;
-  }
-  .akaunt {
-    flex: 1 1 14rem;
-  }
-  .appsHead .heading {
-    font-size: clamp(2.5rem, 6.25vw, 3.75rem);
-  }
-  .board {
-    --gap: clamp(1.75rem, 16vw - 4.25rem, 5.25rem);
-    grid-template-columns: repeat(60, minmax(0, 1fr));
-    align-items: end;
-    gap: 0.5rem 0;
-    margin: 1rem calc(var(--gap) / -2) 0;
-  }
-  .board > li {
-    grid-row: var(--row);
-    grid-column: var(--narrow);
-    padding-inline: calc(var(--gap) / 2);
-  }
-  /* No shape rises over its words, so it keeps its own distance. */
-  .board > [data-kind='bare'] {
-    align-self: start;
-    margin-top: 1rem;
-  }
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.75rem;
+  margin-top: 1.75rem;
 }
-@media (min-width: 58rem) and (max-width: 74.99rem) {
-  .apps {
-    --tall: calc(27.5rem + 135vw);
-  }
-  .board {
-    --gap: 3rem;
-  }
-  .board > li {
-    grid-column: var(--roomy);
-  }
+.email {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
 }
-
+.email:hover {
+  text-decoration-thickness: 4px;
+}
+/* Only where there is room for it beside the words. */
+.box {
+  display: none;
+  position: absolute;
+  z-index: -1;
+  right: max(clamp(1.25rem, 4vw, 2.5rem), env(safe-area-inset-right, 0px));
+  bottom: -1px;
+  width: clamp(14rem, 24vw, 22rem);
+  color: var(--contour);
+}
 @media (min-width: 64rem) {
-  .plate {
-    --tall: 28rem;
-  }
-}
-
-@media (min-width: 75rem) {
-  .apps {
-    --tall: min(37rem + 94vw, 122rem);
-  }
-  .appsHead {
-    gap: 0.75rem;
-  }
-  .appsHead .heading {
-    font-size: clamp(2.5rem, 5vw, 4.5rem);
-  }
-  /* Beside the roof of the house on a big screen, clear of it on a small. */
-  .akaunt {
-    max-width: min(44vw, 42rem);
-    font-size: 1.0625rem;
-  }
-  .apps[data-tucked] {
-    display: grid;
-  }
-  .apps[data-tucked] > .appsHead {
-    grid-area: 1 / 1;
-    align-self: start;
-    justify-self: start;
-    /* The board shares this cell and would take the mouse from Вход. */
-    position: relative;
-    z-index: 1;
-  }
-  .apps[data-tucked] > .board {
-    grid-area: 1 / 1;
-    margin-top: 0;
-  }
-  /* Every row's shares add up to one, so its items fill it. */
-  .board {
-    --gap: clamp(1.5rem, 2.8vw, 2.5rem);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 0.5rem 0;
-    margin: 2rem calc(var(--gap) / -2) 0;
-  }
-  .board > li {
-    width: calc(100% * var(--share) - 0.1px);
-    padding-inline: calc(var(--gap) / 2);
+  .box {
+    display: block;
   }
 }

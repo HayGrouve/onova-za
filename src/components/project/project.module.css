@@ -184,6 +184,30 @@
   }
 }
 
+/* A window on a phone is only read when it is as wide as the page, so it
+   stands there as it does on the home page: straight, with no shape. */
+@media (max-width: 39.99rem) {
+  .measured:not([data-frame='phone'], [data-frame='none'], [data-phone]) {
+    --over: 0;
+  }
+  .cover:not([data-frame='phone'], [data-frame='none'], [data-phone]) {
+    > div {
+      aspect-ratio: auto;
+      margin: 0 0 2rem;
+    }
+    > div > div {
+      position: static;
+      width: 100%;
+    }
+    [data-shape] {
+      display: none;
+    }
+    [data-screen] {
+      rotate: none;
+    }
+  }
+}
+
 /* A tablet, as on the home page: the name over all of it, the words under it
    on the left, and on the right the cover on the edge of the plate. The shape
    of a window goes on under the words. */
@@ -386,8 +410,8 @@
 }
 
 /* --------------------------------------------------------------- screens
-   Straight on the board. On a phone the first one is the big one and the
-   rest take turns at the sides, with their words in the room beside them. */
+   Straight on the board, all of a kind in one size and in one place, so the
+   eye goes down or across them and nowhere else. */
 
 .screens {
   display: grid;
@@ -455,162 +479,46 @@
   margin-top: 1rem;
 }
 
+/* On a phone every screen stands on the left with its words beside it, and a
+   window over its words. */
 @media (max-width: 39.99rem) {
-  /* A desktop window is too small to read here, so the first one is hung
-     larger and runs off the board. */
-  .window:first-child .shotScreen {
-    width: 132%;
-  }
   .phones .shot {
     display: flex;
-    align-items: end;
-    gap: 1.125rem;
+    align-items: start;
+    gap: 1.25rem;
   }
   .phones .shotScreen {
     width: 60%;
-    margin-inline: -0.5rem 0;
-  }
-  .phones .shot:nth-child(even) {
-    flex-direction: row-reverse;
-  }
-  .phones .shot:nth-child(even) .shotScreen {
-    margin-inline: 0 -0.375rem;
   }
   .phones .caption {
     min-width: 0;
     font-size: 1rem;
   }
-  .phones:first-child .shot:first-child {
-    display: block;
-  }
-  .phones:first-child .shot:first-child .shotScreen {
-    width: 80%;
-    margin: 0;
-  }
-  .phones:first-child .shot:first-child .caption {
-    margin-top: 1rem;
-  }
 }
 
-@media (min-width: 40rem) and (max-width: 63.99rem) {
+/* From a tablet up the phones of a row are all one size, on one line, with
+   their words under them. */
+@media (min-width: 40rem) {
   .phones {
-    grid-template-columns: 1.25fr 1fr 1fr;
-    column-gap: 1.75rem;
-  }
-  .phones[data-count='2'] {
-    grid-template-columns: 1.25fr 1fr;
-    column-gap: 4rem;
-    padding-inline: 2rem;
-  }
-  .phones[data-count='1'] {
-    grid-template-columns: 20rem;
+    grid-template-columns: repeat(3, minmax(0, 19rem));
+    column-gap: clamp(1.75rem, 5vw, 5rem);
   }
   .phones .caption {
-    margin-top: 1rem;
+    margin-top: 1.25rem;
   }
-  .phones .shot:nth-child(2) {
-    align-self: end;
-  }
-  .window .shot {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
-    gap: 1.5rem;
-  }
-  .window:nth-child(even) .shot {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
-  }
-}
-
-/* Windows: the big one on the left, the next smaller, from the right, and so
-   on, each with its words beside it. */
-@media (min-width: 40rem) {
+  /* A window takes a row, its words always on the right. */
   .window .shot {
     display: grid;
-    align-items: end;
-  }
-  .window:nth-child(even) .shotScreen {
-    order: 1;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 2.5rem);
   }
   .window .caption {
     margin-top: 0;
   }
-  .window:nth-child(even) .caption {
-    align-self: start;
-    justify-self: end;
-  }
 }
-
 @media (min-width: 64rem) {
   .screens {
     gap: 3rem;
-  }
-
-  /* A row of phones: the big one with its words at its foot, the next with
-     its words below, the last with its words above. */
-  .phones {
-    --big: clamp(17rem, 24.5vw, 22rem);
-    --small: clamp(13.5rem, 20vw, 18rem);
-    display: flex;
-    justify-content: space-between;
-  }
-  .phones .shotScreen {
-    width: var(--small);
-  }
-  .phones .shot {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-  .phones .shot:not(:first-child) {
-    width: var(--small);
-  }
-  .phones .shot:first-child {
-    flex-direction: row;
-    align-items: end;
-    gap: 1.75rem;
-  }
-  .phones .shot:first-child .shotScreen {
-    width: var(--big);
-  }
-  .phones .shot:first-child .caption {
-    width: clamp(9rem, 15vw, 14rem);
-  }
-  .phones .shot:nth-child(3) {
-    flex-direction: column-reverse;
-    justify-content: flex-start;
-    align-self: end;
-  }
-  /* Two hang side by side as a pair, each with its words on its outer side:
-     at the foot of the big one, at the head of the other. */
-  .phones[data-count='2'] {
-    --big: clamp(17rem, 26.5vw, 24rem);
-    --small: clamp(14.5rem, 22vw, 20rem);
-    justify-content: center;
-    gap: 4rem;
-  }
-  .phones[data-count='2'] .caption {
-    width: clamp(8.5rem, 16vw, 15rem);
-    font-size: clamp(1.125rem, 0.6rem + 1vw, 1.5rem);
-  }
-  .phones[data-count='2'] .shot:first-child {
-    flex-direction: row-reverse;
-  }
-  .phones[data-count='2'] .shot:last-child {
-    flex-direction: row;
-    align-self: end;
-    align-items: start;
-    gap: 1.75rem;
-    width: auto;
-  }
-
-  .window .shot {
-    grid-template-columns: minmax(0, 66fr) minmax(0, 34fr);
-    gap: 2rem;
-  }
-  .window:nth-child(even) .shot {
-    grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
-  }
-  .window .caption {
-    font-size: clamp(1.125rem, 0.6rem + 1vw, 1.5rem);
   }
 }
 
@@ -654,27 +562,14 @@
 }
 .board {
   display: grid;
-  gap: 0.875rem;
-  margin-top: 0.75rem;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
 }
-
-/* Three across: the screens stand on one line and the words start on the
-   next, whatever hangs. */
 @media (min-width: 40rem) {
   .board {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: clamp(1.25rem, 5vw, 5rem);
-    row-gap: 1rem;
-  }
-  .board > li {
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-  }
-  .board > li > :first-child {
-    align-self: end;
-  }
-  .board > li > :last-child {
-    align-self: start;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    margin-top: 2rem;
   }
 }
 

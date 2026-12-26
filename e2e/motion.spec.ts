@@ -9,17 +9,14 @@ test.skip(({ isMobile }) => isMobile, 'sets its own sizes')
 
 const WIDTHS = [360, 390, 640, 768, 820, 912, 1023, 1024, 1440, 1920]
 
-// Every screen that hangs in <main>: whose it is and how wide, not turned.
-// Not the one just taken down on the hero: it no longer has the link.
+// Every screen in <main>: whose it is and how wide, not turned.
 const hung = (page: Page) =>
   page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('main [data-screen]')]
-      .filter(
-        (el) => el.offsetWidth > 0 && !el.closest('[data-state="leaving"]'),
-      )
+      .filter((el) => el.offsetWidth > 0)
       .map((el) => ({
         slug: el
-          .closest('[data-hangs]')
+          .closest('li, [data-hangs]')
           ?.querySelector('a[href^="/proekti/"]')
           ?.getAttribute('href')
           ?.split('/')
@@ -41,14 +38,7 @@ for (const width of WIDTHS) {
         if (slug) largest.set(slug, Math.max(w, largest.get(slug) ?? 0))
       }
     }
-    await page.goto('/')
-    const pegs = page.locator('#hero-stage ~ [role="tablist"] [role="tab"]')
-    for (let i = 0; i < (await pegs.count()); i++) {
-      await pegs.nth(i).click()
-      await expect(pegs.nth(i)).toHaveAttribute('aria-selected', 'true')
-      await note()
-    }
-    for (const path of ['/za-men', '/en']) {
+    for (const path of ['/', '/za-men', '/en']) {
       await page.goto(path)
       await note()
     }
@@ -122,7 +112,7 @@ const flightAt = (page: Page, slug: string, ms: number) =>
     [`cover-${slug}`, ms] as const,
   )
 
-test('a pressed screen is straight in the air and hangs tilted again', async ({
+test('a pressed screen is straight in the air and hangs tilted on its page', async ({
   page,
 }) => {
   await holdFlight(page)
@@ -135,7 +125,7 @@ test('a pressed screen is straight in the air and hangs tilted again', async ({
   await page.locator('html[data-held]').waitFor()
 
   const left = await flightAt(page, slug, 0)
-  expect(Math.abs(left.tilt)).toBeGreaterThan(0.5)
+  expect(left.tilt).toBeCloseTo(0)
   expect((await flightAt(page, slug, 200)).tilt).toBeCloseTo(0)
   const landed = await flightAt(page, slug, 419)
   expect(Math.abs(landed.tilt)).toBeGreaterThan(1)
@@ -163,14 +153,14 @@ const picture = (page: Page, within: string) =>
     .getAttribute('src')
 
 // There and back by a link: one picture in the air, the same at both ends,
-// that only grows on the way to its page and only shrinks on the way home.
-// The other screens the two pages share stay on their nails.
+// that never shrinks on the way to its page and never grows on the way home
+// (on a phone it is as wide as the page at both). The others stay where they
+// are.
 for (const [width, slug] of [
   [390, 'pops-and-love'],
-  [390, 'onova-za-smetkata'],
-  [390, 'onova-za-kuhnyata'],
-  [768, 'onova-za-kuhnyata'],
-  [1440, 'onova-za-kuhnyata'],
+  [390, 'a-el-key'],
+  [768, 'a-el-key'],
+  [1440, 'a-el-key'],
 ] as const) {
   test(`at ${width}px ${slug} flies alone and is one picture all the way`, async ({
     page,
@@ -201,7 +191,7 @@ for (const [width, slug] of [
     await page.locator('html[data-held]').waitFor()
     const there = await heights()
     expect(Math.min(...steps(there))).toBeGreaterThan(-0.5)
-    expect(there.at(-1)).toBeGreaterThan(there[0])
+    expect(there.at(-1)).toBeGreaterThan(there[0] - 0.5)
     await land()
     await expect(page).toHaveURL(new RegExp(`/proekti/${slug}$`))
     expect(await picture(page, 'main header')).toBe(onBoard)
@@ -213,7 +203,7 @@ for (const [width, slug] of [
     await page.locator('html[data-held]').waitFor()
     const back = await heights()
     expect(Math.max(...steps(back))).toBeLessThan(0.5)
-    expect(back.at(-1)).toBeLessThan(back[0])
+    expect(back.at(-1)).toBeLessThan(back[0] + 0.5)
     await land()
     await expect(item.locator('[data-screen]')).toBeInViewport()
   })
@@ -246,11 +236,8 @@ for (const width of [360, 390, 430]) {
       }
     })
     await page.setViewportSize({ width, height: 844 })
-    for (const [from, to] of [
-      ['onova-za-klientite', 'onova-za-smetkata'],
-      ['a-el-key', 'pops-and-love'],
-    ]) {
-      await page.goto(`/proekti/${from}`)
+    for (const to of ['pops-and-love', 'ilindenche']) {
+      await page.goto('/')
       const item = page.locator(`#${to}`)
       await item.scrollIntoViewIfNeeded()
       await item.getByRole('link', { name: /Повече/ }).click()
@@ -276,13 +263,7 @@ for (const [width, shown, hidden] of [
     const of = (name: string) =>
       fetched.filter((url) => url.includes(`onova-za-kuhnyata.${name}.`))
     await page.setViewportSize({ width, height: 844 })
-    await page.goto('/')
-    // On the board, where it comes as you get near, and on the hero, where a
-    // picked one is asked for ahead of time.
-    await page.locator('#onova-za-kuhnyata').scrollIntoViewIfNeeded()
-    const peg = page.getByRole('tab', { name: 'онова за кухнята' })
-    await peg.click()
-    await expect(peg).toHaveAttribute('aria-selected', 'true')
+    await page.goto('/proekti/onova-za-kuhnyata')
     await page.waitForLoadState('networkidle')
     await expect.poll(() => of(shown).length).toBeGreaterThan(0)
     expect(of(hidden)).toEqual([])
@@ -297,7 +278,7 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 })
     const lift = async () => {
       await page.goto('/')
-      const item = page.locator('#onova-za-smetkata')
+      const item = page.locator('#pops-and-love')
       await item.scrollIntoViewIfNeeded()
       await item.getByRole('link', { name: /Повече/ }).click()
       await page.waitForFunction(() =>
@@ -307,7 +288,7 @@ for (const width of [390, 1440]) {
             ({ effect: e }) =>
               e instanceof KeyframeEffect &&
               e.pseudoElement ===
-                '::view-transition-group(cover-onova-za-smetkata)' &&
+                '::view-transition-group(cover-pops-and-love)' &&
               e.getKeyframes().length > 2,
           ),
       )
@@ -351,8 +332,8 @@ for (const width of [390, 1440]) {
 test('a screen swings to rest after the mouse has left', async ({ page }) => {
   await page.goto('/')
   const stage = page.locator('#hero-stage')
-  // Hydrated, and the opening is over.
-  await expect(stage.locator('[data-play]')).toHaveCount(0)
+  // Hydrated.
+  await page.waitForLoadState('networkidle')
   const swinging = () =>
     stage.evaluate((el) => {
       const nail = el.querySelector('[data-screen]')?.parentElement

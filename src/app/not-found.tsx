@@ -51,9 +51,9 @@ export default function NotFound() {
           >
             Може би търсиш онова за…
           </h2>
-          <ul className="mt-6 grid gap-8 lg:grid-cols-3 lg:gap-12">
+          <ul className="mt-8 grid gap-8 sm:grid-cols-3 lg:gap-12">
             {suggested.map((p) => (
-              <BoardItem key={p.slug} project={p} layout="under" />
+              <BoardItem key={p.slug} project={p} />
             ))}
           </ul>
         </section>

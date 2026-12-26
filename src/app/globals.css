@@ -558,7 +558,7 @@
 
   /* Lift and hang. A screen carries its project's name from the board to
      its page and back (<ViewTransition name="cover-<slug>">, see
-     board/cover-owner.tsx): `lift` on the way to a page, `drop` onto an
+     board/hung-screen.tsx): `lift` on the way to a page, `drop` onto an
      outline. Here is how long it takes; board/flight.ts flies it: off its
      nail, straight through the air, onto the next nail. */
   ::view-transition-group(.lift),

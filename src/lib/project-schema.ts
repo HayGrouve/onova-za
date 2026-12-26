@@ -140,10 +140,8 @@ export const projectSchema = z
         .regex(/[.!?]$/, 'With its full stop'),
       // The client's name in Latin letters, for client work only.
       client: english.max(48).optional(),
-      // What the cover shows, where the page hangs it (client work), and what
-      // hangs in its place on a phone.
+      // What the cover shows, where the page has it (client work).
       alt: english.min(12).max(160).optional(),
-      altOnPhone: english.min(12).max(160).optional(),
     }),
     owner: z.enum(keys(OWNERS)),
     client: z.object({ name: z.string() }).optional(),

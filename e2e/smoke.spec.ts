@@ -182,8 +182,7 @@ test('a project page shares its own image', async ({ page, request }) => {
   expect(image.headers()['content-type']).toBe('image/png')
 })
 
-// The turning word is drawn by CSS, so the heading's text, read aloud or
-// extracted, is one sensible phrase and not every за-фраза run together.
+// Painted on three lines, and still one phrase when read aloud or extracted.
 test('the home heading reads as one phrase', async ({ page }) => {
   await page.goto('/')
   const h1 = page.locator('h1')
@@ -502,9 +501,7 @@ test('the hero hangs its screen on a tablet and in a low window', async ({
   ]) {
     await page.setViewportSize({ width, height })
     await page.goto('/')
-    const screen = await page
-      .locator('#hero-stage [data-state="hung"] [data-screen]')
-      .boundingBox()
+    const screen = await page.locator('#hero-stage [data-screen]').boundingBox()
     expect(screen?.width, `${width}`).toBeGreaterThan(130)
     if (width > height) continue
     // All of it on the first screen, with the start of the client work.
@@ -527,23 +524,25 @@ test('the tab of the drawer covers nothing in the hero of a low window', async (
     [1180, 820],
     [1180, 750],
     [1280, 720],
+    [1280, 600],
+    [1280, 560],
     [1440, 900],
   ]) {
     await page.setViewportSize({ width, height })
-    const pegs = await page
-      .locator('#hero-stage ~ [role="tablist"] [role="tab"]')
-      .evaluateAll((tabs) =>
-        tabs.map((tab) => {
-          const { left, right, top, bottom } = tab.getBoundingClientRect()
-          return [left + 1, (left + right) / 2, right - 1].every((x) =>
-            [top + 1, bottom - 1].every((y) =>
-              tab.contains(document.elementFromPoint(x, y)),
+    const clear = await page
+      .locator('section[aria-labelledby="home-title"] a')
+      .evaluateAll((links) =>
+        links.map((link) => {
+          const { left, right, top, bottom } = link.getBoundingClientRect()
+          // Inside the rounded corners, which are not part of the link.
+          return [left + 3, (left + right) / 2, right - 3].every((x) =>
+            [top + 3, bottom - 3].every((y) =>
+              link.contains(document.elementFromPoint(x, y)),
             ),
           )
         }),
       )
-    expect(pegs.length).toBeGreaterThan(1)
-    expect(pegs, `${width}x${height}`).toEqual(pegs.map(() => true))
+    expect(clear, `${width}x${height}`).toEqual([true, true, true])
   }
   // A phone on its side: what to do is on the first screen, over the tab.
   for (const [width, height] of [
@@ -710,7 +709,7 @@ test('pressing the screen that hangs on the board opens its project', async ({
   page,
 }) => {
   await page.goto('/')
-  for (const slug of ['a-el-key', 'onova-za-kuhnyata']) {
+  for (const slug of ['pops-and-love', 'a-el-key']) {
     const screen = page.locator(`li#${slug} [data-screen]`)
     await screen.scrollIntoViewIfNeeded()
     const box = (await screen.boundingBox())!
@@ -733,11 +732,10 @@ test('Вход reads redirect_url from a hash query', async ({ page }) => {
 })
 
 // Dates are compared as text: "2026-12-21" sorts like the day it is.
-// A phone shows fewer lines, so only the ones you can see count.
 test('Какво ново is at most four recent lines, newest first', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/proekti')
   const section = page.locator('section[aria-labelledby="kakvo-novo"]')
   // Gone when nothing is recent, which is as it should be.
   if ((await section.count()) === 0) return
@@ -757,7 +755,7 @@ test('Какво ново is at most four recent lines, newest first', async ({
 })
 
 // A project's own page leads back to its place on the board, where its
-// screen drops onto its outline.
+// screen lands where you can see it.
 test('the way back from a project ends at its place on the board', async ({
   page,
 }) => {
@@ -844,7 +842,7 @@ test('no screen shows twice on a project page', async ({ page }) => {
   }
 
   // Where the window hangs, the capture keeps its place in the row.
-  await page.goto('/proekti/pops-and-love')
+  await page.goto('/proekti/spisak-za-kamping')
   const [hung] = await shown('main header')
   await page.setViewportSize({ width: 1440, height: 900 })
   expect(await shown('main header')).not.toContain(hung)

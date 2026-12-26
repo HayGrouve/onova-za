@@ -1,0 +1,28 @@
+.room {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+}
+
+.screen {
+  --drop: 0.3125rem;
+  overflow: hidden;
+  width: 100%;
+  border-radius: 1.2% / 1.9%;
+  background: var(--contour);
+  box-shadow: var(--drop) calc(var(--drop) * 1.25) 0 0 var(--cast);
+}
+.room[data-kind='tall'] .screen {
+  width: 28%;
+  border-radius: 7.5% / 3.5%;
+}
+.screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shape {
+  height: 80%;
+  color: var(--contour);
+}

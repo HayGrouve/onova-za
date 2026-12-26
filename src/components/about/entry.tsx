@@ -24,7 +24,6 @@ export function Entry({
   meaning,
   example,
   children,
-  after,
 }: {
   id: string
   // The section's name, for a screen reader: the word itself is the title
@@ -34,8 +33,6 @@ export function Entry({
   meaning: ReactNode
   example: ReactNode
   children: ReactNode
-  // What follows, clear of the shapes.
-  after?: ReactNode
 }) {
   return (
     <section aria-labelledby={id} className={`shell ${styles.entry}`}>
@@ -75,7 +72,6 @@ export function Entry({
         </svg>
         <div className={styles.why}>{children}</div>
       </div>
-      {after}
     </section>
   )
 }

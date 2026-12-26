@@ -17,8 +17,6 @@ export default defineProject({
     line: 'Build a box of cake pops, see the price live, and order via Viber. In Bulgarian and English.',
     client: 'Pops and Love',
     alt: 'The home page: “Cake pops to order.” in large Bulgarian text, next to a vase of glazed cake pops and a “See the flavours” button.',
-    altOnPhone:
-      'Filling a box on a phone: six cake pops, two each of three flavours, for €15.00, and the three shapes with their prices.',
   },
   owner: 'client',
   client: { name: 'Pops and Love' },
@@ -26,7 +24,7 @@ export default defineProject({
   status: 'live',
   topics: ['hrana', 'biznes'],
   years: { from: 2026 },
-  updatedAt: '2026-12-22',
+  updatedAt: '2026-12-26',
   seo: { title: 'Pops and Love: сайт за кейк попс по поръчка' },
   uiLanguage: 'both',
   links: {
@@ -66,7 +64,6 @@ export default defineProject({
     {
       src: box,
       frame: 'phone',
-      hangsOnPhone: true,
       alt: 'Кутия с 6 броя с по два кейк попс Какао, Червено кадифе и Фънфети, цена 15,00 €, а под Фънфети трите форми с цените им.',
       caption: 'Избираш колко броя искаш от всеки вкус и в каква форма да са.',
     },
