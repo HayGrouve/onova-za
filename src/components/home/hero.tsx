@@ -26,8 +26,8 @@ function painted(line: string) {
   }
 }
 
-// Whose page this is and what he makes, in one sentence, and one thing that
-// shows what "онова за" means: a real screen hung on its painted outline.
+// Whose page this is, a welcome, and one thing that shows what "онова за"
+// means: a real screen hung on its painted outline.
 export function Hero({
   project: p,
   nextId,
@@ -55,8 +55,7 @@ export function Hero({
           ))}
         </h1>
         <p className={styles.lede}>
-          Аз съм {site.author.name} от {site.author.city}. Правя сайтове по
-          поръчка и собствени приложения.
+          Аз съм {site.author.name}. А ти си дошъл на правилното място.
         </p>
         <div className={styles.actions}>
           <a
