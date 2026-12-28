@@ -667,9 +667,10 @@
   inset: auto 0 0;
   z-index: 1;
   display: flex;
+  /* For the address under a client page's button; the rest is one row. */
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.25rem 1rem;
   padding: 0.625rem clamp(1.25rem, 4vw, 2.5rem)
     calc(0.625rem + env(safe-area-inset-bottom, 0px));
   background: var(--contour);
@@ -687,6 +688,7 @@
 
 .stickyTitle {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 0.0625rem;
   min-width: 0;
@@ -719,6 +721,10 @@
 @media (max-width: 47.99rem) {
   html:has(.sticky) {
     scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+  /* The one with the address is a line taller. */
+  html:has(.sticky a[href^='mailto:']) {
+    scroll-padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

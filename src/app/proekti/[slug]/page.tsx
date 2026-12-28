@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { CopyAddress } from '@/components/copy-address'
 import { JsonLd } from '@/components/json-ld'
 import { About, Abilities } from '@/components/project/about'
 import { Actions } from '@/components/project/actions'
@@ -82,9 +83,12 @@ export default async function ProjectPage({
             )}
           </p>
           {forClient ? (
-            <a href={siteRequestMailto} className={buttonVariants()}>
-              Искам сайт
-            </a>
+            <>
+              <a href={siteRequestMailto} className={buttonVariants()}>
+                Искам сайт
+              </a>
+              <CopyAddress />
+            </>
           ) : (
             <Actions project={p} single />
           )}

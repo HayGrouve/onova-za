@@ -1,0 +1,19 @@
+/* My address in words, beside the button that opens a letter: small, on a
+   line of its own under it. */
+.line {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+/* One press takes all of it. */
+.address {
+  font-weight: 600;
+  user-select: all;
+}
+.note {
+  flex-basis: 100%;
+}
