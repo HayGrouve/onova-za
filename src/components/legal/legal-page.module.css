@@ -48,7 +48,8 @@
 .toc {
   margin-top: 0.5rem;
   line-height: 1.3;
-  /* Where the browser can tell which section you are in, it is marked. */
+  /* Where the browser can tell which section you are in, it is marked
+     (HERE in legal-page.tsx). */
   scroll-target-group: auto;
 }
 .toc a {
@@ -60,12 +61,6 @@
 .toc a:hover {
   text-decoration: underline;
   text-decoration-thickness: 2px;
-}
-
-.toc a:target-current {
-  font-weight: 800;
-  text-decoration: underline;
-  text-decoration-thickness: 4px;
 }
 
 @media (min-width: 64rem) {
