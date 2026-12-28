@@ -94,11 +94,11 @@ Evidence: Chromium 159 logs "Unrecognized feature: 'browsing-topics'" on every p
 ## Done on 28 December 2026
 
 - **6. Clerk 7.15.3** (#92). Nothing in the notes from 7.15.0 touches what this site uses: the one breaking change is in `@clerk/nextjs/preview`.
-- **7. The address beside "Искам сайт".** `CopyAddress` shows it with a copy button in the heroes of `/`, `/za-men` and `/en`, and in the bar on a client's page. When the browser refuses, the address is selected and a line says so. `e2e/copy-address.spec.ts` fails if a letter button stands without the address.
+- **7. The address beside "Искам сайт".** `CopyAddress` shows it with a copy button in the heroes of `/`, `/za-men` and `/en`, and in the bar on a client's page. When the browser refuses, the address is selected and a note says so for ten seconds, over the page and not in it. The bar is 86 px on a phone. On a phone on its side and with very large text the address leaves the bar, and the end of the page has it. `e2e/copy-address.spec.ts` holds all of this.
 - **9, in part.** TypeScript 6.0.3 (#110), and Playwright 1.66.1 (#111) with its image tag in the three workflows.
 - **Other updates**: development tools (#109), tw-animate-css 1.5.0 (#96), cn 0.5.2 (#94), radix-ui 1.9.1 (#95), React 19.3.1 (#107).
 - **The build warning about `:target-current`.** The rule moved out of the CSS module into `legal-page.tsx`; a test checks that the contents still mark the section you are in.
-- **What Изход leaves in the browser.** Each project is on an address of its own, so the hub cannot reach what it keeps there. `/akaunt` now says which projects keep something and how to wipe it at once, and `/poveritelnost` says when it goes for Кухнята and Кафето, as it did for Клиентите.
+- **What Изход leaves in the browser.** Each project is on an address of its own, so the hub cannot reach what it keeps there. `/akaunt` now says which projects keep something until they are opened after Изход, and that the Бърза сметка of Сметката stays until you close it. `/poveritelnost` says the same for Кухнята, Кафето and Сметката, as it did for Клиентите.
 
 ## Rollback
 
