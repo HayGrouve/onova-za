@@ -44,24 +44,26 @@ export function CopyAddress({
 }) {
   const words = WORDS[lang]
   const address = useRef<HTMLSpanElement>(null)
-  const [result, setResult] = useState<'copied' | 'refused'>()
+  // A new object for each press, so that a second one starts the time again.
+  const [press, setPress] = useState<{ result: 'copied' | 'refused' }>()
+  const result = press?.result
 
   useEffect(() => {
-    if (!result) return
-    const timer = setTimeout(() => setResult(undefined), SHOWN_MS[result])
+    if (!press) return
+    const timer = setTimeout(() => setPress(undefined), SHOWN_MS[press.result])
     return () => clearTimeout(timer)
-  }, [result])
+  }, [press])
 
   const copy = async () => {
     try {
       // Missing altogether in some in-app browsers, which lands below too.
       await navigator.clipboard.writeText(site.author.email)
-      setResult('copied')
+      setPress({ result: 'copied' })
     } catch {
       if (address.current) {
         window.getSelection()?.selectAllChildren(address.current)
       }
-      setResult('refused')
+      setPress({ result: 'refused' })
     }
   }
 

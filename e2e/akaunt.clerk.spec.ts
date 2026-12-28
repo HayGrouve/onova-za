@@ -116,7 +116,7 @@ test.describe('signed in', () => {
     // projects: leaving one of them leaves them all.
     const leave = page.getByRole('region', { name: 'Изход' })
     await expect(leave).toContainText(
-      /Онова за .*клиентите.* по веднъж с връзка след Изход/,
+      /Онова за .*клиентите.* по веднъж след Изход, докато имаш интернет/,
     )
     await expect(leave).not.toContainText('излез от самия проект')
     await expect(leave).toContainText(

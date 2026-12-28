@@ -112,7 +112,12 @@ test('the note of a refusal moves nothing, and goes by itself', async ({
         over!.y + over!.height <= address!.y,
       at.path,
     ).toBe(true)
-    await page.clock.runFor(10_500)
+    // Pressing again starts the time again.
+    await page.clock.runFor(7000)
+    await copy.click()
+    await page.clock.runFor(7000)
+    await expect(note).toHaveText(words[at.lang].refused)
+    await page.clock.runFor(3500)
     await expect(note).toBeEmpty()
     expect(await page.evaluate(() => String(getSelection()))).toBe(email)
   }
