@@ -201,13 +201,22 @@ function SignedIn({
             Излизаш от всички проекти наведнъж, но само в този браузър.
           </p>
           {/* Each project is on an address of its own, so nothing here can
-              reach what it keeps in the browser. Its own Изход can. */}
+              reach what it keeps in the browser. Leaving one leaves them all,
+              so the way to wipe several is to open each one after it. */}
           {keepCopies.length > 0 && (
             <p className="mt-2 leading-snug">
               Онова за {listed.format(keepCopies)} пазят по нещо и в самия
-              браузър, докато не ги отвориш пак с връзка. На чуждо устройство
-              излез от самия проект: така се изтрива веднага.
+              браузър. На чуждо устройство ги отвори по веднъж с връзка след
+              Изход: тогава се изтрива.
             </p>
+          )}
+          {projects.map(
+            (p) =>
+              p.staysInBrowser && (
+                <p key={p.slug} className="mt-2 leading-snug">
+                  {p.staysInBrowser}
+                </p>
+              ),
           )}
           <Button
             variant="secondary"

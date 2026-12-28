@@ -65,6 +65,19 @@ describe('marked projects', () => {
     }
   })
 
+  // The hub cannot wipe it, so both /akaunt and /poveritelnost must say it.
+  it('say what no Изход removes from the browser', () => {
+    const { akaunt } = akauntProjects.find(
+      (p) => p.akaunt.subdomain === 'smetkata',
+    )!
+    expect(akaunt.keepsCopy).toBeUndefined()
+    expect(akaunt.staysInBrowser).toMatch(/остава в браузъра и след Изход/)
+    const text = readFileSync('src/content/legal/smetkata.tsx', 'utf8')
+    expect(text.replace(/\s+/g, ' ')).toContain(
+      'остава в браузъра. Изход и Изтрий Акаунта не я трият.',
+    )
+  })
+
   it('and only they get an onovaza.com/<name> redirect', () => {
     const expected = akauntProjects.flatMap((p) => {
       const name = p.akaunt.subdomain

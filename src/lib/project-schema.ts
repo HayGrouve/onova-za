@@ -203,10 +203,13 @@ export const projectSchema = z
         // What Изтрий Акаунта takes with it here that people would not
         // expect, as one sentence.
         deletes: z.string().optional(),
-        // It keeps something in the browser that Изход in the project wipes at
-        // once, but Изход on the hub cannot: another address, so it stays
-        // until the project is opened. /akaunt says so beside Изход.
+        // It keeps something in the browser that goes after Изход, but only
+        // once the project itself is opened: it is on another address, which
+        // the hub cannot reach. /akaunt says so beside Изход.
         keepsCopy: z.literal(true).optional(),
+        // What no Изход removes from the browser and how to remove it, as
+        // sentences for the same place.
+        staysInBrowser: z.string().optional(),
       })
       .optional(),
     // Accent hue (OKLCH degrees). Lightness and chroma come from the theme so
