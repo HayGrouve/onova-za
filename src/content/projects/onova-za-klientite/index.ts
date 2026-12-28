@@ -34,6 +34,7 @@ export default defineProject({
   },
   akaunt: {
     subdomain: 'klientite',
+    keepsCopy: true,
     download: '/settings/data',
     notInDownload:
       'Файловете и снимките на бизнеса не са вътре: има само линкове към тях, а те спират да работят, щом бизнесът се изтрие. Отвори и запази всеки, който ти трябва, преди да изтриеш Акаунта.',

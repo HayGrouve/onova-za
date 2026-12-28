@@ -49,6 +49,8 @@ const h2 =
 // comes after it.
 const LAYOUT = `${sheet.page} ${styles.page}`
 
+const listed = new Intl.ListFormat('bg', { type: 'conjunction' })
+
 type Props = { projects: PanelProject[] }
 
 // Everything below the heading. Clerk decides what shows: a loading line
@@ -144,6 +146,8 @@ function SignedIn({
     () => true,
   )
 
+  const keepCopies = projects.filter((p) => p.keepsCopy).map((p) => p.za)
+
   const choose = (value: string) => {
     if (!isTab(value)) return
     setTab(value)
@@ -196,6 +200,15 @@ function SignedIn({
           <p className="mt-1 leading-snug">
             Излизаш от всички проекти наведнъж, но само в този браузър.
           </p>
+          {/* Each project is on an address of its own, so nothing here can
+              reach what it keeps in the browser. Its own Изход can. */}
+          {keepCopies.length > 0 && (
+            <p className="mt-2 leading-snug">
+              Онова за {listed.format(keepCopies)} пазят по нещо и в самия
+              браузър, докато не ги отвориш пак с връзка. На чуждо устройство
+              излез от самия проект: така се изтрива веднага.
+            </p>
+          )}
           <Button
             variant="secondary"
             onClick={() => {

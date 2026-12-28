@@ -33,7 +33,7 @@ export default defineProject({
     live: 'https://kafeto.onovaza.com',
     github: 'https://github.com/HayGrouve/onova-za-kafeto',
   },
-  akaunt: { subdomain: 'kafeto', download: '/settings' },
+  akaunt: { subdomain: 'kafeto', keepsCopy: true, download: '/settings' },
   hue: 64,
   silhouette: 'cup',
   search: [

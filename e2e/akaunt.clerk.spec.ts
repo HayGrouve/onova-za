@@ -112,6 +112,10 @@ test.describe('signed in', () => {
   })
 
   test('Изход signs you out and lands on the home page', async ({ page }) => {
+    // What it cannot do is said beside it.
+    await expect(
+      page.getByText(/^Онова за .*клиентите.* пазят по нещо и в самия браузър/),
+    ).toBeVisible()
     await page.getByRole('button', { name: 'Изход' }).click()
     await expect(page).toHaveURL(/\/$/)
     await expect(page.locator('h1')).toBeVisible()

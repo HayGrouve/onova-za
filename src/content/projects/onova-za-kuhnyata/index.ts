@@ -36,6 +36,7 @@ export default defineProject({
   },
   akaunt: {
     subdomain: 'kuhnyata',
+    keepsCopy: true,
     download: '/profile/edit',
     notInDownload:
       'Снимките на рецептите не са вътре: има само линкове към тях, а те спират да работят, щом изтриеш Акаунта. Запази преди това всяка снимка, която ти трябва.',

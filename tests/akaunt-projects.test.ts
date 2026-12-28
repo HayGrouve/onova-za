@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
 
 import { movedRedirects } from '../next.config'
@@ -44,6 +46,22 @@ describe('marked projects', () => {
   it('live where their project page links', () => {
     for (const p of akauntProjects) {
       expect(p.links.live, p.slug).toBe(akauntOrigin(p))
+    }
+  })
+
+  // Изход on the hub cannot reach another address, so /poveritelnost must not
+  // promise that it does.
+  it('say when their copy in the browser goes, if they keep one', () => {
+    const keep = akauntProjects.filter((p) => p.akaunt.keepsCopy)
+    expect(keep.length).toBeGreaterThan(0)
+    for (const { akaunt } of keep) {
+      const text = readFileSync(
+        `src/content/legal/${akaunt.subdomain}.tsx`,
+        'utf8',
+      ).replace(/\s+/g, ' ')
+      expect(text, akaunt.subdomain).toMatch(
+        /Ако излезеш от onovaza\.com или от друг проект, се (изтрива|маха) чак когато отвориш/,
+      )
     }
   })
 

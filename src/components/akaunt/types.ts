@@ -13,4 +13,6 @@ export type PanelProject = {
   download?: string
   notInDownload?: string
   deletes?: string
+  // Whether it keeps something in the browser that Изход here cannot reach.
+  keepsCopy?: boolean
 }
