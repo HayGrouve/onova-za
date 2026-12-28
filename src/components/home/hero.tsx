@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { Hanging } from '@/components/board/hanging'
 import { NOUN_EMS } from '@/components/board/noun'
+import { CopyAddress } from '@/components/copy-address'
 import { buttonVariants } from '@/components/ui/button'
 import { type HungProject, kindOf } from '@/lib/board'
 import { siteRequestMailto } from '@/lib/contact'
@@ -70,6 +71,7 @@ export function Hero({
           >
             Виж проектите
           </a>
+          <CopyAddress />
         </div>
       </div>
 

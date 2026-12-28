@@ -7,6 +7,7 @@ import { Proof } from '@/components/about/proof'
 import { Noun } from '@/components/board/noun'
 import { Plate } from '@/components/board/plate'
 import { Silhouette } from '@/components/board/silhouette'
+import { CopyAddress } from '@/components/copy-address'
 import { JsonLd } from '@/components/json-ld'
 import { buttonVariants } from '@/components/ui/button'
 import { englishMailto, mailto } from '@/lib/contact'
@@ -109,6 +110,7 @@ export default function EnglishPage() {
             >
               LinkedIn
             </a>
+            <CopyAddress lang="en" />
           </div>
         </header>
 

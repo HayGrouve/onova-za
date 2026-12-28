@@ -6,6 +6,7 @@ import { Entry } from '@/components/about/entry'
 import { PaintedName } from '@/components/about/painted-name'
 import { Proof } from '@/components/about/proof'
 import { Plate } from '@/components/board/plate'
+import { CopyAddress } from '@/components/copy-address'
 import { JsonLd } from '@/components/json-ld'
 import { buttonVariants } from '@/components/ui/button'
 import { STATUSES } from '@/content/taxonomy'
@@ -66,6 +67,7 @@ export default function AboutPage() {
             >
               In English
             </Link>
+            <CopyAddress />
           </div>
         </header>
 

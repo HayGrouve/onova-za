@@ -26,6 +26,8 @@ const projects: PanelProject[] = akauntProjects.map((p) => ({
   download: p.akaunt.download && `${akauntOrigin(p)}${p.akaunt.download}`,
   notInDownload: p.akaunt.notInDownload,
   deletes: p.akaunt.deletes,
+  keepsCopy: p.akaunt.keepsCopy,
+  staysInBrowser: p.akaunt.staysInBrowser,
 }))
 
 // The page is static: the heading is in the HTML, and everything about the

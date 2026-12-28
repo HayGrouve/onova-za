@@ -15,6 +15,11 @@ import sheet from '@/components/board/sheet.module.css'
 
 import styles from './legal-page.module.css'
 
+// The section you are in, marked in the contents. It stands here and not in
+// the CSS module, because the build's CSS parser does not know
+// `:target-current` yet and warns about it on every build.
+const HERE = `.${styles.toc} a:target-current { font-weight: 800; text-decoration: underline; text-decoration-thickness: 4px; }`
+
 export type LegalSection = {
   // Stable anchor: other pages, projects and Google's consent screen link to
   // it, so never rename one that is live.
@@ -85,6 +90,7 @@ export function LegalPage({
       </nav>
 
       <nav aria-labelledby="sadarzhanie" className="hidden lg:block">
+        <style>{HERE}</style>
         <div className={styles.contents}>
           <h2 id="sadarzhanie" className="text-lg font-extrabold">
             Съдържание

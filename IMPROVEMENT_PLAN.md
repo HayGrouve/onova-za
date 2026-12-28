@@ -35,10 +35,10 @@ Impact and effort go from 1 to 5.
 | 3   | The Dependabot development group can never pass, CI token unscoped  | 3      | 1      | Low  | SHIP    |
 | 4   | Structured data gives the wrong language for a bilingual site       | 2      | 1      | Low  | SHIP    |
 | 5   | A console warning on every page from a removed Chrome feature       | 1      | 1      | Low  | SHIP    |
-| 6   | Clerk patch updates wait in #92                                     | 2      | 1      | Med  | DEFER   |
-| 7   | "Искам сайт" does nothing without a mail program                    | 3      | 2      | Low  | DEFER   |
+| 6   | Clerk patch updates wait in #92                                     | 2      | 1      | Med  | DONE    |
+| 7   | "Искам сайт" does nothing without a mail program                    | 3      | 2      | Low  | DONE    |
 | 8   | The installed hub shows the browser's error page when offline       | 2      | 3      | Med  | DEFER   |
-| 9   | TypeScript 7, ESLint 10 and Playwright 1.66 are waiting             | 2      | 3      | Med  | DEFER   |
+| 9   | TypeScript 7, ESLint 10 and Playwright 1.66 are waiting             | 2      | 3      | Med  | PART    |
 | 10  | The app drawer's code loads on every page                           | 2      | 3      | Med  | DEFER   |
 | 11  | `/vhod` has a 4.0 s LCP                                             | 2      | 2      | Med  | DEFER   |
 
@@ -86,12 +86,19 @@ Evidence: Chromium 159 logs "Unrecognized feature: 'browsing-topics'" on every p
 
 ## DEFER
 
-- **6. Clerk 7.15.3.** It is the sign-in library, and changes to auth are out of scope. #92 passed CI and the preview.
-- **7. A way to copy the address.** On a computer without a mail program the main button does nothing. The address is beside it in the contact section but not in the hero. Adding a control to a page the owner wants calmer is the owner's decision.
 - **8. Offline page.** Needs a service worker, which is hard to take back once installed.
-- **9. Major tool updates.** typescript-eslint has to support TypeScript 7 first. Playwright needs the image tag in three workflows changed in the same commit.
+- **9. TypeScript 7 and ESLint 10.** typescript-eslint has to support TypeScript 7 first. TypeScript 6 and Playwright 1.66 are done (below).
 - **10. Drawer on demand.** Lighthouse estimates 25 KB of unused JavaScript. The drawer is a core flow and the score is already 99.
 - **11. `/vhod` LCP.** The largest text is the legal notice, which shows only after the page runs, on purpose (`legal-notices.tsx`). Rendering it earlier touches Вход.
+
+## Done on 28 December 2026
+
+- **6. Clerk 7.15.3** (#92). Nothing in the notes from 7.15.0 touches what this site uses: the one breaking change is in `@clerk/nextjs/preview`.
+- **7. The address beside "Искам сайт".** `CopyAddress` shows it with a copy button in the heroes of `/`, `/za-men` and `/en`, and in the bar on a client's page. When the browser refuses, the address is selected and a note says so for ten seconds, over the page and not in it. The bar is 86 px on a phone. On a phone on its side and with very large text the address leaves the bar, and the end of the page has it. `e2e/copy-address.spec.ts` holds all of this.
+- **9, in part.** TypeScript 6.0.3 (#110), and Playwright 1.66.1 (#111) with its image tag in the three workflows.
+- **Other updates**: development tools (#109), tw-animate-css 1.5.0 (#96), cn 0.5.2 (#94), radix-ui 1.9.1 (#95), React 19.3.1 (#107).
+- **The build warning about `:target-current`.** The rule moved out of the CSS module into `legal-page.tsx`; a test checks that the contents still mark the section you are in.
+- **What Изход leaves in the browser.** Each project is on an address of its own, so the hub cannot reach what it keeps there. `/akaunt` now says which projects keep something until they are opened after Изход, and that the Бърза сметка of Сметката stays until you close it. `/poveritelnost` says the same for Кухнята, Кафето and Сметката, as it did for Клиентите.
 
 ## Rollback
 

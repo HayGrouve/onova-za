@@ -112,6 +112,16 @@ test.describe('signed in', () => {
   })
 
   test('Изход signs you out and lands on the home page', async ({ page }) => {
+    // What it cannot do is said beside it, with a way that works for several
+    // projects: leaving one of them leaves them all.
+    const leave = page.getByRole('region', { name: 'Изход' })
+    await expect(leave).toContainText(
+      /Онова за .*клиентите.* по веднъж след Изход, докато имаш интернет/,
+    )
+    await expect(leave).not.toContainText('излез от самия проект')
+    await expect(leave).toContainText(
+      'Бързата сметка от онова за сметката остава в браузъра и след Изход.',
+    )
     await page.getByRole('button', { name: 'Изход' }).click()
     await expect(page).toHaveURL(/\/$/)
     await expect(page.locator('h1')).toBeVisible()

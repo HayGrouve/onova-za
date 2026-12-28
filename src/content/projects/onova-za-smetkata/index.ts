@@ -21,7 +21,7 @@ export default defineProject({
   status: 'live',
   topics: ['pari', 'hrana'],
   years: { from: 2026 },
-  updatedAt: '2026-12-22',
+  updatedAt: '2026-12-28',
   news: [
     {
       date: '2026-12-05',
@@ -37,7 +37,11 @@ export default defineProject({
     live: 'https://smetkata.onovaza.com',
     github: 'https://github.com/HayGrouve/onova-za-smetkata',
   },
-  akaunt: { subdomain: 'smetkata' },
+  akaunt: {
+    subdomain: 'smetkata',
+    staysInBrowser:
+      'Бързата сметка от онова за сметката остава в браузъра и след Изход. Затвори я, преди да излезеш. Ако е изчезнала сама след 12 часа, изчисти данните на smetkata.onovaza.com от настройките на браузъра.',
+  },
   hue: 38,
   silhouette: 'receipt',
   search: [

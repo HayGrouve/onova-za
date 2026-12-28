@@ -21,7 +21,7 @@ export default defineProject({
   status: 'live',
   topics: ['biznes', 'pari'],
   years: { from: 2026 },
-  updatedAt: '2026-12-22',
+  updatedAt: '2026-12-28',
   news: [
     {
       date: '2026-12-16',
@@ -34,6 +34,7 @@ export default defineProject({
   },
   akaunt: {
     subdomain: 'klientite',
+    keepsCopy: true,
     download: '/settings/data',
     notInDownload:
       'Файловете и снимките на бизнеса не са вътре: има само линкове към тях, а те спират да работят, щом бизнесът се изтрие. Отвори и запази всеки, който ти трябва, преди да изтриеш Акаунта.',

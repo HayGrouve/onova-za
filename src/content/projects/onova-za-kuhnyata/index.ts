@@ -21,7 +21,7 @@ export default defineProject({
   status: 'live',
   topics: ['hrana', 'dom'],
   years: { from: 2025 },
-  updatedAt: '2026-12-22',
+  updatedAt: '2026-12-28',
   news: [
     {
       date: '2026-12-15',
@@ -36,6 +36,7 @@ export default defineProject({
   },
   akaunt: {
     subdomain: 'kuhnyata',
+    keepsCopy: true,
     download: '/profile/edit',
     notInDownload:
       'Снимките на рецептите не са вътре: има само линкове към тях, а те спират да работят, щом изтриеш Акаунта. Запази преди това всяка снимка, която ти трябва.',

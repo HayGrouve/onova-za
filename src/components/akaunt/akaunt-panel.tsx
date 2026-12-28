@@ -49,6 +49,8 @@ const h2 =
 // comes after it.
 const LAYOUT = `${sheet.page} ${styles.page}`
 
+const listed = new Intl.ListFormat('bg', { type: 'conjunction' })
+
 type Props = { projects: PanelProject[] }
 
 // Everything below the heading. Clerk decides what shows: a loading line
@@ -144,6 +146,8 @@ function SignedIn({
     () => true,
   )
 
+  const keepCopies = projects.filter((p) => p.keepsCopy).map((p) => p.za)
+
   const choose = (value: string) => {
     if (!isTab(value)) return
     setTab(value)
@@ -196,6 +200,24 @@ function SignedIn({
           <p className="mt-1 leading-snug">
             Излизаш от всички проекти наведнъж, но само в този браузър.
           </p>
+          {/* Each project is on an address of its own, so nothing here can
+              reach what it keeps in the browser. Leaving one leaves them all,
+              so the way to wipe several is to open each one after it. */}
+          {keepCopies.length > 0 && (
+            <p className="mt-2 leading-snug">
+              Онова за {listed.format(keepCopies)} пазят по нещо и в самия
+              браузър. На чуждо устройство отвори всяко от тях по веднъж след
+              Изход, докато имаш интернет: тогава се изтрива.
+            </p>
+          )}
+          {projects.map(
+            (p) =>
+              p.staysInBrowser && (
+                <p key={p.slug} className="mt-2 leading-snug">
+                  {p.staysInBrowser}
+                </p>
+              ),
+          )}
           <Button
             variant="secondary"
             onClick={() => {

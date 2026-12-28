@@ -20,7 +20,7 @@ export default defineProject({
   status: 'live',
   topics: ['kafe', 'hrana'],
   years: { from: 2026 },
-  updatedAt: '2026-12-22',
+  updatedAt: '2026-12-28',
   news: [
     {
       date: '2026-11-25',
@@ -33,7 +33,7 @@ export default defineProject({
     live: 'https://kafeto.onovaza.com',
     github: 'https://github.com/HayGrouve/onova-za-kafeto',
   },
-  akaunt: { subdomain: 'kafeto', download: '/settings' },
+  akaunt: { subdomain: 'kafeto', keepsCopy: true, download: '/settings' },
   hue: 64,
   silhouette: 'cup',
   search: [

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
 
 import { movedRedirects } from '../next.config'
@@ -45,6 +47,35 @@ describe('marked projects', () => {
     for (const p of akauntProjects) {
       expect(p.links.live, p.slug).toBe(akauntOrigin(p))
     }
+  })
+
+  // Изход on the hub cannot reach another address, so /poveritelnost must not
+  // promise that it does.
+  it('say when their copy in the browser goes, if they keep one', () => {
+    const keep = akauntProjects.filter((p) => p.akaunt.keepsCopy)
+    expect(keep.length).toBeGreaterThan(0)
+    for (const { akaunt } of keep) {
+      const text = readFileSync(
+        `src/content/legal/${akaunt.subdomain}.tsx`,
+        'utf8',
+      ).replace(/\s+/g, ' ')
+      expect(text, akaunt.subdomain).toMatch(
+        /Ако излезеш от onovaza\.com или от друг проект, се (изтрива|маха) чак когато отвориш/,
+      )
+    }
+  })
+
+  // The hub cannot wipe it, so both /akaunt and /poveritelnost must say it.
+  it('say what no Изход removes from the browser', () => {
+    const { akaunt } = akauntProjects.find(
+      (p) => p.akaunt.subdomain === 'smetkata',
+    )!
+    expect(akaunt.keepsCopy).toBeUndefined()
+    expect(akaunt.staysInBrowser).toMatch(/остава в браузъра и след Изход/)
+    const text = readFileSync('src/content/legal/smetkata.tsx', 'utf8')
+    expect(text.replace(/\s+/g, ' ')).toContain(
+      'остава в браузъра. Изход и Изтрий Акаунта не я трият.',
+    )
   })
 
   it('and only they get an onovaza.com/<name> redirect', () => {

@@ -315,6 +315,28 @@ test('a legal change is announced, and then it is made', async ({ page }) => {
   await expect(privacy).toHaveCount(0)
 })
 
+// The rule stands outside the CSS module (HERE in legal-page.tsx).
+test('the contents of a legal page mark the section you are in', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/poveritelnost')
+  const links = page
+    .getByRole('navigation', { name: 'Съдържание' })
+    .getByRole('link')
+  const marked = () =>
+    links.evaluateAll((all) =>
+      all
+        .filter((a) => getComputedStyle(a).fontWeight === '800')
+        .map((a) => a.textContent),
+    )
+  for (const n of [1, 4]) {
+    const link = links.nth(n)
+    await link.click()
+    await expect.poll(marked).toEqual([await link.textContent()])
+  }
+})
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   test('the Акаунт says what it needs', async ({ page }) => {

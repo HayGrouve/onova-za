@@ -13,4 +13,8 @@ export type PanelProject = {
   download?: string
   notInDownload?: string
   deletes?: string
+  // What it keeps in the browser: whether that goes once the project is opened
+  // after Изход, and what no Изход removes.
+  keepsCopy?: boolean
+  staysInBrowser?: string
 }
