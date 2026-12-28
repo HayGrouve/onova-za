@@ -21,7 +21,7 @@ export default defineProject({
   status: 'live',
   topics: ['hrana', 'dom'],
   years: { from: 2025 },
-  updatedAt: '2026-12-22',
+  updatedAt: '2026-12-28',
   news: [
     {
       date: '2026-12-15',

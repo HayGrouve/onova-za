@@ -20,7 +20,7 @@ export default defineProject({
   status: 'live',
   topics: ['kafe', 'hrana'],
   years: { from: 2026 },
-  updatedAt: '2026-12-22',
+  updatedAt: '2026-12-28',
   news: [
     {
       date: '2026-11-25',
