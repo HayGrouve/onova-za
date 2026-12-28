@@ -87,7 +87,7 @@ export default async function ProjectPage({
               <a href={siteRequestMailto} className={buttonVariants()}>
                 Искам сайт
               </a>
-              <CopyAddress />
+              <CopyAddress inBar />
             </>
           ) : (
             <Actions project={p} single />

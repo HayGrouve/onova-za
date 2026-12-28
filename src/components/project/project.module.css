@@ -666,11 +666,12 @@
   position: fixed;
   inset: auto 0 0;
   z-index: 1;
+  container-type: inline-size;
   display: flex;
   /* For the address under a client page's button; the rest is one row. */
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1rem;
+  gap: 0 1rem;
   padding: 0.625rem clamp(1.25rem, 4vw, 2.5rem)
     calc(0.625rem + env(safe-area-inset-bottom, 0px));
   background: var(--contour);
@@ -724,7 +725,7 @@
   }
   /* The one with the address is a line taller. */
   html:has(.sticky a[href^='mailto:']) {
-    scroll-padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

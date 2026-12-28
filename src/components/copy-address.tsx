@@ -26,20 +26,29 @@ const WORDS = {
   },
 }
 
-// How long the button says that it worked.
-const COPIED_MS = 4000
+// How long the button says that it worked, and how long the note stands that
+// it did not. The address stays selected after it.
+const SHOWN_MS = { copied: 4000, refused: 10_000 }
 
 // The address in words with a button that copies it, for a computer where
 // the button beside it opens nothing, because it has no mail program. It
-// stands with every "Искам сайт" that has no address next to it.
-export function CopyAddress({ lang = 'bg' }: { lang?: keyof typeof WORDS }) {
+// stands with every "Искам сайт" that has no address next to it. In the bar on
+// a phone (`inBar`) it is smaller, and goes where the bar would get too tall:
+// the page ends with the address anyway.
+export function CopyAddress({
+  lang = 'bg',
+  inBar = false,
+}: {
+  lang?: keyof typeof WORDS
+  inBar?: boolean
+}) {
   const words = WORDS[lang]
   const address = useRef<HTMLSpanElement>(null)
   const [result, setResult] = useState<'copied' | 'refused'>()
 
   useEffect(() => {
-    if (result !== 'copied') return
-    const timer = setTimeout(() => setResult(undefined), COPIED_MS)
+    if (!result) return
+    const timer = setTimeout(() => setResult(undefined), SHOWN_MS[result])
     return () => clearTimeout(timer)
   }, [result])
 
@@ -57,7 +66,7 @@ export function CopyAddress({ lang = 'bg' }: { lang?: keyof typeof WORDS }) {
   }
 
   return (
-    <div className={styles.line}>
+    <div className={`${styles.line} ${inBar ? styles.inBar : ''}`}>
       <span ref={address} className={`address ${styles.address}`}>
         {site.author.email}
       </span>

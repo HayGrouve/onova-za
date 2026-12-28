@@ -1,6 +1,7 @@
 /* My address in words, beside the button that opens a letter: small, on a
    line of its own under it. */
 .line {
+  position: relative;
   display: flex;
   flex-basis: 100%;
   flex-wrap: wrap;
@@ -14,6 +15,53 @@
   font-weight: 600;
   user-select: all;
 }
+/* Over what follows, so that nothing moves when it comes and goes. */
 .note {
-  flex-basis: 100%;
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  max-width: 24rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--r-control);
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: 4px 4px 0 0 var(--cast);
+}
+
+/* The bar at the bottom of a client's page: one low line, with the button
+   first, under words and not under "Искам сайт", so that its touch can reach
+   up. */
+.inBar {
+  flex-wrap: nowrap;
+  height: 1.5rem;
+  margin-block: 0.125rem -0.25rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.inBar > button {
+  order: -1;
+  min-height: 0;
+  padding-block: 0;
+  font-size: inherit;
+}
+.inBar > button::after {
+  /* 44px with the 13px of the word. */
+  inset: -1.4375rem 0 -0.5rem;
+}
+.inBar > .note {
+  top: auto;
+  bottom: calc(100% + 3.75rem);
+  white-space: normal;
+}
+/* A phone on its side, or text so large that this takes two lines. */
+@media (max-height: 30rem) {
+  .inBar {
+    display: none;
+  }
+}
+@container (max-width: 17rem) {
+  .inBar {
+    display: none;
+  }
 }

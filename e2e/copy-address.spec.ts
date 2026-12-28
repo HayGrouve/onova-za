@@ -81,6 +81,103 @@ for (const at of places) {
   })
 }
 
+test('the note of a refusal moves nothing, and goes by itself', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('No.'))
+  })
+  for (const at of places) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const place = await open(page, at)
+    const copy = place.getByRole('button', { name: words[at.lang].copy })
+    const heights = () =>
+      page.evaluate(() => [
+        document.documentElement.scrollHeight,
+        document.querySelector<HTMLElement>('[data-sticky-cta]')?.offsetHeight,
+      ])
+    const before = await heights()
+    await copy.click()
+    const note = place.getByRole('status')
+    await expect(note).toHaveText(words[at.lang].refused)
+    expect(await heights(), at.path).toEqual(before)
+    // The address it speaks of is not under it.
+    const [over, address] = await Promise.all([
+      note.boundingBox(),
+      place.getByText(email, { exact: true }).boundingBox(),
+    ])
+    expect(
+      over!.y >= address!.y + address!.height ||
+        over!.y + over!.height <= address!.y,
+      at.path,
+    ).toBe(true)
+    await page.clock.runFor(10_500)
+    await expect(note).toBeEmpty()
+    expect(await page.evaluate(() => String(getSelection()))).toBe(email)
+  }
+})
+
+// It covers what you read, so it stays low: the address goes from it before
+// it gets tall, and still stands at the end of the page.
+test('the bar on a client page stays low', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'sets its own sizes')
+  // Without the slide, which would be measured half way.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const at = async (width: number, height: number, root?: number) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/proekti/pops-and-love')
+    if (root) {
+      await page.addStyleTag({
+        content: `html { font-size: ${root}px !important }`,
+      })
+    }
+    await page.evaluate(() => window.scrollTo(0, 1200))
+    const bar = page.locator('[data-sticky-cta]')
+    await expect(bar).toBeVisible()
+    const address = bar.getByText(email, { exact: true })
+    const { height: tall } = (await bar.boundingBox())!
+    return { bar, address, tall }
+  }
+
+  for (const width of [360, 390]) {
+    const { bar, address, tall } = await at(width, 844)
+    await expect(address).toBeVisible()
+    expect(tall, `${width}`).toBeLessThanOrEqual(88)
+    // 44px to touch on both, and neither lies over the other.
+    const touch = await bar.evaluate((el) =>
+      [...el.querySelectorAll('a, button')].map((control) => {
+        const r = control.getBoundingClientRect()
+        const x = (r.left + r.right) / 2
+        let height = 0
+        for (let y = 0.5; y < window.innerHeight; y += 1) {
+          if (control.contains(document.elementFromPoint(x, y))) height += 1
+        }
+        return height
+      }),
+    )
+    expect(touch.length).toBe(2)
+    expect(Math.min(...touch), `${width}`).toBeGreaterThanOrEqual(43)
+  }
+
+  const side = await at(740, 360)
+  await expect(side.address).toBeHidden()
+  expect(side.tall).toBeLessThanOrEqual(90)
+
+  // Text twice as big: no taller than the title and the button need.
+  const big = await at(390, 844, 32)
+  await expect(big.address).toBeHidden()
+  const alone = await big.bar.evaluate((el) => {
+    el.querySelector('[role="status"]')!.parentElement!.remove()
+    return el.getBoundingClientRect().height
+  })
+  expect(big.tall).toBe(alone)
+
+  await expect(
+    page.locator('[data-cta="closing"]').getByText(email, { exact: true }),
+  ).toBeVisible()
+})
+
 // The button does nothing on a computer without a mail program, so the
 // address always stands with it, in words.
 test('no letter button stands without the address', async ({ page }) => {
