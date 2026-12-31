@@ -510,6 +510,45 @@
   margin-right: calc((1.125rem - 2.75rem) / 2);
 }
 
+/* The other X, on the line of the first group's name (shelves.tsx). */
+.groupHead .close {
+  display: none;
+}
+
+/* The header is for a mouse: the blank fills with what is under it. A finger
+   has nothing to hover with, so there the header folds away, its room goes to
+   the icons and the X joins the first line of the sheet. The words stay for a
+   screen reader, since they name the dialog. The header comes back while the
+   field is in use (keys on a tablet) and in Подреди, for "Готово". */
+@media not all and (hover: hover) and (pointer: fine) {
+  .head:not([data-arranging], :focus-within, :has([data-typed])) {
+    min-height: 0;
+  }
+  .head:not([data-arranging], :focus-within, :has([data-typed])) .phrase {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .head:not([data-arranging]) .ways {
+    display: none;
+  }
+  /* A full touch, in the room of the title, like Подреди beside it. */
+  .groupHead .close {
+    display: inline-flex;
+    margin-block: -0.75rem -0.375rem;
+    margin-right: calc(var(--line) - var(--pad) + (1.125rem - 2.75rem) / 2);
+  }
+  .groupHead .groupTitle {
+    flex: 1;
+  }
+  .groupHead .arrange:not(:last-child) {
+    margin-right: 0.25rem;
+  }
+}
+
 /* It takes whatever height is left, so a swipe down closes the sheet from
    anywhere below the header. */
 .body {
@@ -524,6 +563,13 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   user-select: none;
+}
+
+/* Room above the first line for the X on it. */
+@media not all and (hover: hover) and (pointer: fine) {
+  .body {
+    padding-top: 0.75rem;
+  }
 }
 
 /* The name of a group and, on the first one, the way into Подреди. */

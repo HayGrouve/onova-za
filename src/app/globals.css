@@ -134,7 +134,7 @@
     0 1.5rem 3.5rem -1.25rem light-dark(rgb(8 48 79 / 0.45), transparent);
   color: var(--foreground);
 }
-/* The drawer's icons are lit tiles, not controls: they keep a round
+/* The drawer's icons are app icons, not controls: they keep a round
    shoulder (project-icon.module.css). */
 [role='dialog'] {
   --r-card: 1.25rem;

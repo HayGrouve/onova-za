@@ -25,8 +25,9 @@ This writes `src/content/projects/<slug>/index.ts` and puts the project first in
 
 1. **Words.** In the new file replace every `TODO` and the `todo` in `en.za`: `name`, `pitch`, `description`, `en.line`, `search` (what people would type to find it in the app drawer, Bulgarian and English, only what it really does) and `body.about` (20 to 70 words). `src/lib/project-schema.ts` explains each field.
 2. **Facts.** The scaffold guesses an own app that is still being built. Set `type`, `status`, `topics`, `years` and `links` to what is true. A download also needs `files`. When `{name}: {pitch}` is longer than 51 characters, write a shorter `seo.title`: what people would search for.
-3. **Shape.** Draw its Контур in `src/lib/silhouettes.ts` (`docs/design-system.md`, "A new shape") and name it in `silhouette`. It stands on the bottom edge of its box. The build refuses `box`, the shape it starts on. The icon in the app drawer is made from the same shape; look at it there, and only if it sits badly on its tile give it a frame in `src/components/app-drawer/glyph.ts`.
-4. **Screenshots.** Take them with `pnpm capture`, save them next to the new `index.ts`, the first as `cover.webp`, and uncomment the `cover` import and block. Nothing worth showing: delete both.
+3. **Shape.** Draw its Контур in `src/lib/silhouettes.ts` (`docs/design-system.md`, "A new shape") and name it in `silhouette`. It stands on the bottom edge of its box. The build refuses `box`, the shape it starts on.
+4. **Icon.** Save the project's own icon, the one in its browser tab, next to the new `index.ts` as `icon.png` and uncomment its two lines. It is 192x192 and opaque, with colour to every edge and no rounded corners of its own: the app drawer cuts them (`docs/design-system.md`, `ProjectIcon`).
+5. **Screenshots.** Take them with `pnpm capture`, save them next to the new `index.ts`, the first as `cover.webp`, and uncomment the `cover` import and block. Nothing worth showing: delete both.
 
    ```bash
    pnpm capture https://kuhnyata.onovaza.com src/content/projects/onova-za-kuhnyata/cover.webp --frame browser
@@ -38,9 +39,9 @@ This writes `src/content/projects/<slug>/index.ts` and puts the project first in
 
    The pages never serve these files as they are: `next dev` and `next build` first make each one in up to nine widths (`scripts/screenshots.mjs`, 0.1s a file, only what is new). Nothing to run, nothing to commit. A shot added while `next dev` runs shows whole until you start it again.
 
-5. **Work for a client** only: `owner: 'client'`, `client`, `en.client`, and the commented `story` instead of `body`. In `src/content/registry.ts` move its line down to the client work, live before building.
-6. **On a subdomain of onovaza.com** only: add its name in `next.config.ts`, to `moved` if it uses the Акаунт (then set `akaunt` too) and to `hostedElsewhere` if not. On `/poveritelnost` it gets a section of its own if it keeps anything about people (`src/content/legal/`, with its terms on `/usloviya`), or its address in "Проектите" if it does not.
-7. **Check.** `pnpm format` first. `pnpm build` names the slug and every field that is not ready; `pnpm ci:preflight` runs that and the tests. Then look at the home page, the project's page and the app drawer, light and dark.
+6. **Work for a client** only: `owner: 'client'`, `client`, `en.client`, and the commented `story` instead of `body`. In `src/content/registry.ts` move its line down to the client work, live before building.
+7. **On a subdomain of onovaza.com** only: add its name in `next.config.ts`, to `moved` if it uses the Акаунт (then set `akaunt` too) and to `hostedElsewhere` if not. On `/poveritelnost` it gets a section of its own if it keeps anything about people (`src/content/legal/`, with its terms on `/usloviya`), or its address in "Проектите" if it does not.
+8. **Check.** `pnpm format` first. `pnpm build` names the slug and every field that is not ready; `pnpm ci:preflight` runs that and the tests. Then look at the home page, the project's page and the app drawer, light and dark.
 
 Nothing else: the project is on the home page, the index, in related projects, the app drawer, the sitemap and the structured data, and it has its own OG image.
 

@@ -2,6 +2,7 @@ import { defineProject } from '@/lib/project-schema'
 
 import cover from './cover.webp'
 import documents from './documents.webp'
+import icon from './icon.png'
 import menu from './menu.webp'
 
 export default defineProject({
@@ -27,6 +28,7 @@ export default defineProject({
   seo: { title: 'ДГ № 52 „Илинденче“: новият сайт на градината' },
   hue: 95,
   silhouette: 'blocks',
+  icon,
   search: [
     'меню',
     'алергени',

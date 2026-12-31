@@ -2,6 +2,7 @@ import { defineProject } from '@/lib/project-schema'
 
 import claim from './claim.webp'
 import build from './build.webp'
+import icon from './icon.png'
 import settle from './settle.webp'
 import table from './table.webp'
 
@@ -44,6 +45,7 @@ export default defineProject({
   },
   hue: 38,
   silhouette: 'receipt',
+  icon,
   search: [
     'сметки',
     'касова бележка',

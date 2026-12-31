@@ -33,6 +33,7 @@ export function Shelves({
   bodyRef,
   grid,
   arrange,
+  close,
   onPoint,
   onUnpoint,
   onOpen,
@@ -53,6 +54,8 @@ export function Shelves({
   grid: ComponentProps<'div'>
   // The way into Подреди, on the line of a group's name.
   arrange: ReactNode
+  // The way out, on the first line, for whoever has no header.
+  close: ReactNode
   onPoint: (item: DrawerItem, place: string, at?: HTMLElement) => void
   onUnpoint: (after?: number) => void
   onOpen: (item: DrawerItem, app: HTMLElement) => void
@@ -90,6 +93,7 @@ export function Shelves({
               {section.title}
             </h3>
             {s === first && !typed && arrange}
+            {s === 0 && close}
           </div>
           {section.items.length === 0 ? (
             <p className={styles.none}>

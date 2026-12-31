@@ -10,7 +10,8 @@ import { projects } from '@/lib/projects'
 // commit that changed a project's index.ts may not be later than its
 // `updatedAt`. Bump `updatedAt` in the same commit as the edit. A commit
 // that changes only the `updatedAt` line does not count, so the bump never
-// needs a bump of its own.
+// needs a bump of its own. Neither does one that only gives the project its
+// icon: that is for the app drawer and changes nothing on the page.
 //
 // It needs the full history. In a shallow clone every file looks as if it
 // changed in the one commit there is, and without git there is nothing to
@@ -43,10 +44,11 @@ function fullHistory() {
 const canRead = fullHistory()
 
 const COMMIT = '@@commit '
-const onlyTheDate = /^[+-]\s*updatedAt:/
+const notThePage =
+  /^[+-]\s*(updatedAt:.*|icon,|import icon from '\.\/icon\.png')?$/
 
 // The Sofia date (YYYY-MM-DD) of the newest commit that
-// changed the file in more than its `updatedAt` line; undefined when it was
+// changed the file in more than those lines; undefined when it was
 // never committed.
 function lastContentChange(file: string) {
   const log = git(
@@ -69,7 +71,7 @@ function lastContentChange(file: string) {
       (line.startsWith('+') || line.startsWith('-')) &&
       !line.startsWith('+++') &&
       !line.startsWith('---')
-    if (changed && !onlyTheDate.test(line)) return date
+    if (changed && !notThePage.test(line)) return date
   }
   return undefined
 }

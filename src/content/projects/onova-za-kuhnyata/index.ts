@@ -3,6 +3,7 @@ import { defineProject } from '@/lib/project-schema'
 import home from './home.webp'
 import homePhone from './home-phone.webp'
 import cook from './cook.webp'
+import icon from './icon.png'
 import plan from './plan.webp'
 
 export default defineProject({
@@ -43,6 +44,7 @@ export default defineProject({
   },
   hue: 125,
   silhouette: 'pot',
+  icon,
   search: [
     'рецепти',
     'рецепта',

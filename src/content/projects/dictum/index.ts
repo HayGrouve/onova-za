@@ -1,5 +1,7 @@
 import { defineProject } from '@/lib/project-schema'
 
+import icon from './icon.png'
+
 export default defineProject({
   slug: 'dictum',
   name: 'Dictum',
@@ -43,6 +45,7 @@ export default defineProject({
   ],
   hue: 190,
   silhouette: 'microphone',
+  icon,
   search: [
     'диктовка',
     'приказка',

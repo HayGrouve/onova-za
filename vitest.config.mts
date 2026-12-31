@@ -19,6 +19,7 @@ export default defineConfig({
       },
       { find: 'server-only', replacement: stub('empty.ts') },
       // Vite turns images into URL strings; Next turns them into objects.
+      { find: /^.+\/icon\.png$/, replacement: stub('icon.ts') },
       { find: /^.+\.(png|jpe?g|webp|avif)$/, replacement: stub('image.ts') },
     ],
   },

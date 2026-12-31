@@ -33,6 +33,22 @@ const image = z.custom<StaticImageData>(
   'Must be a static image import',
 )
 
+// How big a project's icon is, in pixels: the largest tile on the sharpest
+// phone, and what an installed hub asks of a shortcut (app/manifest.ts).
+const ICON_PX = 192
+
+const icon = z.custom<StaticImageData>(
+  (v) => {
+    const { data } = image.safeParse(v)
+    return data?.width === ICON_PX && data.height === ICON_PX
+  },
+  // Not the end of it: the build still names every other field that is wrong.
+  {
+    message: `Must be a static image import, ${ICON_PX}x${ICON_PX}`,
+    abort: false,
+  },
+)
+
 // The same page of the site on a phone, for a desktop window that could not
 // be read on one. Below 40rem it stands in the window's place.
 const onPhone = z.object({
@@ -219,9 +235,13 @@ export const projectSchema = z
       .min(0)
       .max(360)
       .refine((h) => h < 270 || h > 320, 'Hue 270 to 320 is off limits'),
-    // Контурът: the shape painted on the Табло that this project hangs on, and
-    // the glyph on its icon in the app drawer (src/lib/silhouettes.ts).
+    // Контурът: the shape painted on the Табло that this project hangs on
+    // (src/lib/silhouettes.ts).
     silhouette: z.enum(SILHOUETTE_NAMES),
+    // Иконата: the project's own, the one in its browser tab or on the home
+    // screen, for the app drawer and the shortcuts of the installed hub. The
+    // colour runs to every edge; whatever shows it rounds the corners.
+    icon,
     // Words that find it in the app drawer, Bulgarian and English: what people
     // would type for the thing. Only what it really does; the name, the
     // за-фраза and en.za find it anyway. A longer form finds the shorter one

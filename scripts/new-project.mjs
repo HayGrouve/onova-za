@@ -48,9 +48,10 @@ console.log(`Next (README.md, "Add a project", has the details):
 2. Set type, status, topics, years and links to what is true, and a shorter
    seo.title when "name: pitch" is over 51 characters.
 3. Draw its shape in src/lib/silhouettes.ts and name it in silhouette.
-4. Take cover.webp with pnpm capture and uncomment the cover, or delete it.
-5. For a client: owner, client, en.client, a story instead of body, and its
+4. Save its own icon as icon.png, 192x192, and uncomment its two lines.
+5. Take cover.webp with pnpm capture and uncomment the cover, or delete it.
+6. For a client: owner, client, en.client, a story instead of body, and its
    line in src/content/registry.ts moved down to the client work.
-6. On <name>.onovaza.com: the name in next.config.ts and on /poveritelnost.
-7. Run pnpm build, which names every field that is not ready, and
+7. On <name>.onovaza.com: the name in next.config.ts and on /poveritelnost.
+8. Run pnpm build, which names every field that is not ready, and
    pnpm ci:preflight. Look at it in a browser.`)

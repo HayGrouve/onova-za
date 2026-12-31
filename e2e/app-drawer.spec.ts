@@ -43,7 +43,8 @@ test('the tab opens the drawer with both groups and every project', async ({
   await expect(wayOut(page)).toHaveCount(1)
   await expect(wayOut(page)).toHaveAccessibleName('Затвори')
   // The only other button is the way into Подреди.
-  await expect(sheet.getByRole('button')).toHaveText(['', 'Подреди'])
+  await expect(sheet.getByRole('button')).toHaveCount(2)
+  await expect(sheet.getByRole('button', { name: 'Подреди' })).toBeVisible()
 })
 
 test('a live project opens where it lives, in a new tab', async ({ page }) => {
@@ -89,7 +90,48 @@ test('the project you point at finishes the phrase in the header', async ({
   await expect(kitchen).not.toHaveAttribute('data-pointed')
 })
 
-test('a long за-фраза is fitted to the header, never cut', async ({ page }) => {
+test('a finger gets no header, only the icons and a way out', async ({
+  page,
+  hasTouch,
+}) => {
+  test.skip(!hasTouch, 'touch only')
+  await openDrawer(page)
+  const sheet = drawer(page)
+  const mark = sheet.getByRole('heading', { level: 2 })
+  const height = async () => (await mark.locator('..').boundingBox())?.height
+  expect(await height()).toBeLessThanOrEqual(1)
+  // The words still name the dialog.
+  await expect(sheet).toHaveAccessibleName('Приложенията на онова за')
+
+  // The X stands on the line of the first group's name, a full touch.
+  const top = (await sheet.boundingBox())?.y ?? 0
+  const out = await wayOut(page).boundingBox()
+  const name = await sheet
+    .getByRole('heading', { level: 3 })
+    .first()
+    .boundingBox()
+  if (!out || !name) throw new Error('nothing to measure')
+  expect(out.width).toBeGreaterThanOrEqual(44)
+  expect(out.height).toBeGreaterThanOrEqual(44)
+  expect(out.y).toBeLessThan(name.y)
+  expect(out.y + out.height).toBeGreaterThan(name.y + name.height)
+  expect(name.y - top).toBeLessThan(48)
+
+  // Keys on a tablet still search, and what they type is seen.
+  await page.keyboard.type('kuh')
+  await expect(sheet.getByRole('textbox')).toBeFocused()
+  expect(await height()).toBeGreaterThan(24)
+  await page.keyboard.press('Escape')
+
+  await wayOut(page).tap()
+  await expect(sheet).toBeHidden()
+})
+
+test('a long за-фраза is fitted to the header, never cut', async ({
+  page,
+  hasTouch,
+}) => {
+  test.skip(hasTouch, 'the header is for a mouse')
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/?drawer=1')
   const sheet = drawer(page)
@@ -97,7 +139,7 @@ test('a long за-фраза is fitted to the header, never cut', async ({ page 
   await atRest(page)
   // Measured first: the others step back from the one you point at.
   const icon = await sheet
-    .locator('li:nth-child(4) [data-accent]')
+    .locator('li:nth-child(4) [data-project-icon]')
     .first()
     .boundingBox()
   await sheet
@@ -116,7 +158,10 @@ test('a long за-фраза is fitted to the header, never cut', async ({ page 
 test('Tab goes through every project and back', async ({ page }) => {
   await openDrawer(page)
   const links = drawer(page).getByRole('link')
-  await drawer(page).getByRole('button', { name: 'Подреди' }).focus()
+  // What stands before the first project: Подреди, or for a finger the X
+  // beside it.
+  const before = drawer(page).getByRole('button').last()
+  await before.focus()
   // At a person's pace: what a blur leaves behind has the time to go.
   const press = async (key: string) => {
     await page.keyboard.press(key)
@@ -132,16 +177,16 @@ test('Tab goes through every project and back', async ({ page }) => {
     await expect(links.nth(i)).toBeFocused()
   }
   await press('Shift+Tab')
-  await expect(
-    drawer(page).getByRole('button', { name: 'Подреди' }),
-  ).toBeFocused()
+  await expect(before).toBeFocused()
   // Nothing is pointed at any more, and the focus stays where it is.
   await expect(drawer(page).locator('[data-pointed]')).toHaveCount(0)
 })
 
 test('what you type stands on the line, beside "онова за"', async ({
   page,
+  hasTouch,
 }) => {
+  test.skip(hasTouch, 'the header is for a mouse')
   await openDrawer(page)
   const field = drawer(page).getByRole('textbox')
   // Where the letters of the title and of the field stand, and the rule.
@@ -300,6 +345,30 @@ test('on /en the tab speaks English, and the sheet says it does not', async ({
   ).toBe('bg')
 })
 
+test('the glow stands behind the icon you point at, not behind its word', async ({
+  page,
+}) => {
+  await openDrawer(page)
+  const link = drawer(page).getByRole('link', { name: /онова за кухнята/ })
+  // Where the icon stands before it steps forward.
+  const off = await link.evaluate((app) => {
+    const icon = app
+      .querySelector('[data-project-icon]')!
+      .getBoundingClientRect()
+    const sheet = app.closest('[role="dialog"]')!
+    app.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }),
+    )
+    const light = [...sheet.querySelectorAll<HTMLElement>('[style]')].find(
+      (el) => el.style.getPropertyValue('--my'),
+    )
+    const y = Number.parseFloat(light?.style.getPropertyValue('--my') ?? '')
+    const top = sheet.getBoundingClientRect().top
+    return Math.abs(top + y - (icon.top + icon.height / 2))
+  })
+  expect(off).toBeLessThanOrEqual(1)
+})
+
 test('a contrast theme keeps every edge and mark of the drawer', async ({
   page,
 }) => {
@@ -314,7 +383,7 @@ test('a contrast theme keeps every edge and mark of the drawer', async ({
     )
     return {
       sheet: border(sheet),
-      tiles: [...sheet.querySelectorAll('li [data-accent]')].map(border),
+      tiles: [...sheet.querySelectorAll('li [data-project-icon]')].map(border),
       badge: border(sheet.querySelector('li [title]')),
       rule: rule.backgroundColor,
       canvas: getComputedStyle(sheet).backgroundColor,
@@ -550,6 +619,7 @@ test('installed, the hub starts in the drawer once per session', async ({
 
 test('a 360px phone fits the open drawer without sideways scroll', async ({
   page,
+  hasTouch,
 }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/?drawer=1')
@@ -600,7 +670,7 @@ test('a 360px phone fits the open drawer without sideways scroll', async ({
 
   // The blank and the word "Подреди" end on the right edge of the last icon
   // in a row, and "Към сайта" stands at the foot, by the thumb. That leaves
-  // the за-фраза room to be read.
+  // the за-фраза room to be read. A finger has no blank.
   const edges = await sheet.evaluate((el) => {
     const button = el.querySelector('button')!
     const range = document.createRange()
@@ -611,13 +681,15 @@ test('a 360px phone fits the open drawer without sideways scroll', async ({
       blank: blank.getBoundingClientRect().right,
       room: blank.getBoundingClientRect().width,
       icon: el
-        .querySelector('li:nth-child(4) [data-accent]')!
+        .querySelector('li:nth-child(4) [data-project-icon]')!
         .getBoundingClientRect().right,
     }
   })
   expect(Math.abs(edges.word - edges.icon)).toBeLessThanOrEqual(1)
-  expect(Math.abs(edges.blank - edges.icon)).toBeLessThanOrEqual(1)
-  expect(edges.room).toBeGreaterThanOrEqual(110)
+  if (!hasTouch) {
+    expect(Math.abs(edges.blank - edges.icon)).toBeLessThanOrEqual(1)
+    expect(edges.room).toBeGreaterThanOrEqual(110)
+  }
   const out = await wayOut(page).boundingBox()
   expect(out?.y).toBeGreaterThan(740 - 100)
   expect((out?.y ?? 0) + (out?.height ?? 0)).toBeLessThanOrEqual(740)
@@ -743,7 +815,7 @@ test('a shortcut of the installed hub leads out to its project', async ({
   // One that does not open anywhere goes to its page, as in the drawer.
   const stays = await request.get('/otvori/dictum', { maxRedirects: 0 })
   expect(stays.headers().location).toBe('/proekti/dictum')
-  for (const path of ['/otvori/nyama', '/otvori/nyama/icon', '/otvori']) {
+  for (const path of ['/otvori/nyama', '/otvori']) {
     expect((await request.get(path)).status(), path).toBe(404)
   }
 })

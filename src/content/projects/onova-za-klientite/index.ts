@@ -1,5 +1,6 @@
 import { defineProject } from '@/lib/project-schema'
 
+import icon from './icon.png'
 import today from './today.webp'
 import money from './money.webp'
 import newJob from './new.webp'
@@ -43,6 +44,7 @@ export default defineProject({
   },
   hue: 245,
   silhouette: 'book',
+  icon,
   search: [
     'поръчки',
     'поръчка',

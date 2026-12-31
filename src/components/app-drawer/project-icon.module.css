@@ -1,64 +1,42 @@
-/* A project's icon: one squircle tile for every project, lit in the
-   project's own hue, with its Контур in a deep ink of the same hue.
-
-   The tile is a small bright thing, like an icon on a phone: light falls on
-   it from the top left, it shades off towards the bottom right, and it
-   throws a little of its own colour under itself. Dark keeps the same tile
-   a step dimmer, where the colour under it reads as a glow. The ink on the
-   darkest corner of the tile is at least 4.5:1 for every allowed hue, in
-   both themes (tests/project-icon.test.ts).
+/* A project's icon: its own picture, cut to one squircle for every project,
+   like the icons on a phone. The picture runs to every edge, so the corners
+   are cut here and nowhere else.
 
    Whatever holds the tile may set --project-icon-size, and may raise
    --project-icon-lift from 0 to 1 to lift it off the surface. */
 
 .tile {
-  --tile-hi: light-dark(oklch(0.92 0.08 var(--h)), oklch(0.84 0.11 var(--h)));
-  --tile-lo: light-dark(oklch(0.78 0.14 var(--h)), oklch(0.68 0.145 var(--h)));
-  --tile-ink: light-dark(oklch(0.27 0.07 var(--h)), oklch(0.2 0.06 var(--h)));
-  --tile-cast: light-dark(
-    oklch(0.6 0.17 var(--h) / 0.55),
-    oklch(0.7 0.16 var(--h) / 0.5)
-  );
   --lift: var(--project-icon-lift, 0);
 
   position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
+  display: block;
   flex: none;
   width: var(--project-icon-size, 3.5rem);
   aspect-ratio: 1;
   border-radius: var(--r-well);
-  background: linear-gradient(150deg, var(--tile-hi), var(--tile-lo));
-  color: var(--tile-ink);
-  /* A bright top edge, shade gathering at the bottom, then the colour it
-     casts below, which deepens and spreads as the tile lifts. */
-  box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.6),
-    inset 0 -0.625rem 0.75rem -0.5rem oklch(0.5 0.16 var(--h) / 0.38),
-    0 calc(0.375rem + 0.5rem * var(--lift))
-      calc(0.75rem + 0.875rem * var(--lift)) -0.375rem var(--tile-cast),
-    0 1px 2px oklch(0.3 0.08 var(--h) / 0.22);
+  /* It deepens and spreads as the tile lifts. */
+  box-shadow: 0 calc(0.25rem + 0.5rem * var(--lift))
+    calc(0.625rem + 0.875rem * var(--lift)) -0.25rem oklch(0.15 0.04 250 / 0.6);
 }
 
-/* The light on its top left corner. */
-.tile::before {
+/* The link under it takes the press: no menu for the picture on a long one,
+   and a drag moves the sheet. */
+.tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* A thin edge of light, so a black icon does not sink into the dark glass. */
+.tile::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
   border-radius: inherit;
-  background: radial-gradient(
-    120% 85% at 18% 0%,
-    oklch(1 0 0 / 0.55),
-    transparent 62%
-  );
-}
-
-/* The room around the glyph is in its frame (glyph.ts). */
-.tile svg {
-  width: 100%;
-  height: 100%;
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.18);
+  pointer-events: none;
 }
 
 /* A true squircle where the browser can draw one. The curve eats into the
@@ -68,20 +46,16 @@
     border-radius: var(--r-card);
   }
   .tile,
-  .tile::before {
+  .tile img,
+  .tile::after {
     corner-shape: squircle;
   }
 }
 
-/* A contrast theme takes the light away; the tile keeps its edge and the
-   shape its ink. */
+/* A contrast theme takes the shadows away; the tile keeps an edge. */
 @media (forced-colors: active) {
   .tile {
     border: 2px solid CanvasText;
-    color: CanvasText;
-  }
-  .tile::before {
-    display: none;
   }
 }
 

@@ -3,6 +3,7 @@ import { defineProject } from '@/lib/project-schema'
 import shelf from './shelf.webp'
 import brew from './brew.webp'
 import brews from './brews.webp'
+import icon from './icon.png'
 
 export default defineProject({
   slug: 'onova-za-kafeto',
@@ -36,6 +37,7 @@ export default defineProject({
   akaunt: { subdomain: 'kafeto', keepsCopy: true, download: '/settings' },
   hue: 64,
   silhouette: 'cup',
+  icon,
   search: [
     'дневник',
     'мелене',

@@ -3,6 +3,7 @@ import { defineProject } from '@/lib/project-schema'
 import catalogue from './catalogue.webp'
 import cover from './cover.webp'
 import cataloguePhone from './catalogue-phone.webp'
+import icon from './icon.png'
 import productPhone from './product-phone.webp'
 import product from './product.webp'
 
@@ -32,6 +33,7 @@ export default defineProject({
   },
   hue: 215,
   silhouette: 'armchair',
+  icon,
   search: [
     'кухни',
     'кухня',

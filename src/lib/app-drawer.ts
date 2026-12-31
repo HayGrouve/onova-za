@@ -6,7 +6,6 @@ import type { DrawerMemory } from './drawer-memory'
 import { isRecentNews } from './news'
 import { paths } from './paths'
 import type { Project } from './project-schema'
-import type { SilhouetteName } from './silhouettes'
 
 // Query parameter that opens the app drawer on load (also used as the PWA
 // manifest start_url so installing the hub launches straight into the drawer).
@@ -21,7 +20,8 @@ type DrawerItemBase = {
   name: string
   search: string[]
   hue: number
-  silhouette: SilhouetteName
+  // Where the picture of its icon is.
+  icon: string
   status: Project['status']
   type: Project['type']
   actionLabel: string
@@ -61,7 +61,7 @@ function toDrawerItem(p: Project): DrawerItem {
     name: p.name,
     search: [p.en.za, ...p.search],
     hue: p.hue,
-    silhouette: p.silhouette,
+    icon: p.icon.src,
     status: p.status,
     type: p.type,
     ...(news ? { news } : {}),
@@ -152,9 +152,6 @@ export function freshNews(
 // Where opening a project leads: to where it lives, or to its page here.
 export const launchTarget = (project: Project): string =>
   toDrawerItem(project).href
-
-// How big the picture of a shortcut is (app/otvori/[slug]/icon).
-export const SHORTCUT_ICON_PX = 192
 
 // The shortcuts on the icon of the installed hub: hold it on Android, right
 // click it on a computer. Android shows three. The first own projects that
