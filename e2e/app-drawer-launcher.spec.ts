@@ -520,7 +520,9 @@ test.describe('последно отваряни', () => {
     await expect(words(page, 'Мои')).toHaveText(own)
     // And Подреди is about that grid, not about the last opened.
     await expect(
-      section(page, 'Последно отваряни').getByRole('button'),
+      section(page, 'Последно отваряни').getByRole('button', {
+        name: 'Подреди',
+      }),
     ).toHaveCount(0)
     await expect(
       section(page, 'Мои').getByRole('button', { name: 'Подреди' }),
@@ -654,7 +656,10 @@ test.describe('the keyboard', () => {
     await page.keyboard.type('Диктум')
     await expect(drawer(page).getByRole('link')).toHaveText(['приказките'])
     // The sheet does not shrink under the hand that types.
-    expect((await drawer(page).boundingBox())?.height).toBe(before?.height)
+    // Where there is no mouse the header comes with the first letter.
+    expect((await drawer(page).boundingBox())?.height).toBeGreaterThanOrEqual(
+      before?.height ?? Infinity,
+    )
 
     await page.keyboard.type('xx')
     await expect(drawer(page).getByRole('link')).toHaveCount(0)

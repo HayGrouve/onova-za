@@ -346,7 +346,10 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
 
           <div className={styles.grip} {...grip}>
             <span className={styles.handle} aria-hidden="true" />
-            <div className={styles.head}>
+            <div
+              className={styles.head}
+              data-arranging={arranging ? '' : undefined}
+            >
               <div className={styles.phrase}>
                 <Dialog.Title className={styles.mark}>
                   <span className="sr-only">Приложенията на </span>
@@ -376,18 +379,7 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
                 {/* One way out, named for where you are: on the site the X
                   closes the drawer; from the launcher the way leads to the
                   site and stands at the foot, by the thumb. */}
-                {!launched.launcher && (
-                  <Dialog.Close asChild>
-                    <Button
-                      variant="quiet"
-                      size="icon"
-                      className={styles.close}
-                      aria-label="Затвори"
-                    >
-                      <XIcon weight="bold" aria-hidden="true" />
-                    </Button>
-                  </Dialog.Close>
-                )}
+                {!launched.launcher && <CloseX />}
               </div>
             </div>
           </div>
@@ -415,6 +407,9 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
               onPoint={point}
               onUnpoint={unpoint}
               onOpen={openProject}
+              // Where there is no mouse the header folds away and the X
+              // stands here instead. The stylesheet shows one of the two.
+              close={launched.launcher ? null : <CloseX />}
               arrange={
                 <Button
                   ref={arrangeRef}
@@ -470,6 +465,19 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
     </Dialog.Root>
   )
 }
+
+const CloseX = () => (
+  <Dialog.Close asChild>
+    <Button
+      variant="quiet"
+      size="icon"
+      className={styles.close}
+      aria-label="Затвори"
+    >
+      <XIcon weight="bold" aria-hidden="true" />
+    </Button>
+  </Dialog.Close>
+)
 
 function foundWords(found: readonly DrawerItem[]) {
   if (found.length === 0) return 'Няма такъв проект.'
