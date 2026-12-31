@@ -31,7 +31,7 @@ export default defineProject({
   links: {
     live: 'https://popsandlove.com',
   },
-  hue: 321,
+  hue: 14,
   silhouette: 'cakepops',
   icon,
   search: [

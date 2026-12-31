@@ -7,6 +7,7 @@ import {
 } from 'react'
 
 import type { DrawerItem } from '@/lib/app-drawer'
+import type { Hue } from '@/lib/project-schema'
 
 import { calm } from './gesture'
 
@@ -26,6 +27,13 @@ function iconCentre(sheet: HTMLElement, app: HTMLElement) {
     width: from.width,
     height: from.height,
   }
+}
+
+// Gives the light a project's colour. Without one it goes grey and keeps the
+// hue it had, so on its way there it passes through no other colour.
+function dye(light: HTMLElement, name: '--h' | '--spot-h', hue: Hue) {
+  light.style.setProperty('--dye', hue === 'none' ? '0' : '1')
+  if (hue !== 'none') light.style.setProperty(name, String(hue))
 }
 
 export type Pointed = { item: DrawerItem; place: string }
@@ -56,7 +64,7 @@ export function useLight(sheetRef: RefObject<HTMLDivElement | null>) {
     // finger or the keyboard. A mouse carries the light itself (follow).
     point(item: DrawerItem, place: string, at?: HTMLElement) {
       window.clearTimeout(linger.current)
-      lightRef.current?.style.setProperty('--spot-h', String(item.hue))
+      if (lightRef.current) dye(lightRef.current, '--spot-h', item.hue)
       const sheet = sheetRef.current
       if (at && sheet) {
         const { x, y } = iconCentre(sheet, at)
@@ -82,7 +90,7 @@ export function useLight(sheetRef: RefObject<HTMLDivElement | null>) {
       const { x, y, width, height } = iconCentre(sheet, app)
       // Far enough to reach the furthest corner.
       const r = Math.hypot(Math.max(x, width - x), Math.max(y, height - y))
-      ring.style.setProperty('--h', String(item.hue))
+      dye(ring, '--h', item.hue)
       ring.style.left = `${x - r}px`
       ring.style.top = `${y - r}px`
       ring.style.width = ring.style.height = `${2 * r}px`

@@ -75,5 +75,5 @@ Wipes what one project holds about you. Your Акаунт and the other projects
 _Avoid_: изтрий профила, изтрий акаунта
 
 **Цвят** (`hue`):
-The project's OKLCH hue. Lightness and chroma come from the theme, so any hue outside 270 to 320 passes contrast.
-_Avoid_: brand colour (the hub does not copy each product's palette)
+The main colour of the project's Икона as an OKLCH hue, or `none` when it has none. Shown only in the app drawer. Lightness and chroma come from the theme, so any hue outside 270 to 320 passes contrast.
+_Avoid_: brand colour (it is one hue, not the product's palette)

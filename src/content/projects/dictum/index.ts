@@ -43,7 +43,7 @@ export default defineProject({
       note: 'Първия път macOS го спира, затова го разреши от System Settings, Privacy & Security.',
     },
   ],
-  hue: 190,
+  hue: 'none',
   silhouette: 'microphone',
   icon,
   search: [

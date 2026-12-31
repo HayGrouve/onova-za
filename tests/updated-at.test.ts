@@ -11,7 +11,7 @@ import { projects } from '@/lib/projects'
 // `updatedAt`. Bump `updatedAt` in the same commit as the edit. A commit
 // that changes only the `updatedAt` line does not count, so the bump never
 // needs a bump of its own. Neither does one that only gives the project its
-// icon: that is for the app drawer and changes nothing on the page.
+// icon or its hue: those are for the app drawer and change nothing on the page.
 //
 // It needs the full history. In a shallow clone every file looks as if it
 // changed in the one commit there is, and without git there is nothing to
@@ -45,7 +45,7 @@ const canRead = fullHistory()
 
 const COMMIT = '@@commit '
 const notThePage =
-  /^[+-]\s*(updatedAt:.*|icon,|import icon from '\.\/icon\.png')?$/
+  /^[+-]\s*(updatedAt:.*|hue:.*|icon,|import icon from '\.\/icon\.png')?$/
 
 // The Sofia date (YYYY-MM-DD) of the newest commit that
 // changed the file in more than those lines; undefined when it was

@@ -118,7 +118,9 @@ describe('pnpm new:project', () => {
       readFileSync(`${dir}/${name}/index.ts`, 'utf8'),
     )
     const { hue, source } = scaffold(sources)
-    expect(hue).toBe(pickHue(registry.map((p) => p.hue)))
+    expect(hue).toBe(
+      pickHue(registry.map((p) => p.hue).filter((h) => h !== 'none')),
+    )
     // The next run reads it back, so the next project stands apart too.
     expect(huesIn([source])).toEqual([hue])
   })

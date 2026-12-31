@@ -159,8 +159,8 @@
   --fill: var(--foreground);
   --tint: var(--foreground);
 }
-/* A project's hue: only its icon in the drawer and the phrase it finishes
-   there. --tint is that phrase, on the drawer's blue glass. */
+/* A project's hue, the one of its icon: only the phrase it finishes in the
+   drawer. --tint is that phrase, on the drawer's blue glass. */
 [data-accent] {
   --wash: light-dark(oklch(0.94 0.03 var(--h)), oklch(0.25 0.028 var(--h)));
   --fill: light-dark(oklch(0.78 0.12 var(--h)), oklch(0.72 0.105 var(--h)));

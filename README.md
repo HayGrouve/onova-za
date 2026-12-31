@@ -45,7 +45,7 @@ This writes `src/content/projects/<slug>/index.ts` and puts the project first in
 
 Nothing else: the project is on the home page, the index, in related projects, the app drawer, the sitemap and the structured data, and it has its own OG image.
 
-`hue` (OKLCH degrees, anything outside 270 to 320) is the allowed one farthest from every other project's (`scripts/pick-hue.mjs`), and every allowed hue keeps its contrast, so change it only if you like.
+`hue` is the main colour of the project's icon (OKLCH degrees, anything outside 270 to 320), or `'none'` when the icon is black, white or grey. It colours the word and the glow in the app drawer. The scaffold starts on the allowed one farthest from every other project's (`scripts/pick-hue.mjs`); every allowed hue keeps its contrast.
 
 How it stands on the home page comes from the data: `owner` decides between За клиенти and Моите приложения. Client work shows its `cover`, a straight desktop screenshot; an app shows its `silhouette`, and its `cover` hangs on its own page. `cover.frame` says how much room a screenshot takes. An app's desktop window is too small to read on a phone, so its page can hang a phone capture there instead: `onPhone` on the `cover`, or `hangsOnPhone: true` on one of its `screens`. The order in `src/content/registry.ts` is the order everywhere, and the first app with a screenshot hangs in the hero.
 

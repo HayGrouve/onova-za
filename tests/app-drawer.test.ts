@@ -402,5 +402,8 @@ describe('the glow under the pointer', () => {
       return light < 4.5 || dark < 4.5
     })
     expect(failing).toEqual([])
+    // Without a hue it is grey.
+    expect(wcagContrast('#ffffff', glow(0.46, 0, 0))).toBeGreaterThan(4.5)
+    expect(wcagContrast('#eaf4fb', glow(0.36, 0, 0))).toBeGreaterThan(4.5)
   })
 })
