@@ -25,7 +25,11 @@ _Avoid_: card grid, wall, dashboard
 
 **Контур** (`silhouette`):
 A project's own painted shape on the Табло: the pot, the cup, the tent. It says what the thing is when the name is missing.
-_Avoid_: icon (that is the lit tile in the drawer), logo
+_Avoid_: икона (that is the project's own picture), logo
+
+**Икона** (`icon`):
+The project's own icon, the one people know from its browser tab or their home screen. It stands for the project in the app drawer and in the shortcuts of the installed hub.
+_Avoid_: Контур (that is painted on the Табло), logo
 
 **Табелка** (plate):
 A calm sheet on the Табло that holds long text or a form.

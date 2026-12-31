@@ -80,7 +80,7 @@ export function AppLink({
   const inside = (
     <>
       <span className={styles.iconWrap}>
-        <ProjectIcon silhouette={item.silhouette} hue={item.hue} />
+        <ProjectIcon src={item.icon} />
         {!small && <StaysHere item={item} />}
         {fresh && (
           <span

@@ -23,6 +23,10 @@ export function projectTemplate({ slug, za, today, sources }) {
 // the import would break the build, so both stay commented.
 // import cover from './cover.webp'
 
+// Its icon goes next to this file as icon.png, 192x192. The same: uncomment
+// this import and \`icon\` below once it is there.
+// import icon from './icon.png'
+
 export default defineProject({
   slug: '${slug}',
   name: 'TODO: Име',
@@ -47,6 +51,8 @@ export default defineProject({
   // TODO: its painted shape on the Табло. Draw one in src/lib/silhouettes.ts
   // and name it here. The box only holds the place: the build refuses it.
   silhouette: 'box',
+  // Its own icon, the one in its browser tab, for the app drawer.
+  // icon,
   // Words people would type in the app drawer to find it, in Bulgarian and in
   // English. Only what it really does.
   search: ['TODO: дума', 'TODO: word'],

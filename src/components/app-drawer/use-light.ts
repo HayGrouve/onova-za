@@ -18,7 +18,7 @@ import { calm } from './gesture'
 function iconCentre(sheet: HTMLElement, app: HTMLElement) {
   const from = sheet.getBoundingClientRect()
   const icon = (
-    app.querySelector('[data-accent]') ?? app
+    app.querySelector('[data-project-icon]') ?? app
   ).getBoundingClientRect()
   return {
     x: icon.left + icon.width / 2 - from.left,

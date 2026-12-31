@@ -29,6 +29,7 @@ import { Blank } from './blank'
 import { cleanUrl, rememberLaunch, useLaunch } from './launch'
 import { Shelves } from './shelves'
 import { useBack } from './use-back'
+import { useIconsAhead } from './use-icons-ahead'
 import { useLight } from './use-light'
 import { useModifier, useOpenKey } from './use-open-key'
 import { usePull } from './use-pull'
@@ -125,6 +126,8 @@ export function AppDrawer({ groups }: { groups: DrawerGroup[] }) {
     const later = window.setTimeout(cleanUrl)
     return () => window.clearTimeout(later)
   }, [])
+
+  useIconsAhead(groups)
 
   const all = groups.flatMap((group) => group.items)
   useEffect(() => {

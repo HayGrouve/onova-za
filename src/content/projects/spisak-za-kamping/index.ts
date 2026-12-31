@@ -1,6 +1,7 @@
 import { defineProject } from '@/lib/project-schema'
 
 import checklist from './checklist.webp'
+import icon from './icon.png'
 import progress from './progress.webp'
 import sections from './sections.webp'
 import ticked from './ticked.webp'
@@ -36,6 +37,7 @@ export default defineProject({
   uiLanguage: 'both',
   hue: 150,
   silhouette: 'tent',
+  icon,
   search: [
     'палатка',
     'палатки',

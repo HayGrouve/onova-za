@@ -3,6 +3,7 @@ import { defineProject } from '@/lib/project-schema'
 import box from './box.webp'
 import cover from './cover.webp'
 import flavours from './flavours.webp'
+import icon from './icon.png'
 import order from './order.webp'
 
 export default defineProject({
@@ -32,6 +33,7 @@ export default defineProject({
   },
   hue: 321,
   silhouette: 'cakepops',
+  icon,
   search: [
     'кутия',
     'вкусове',

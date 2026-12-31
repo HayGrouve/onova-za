@@ -15,6 +15,10 @@ The owner likes the look and finds the pages "very busy and crammed with informa
 
 The paint, the lettering, the shapes, the drawer and every settled Decision below stay.
 
+## The drawer's icons (owner, 2026-12-31)
+
+The drawer shows each project's own icon, not its Контур: the owner found the painted shapes hard to tell apart there. The shapes stay on the board. Where the text below says otherwise, this wins.
+
 ## Why
 
 The site is the entry to one person's work: a marketing page and CV that wins paid client work, a showcase of apps anyone can use, and the owner's own launcher (the app drawer). The owner finds the soft look generic: "steer away from the generic AI look of the rounded corners with simple borders". He wants it polished and interesting, with better colour and motion.

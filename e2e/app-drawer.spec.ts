@@ -97,7 +97,7 @@ test('a long за-фраза is fitted to the header, never cut', async ({ page 
   await atRest(page)
   // Measured first: the others step back from the one you point at.
   const icon = await sheet
-    .locator('li:nth-child(4) [data-accent]')
+    .locator('li:nth-child(4) [data-project-icon]')
     .first()
     .boundingBox()
   await sheet
@@ -300,6 +300,30 @@ test('on /en the tab speaks English, and the sheet says it does not', async ({
   ).toBe('bg')
 })
 
+test('the glow stands behind the icon you point at, not behind its word', async ({
+  page,
+}) => {
+  await openDrawer(page)
+  const link = drawer(page).getByRole('link', { name: /онова за кухнята/ })
+  // Where the icon stands before it steps forward.
+  const off = await link.evaluate((app) => {
+    const icon = app
+      .querySelector('[data-project-icon]')!
+      .getBoundingClientRect()
+    const sheet = app.closest('[role="dialog"]')!
+    app.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }),
+    )
+    const light = [...sheet.querySelectorAll<HTMLElement>('[style]')].find(
+      (el) => el.style.getPropertyValue('--my'),
+    )
+    const y = Number.parseFloat(light?.style.getPropertyValue('--my') ?? '')
+    const top = sheet.getBoundingClientRect().top
+    return Math.abs(top + y - (icon.top + icon.height / 2))
+  })
+  expect(off).toBeLessThanOrEqual(1)
+})
+
 test('a contrast theme keeps every edge and mark of the drawer', async ({
   page,
 }) => {
@@ -314,7 +338,7 @@ test('a contrast theme keeps every edge and mark of the drawer', async ({
     )
     return {
       sheet: border(sheet),
-      tiles: [...sheet.querySelectorAll('li [data-accent]')].map(border),
+      tiles: [...sheet.querySelectorAll('li [data-project-icon]')].map(border),
       badge: border(sheet.querySelector('li [title]')),
       rule: rule.backgroundColor,
       canvas: getComputedStyle(sheet).backgroundColor,
@@ -611,7 +635,7 @@ test('a 360px phone fits the open drawer without sideways scroll', async ({
       blank: blank.getBoundingClientRect().right,
       room: blank.getBoundingClientRect().width,
       icon: el
-        .querySelector('li:nth-child(4) [data-accent]')!
+        .querySelector('li:nth-child(4) [data-project-icon]')!
         .getBoundingClientRect().right,
     }
   })
@@ -743,7 +767,7 @@ test('a shortcut of the installed hub leads out to its project', async ({
   // One that does not open anywhere goes to its page, as in the drawer.
   const stays = await request.get('/otvori/dictum', { maxRedirects: 0 })
   expect(stays.headers().location).toBe('/proekti/dictum')
-  for (const path of ['/otvori/nyama', '/otvori/nyama/icon', '/otvori']) {
+  for (const path of ['/otvori/nyama', '/otvori']) {
     expect((await request.get(path)).status(), path).toBe(404)
   }
 })

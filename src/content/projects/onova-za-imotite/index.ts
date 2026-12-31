@@ -1,6 +1,7 @@
 import { defineProject } from '@/lib/project-schema'
 
 import cover from './cover.webp'
+import icon from './icon.png'
 import listPhone from './list-phone.webp'
 import listing from './listing.webp'
 import search from './search.webp'
@@ -30,6 +31,7 @@ export default defineProject({
   },
   hue: 350,
   silhouette: 'house',
+  icon,
   search: [
     'обяви',
     'жилище',

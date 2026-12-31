@@ -401,7 +401,7 @@ function Face({ item, pinned }: { item: DrawerItem; pinned: boolean }) {
   return (
     <>
       <span className={drawer.iconWrap}>
-        <ProjectIcon silhouette={item.silhouette} hue={item.hue} />
+        <ProjectIcon src={item.icon} />
         {!pinned && (
           <span className={styles.pin} aria-hidden="true">
             <PushPinSimpleIcon weight="bold" />

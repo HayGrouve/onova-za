@@ -7,6 +7,7 @@ import { registry } from '@/content/registry'
 import { projectSchema } from '@/lib/project-schema'
 import { SILHOUETTE_NAMES } from '@/lib/silhouettes'
 
+import icon from './stubs/icon'
 import { huesIn, pickHue } from '../scripts/pick-hue.mjs'
 import { projectTemplate, register } from '../scripts/project-template.mjs'
 
@@ -54,6 +55,13 @@ describe('pnpm new:project', () => {
     expect(code(source)).not.toMatch(/\bcover\b/)
   })
 
+  it('starts with the icon commented out, and asks for it', () => {
+    const { source } = scaffold()
+    expect(source).toMatch(/^\/\/ import icon from '\.\/icon\.png'$/m)
+    expect(source).toMatch(/^ {2}\/\/ icon,$/m)
+    expect(code(source)).not.toMatch(/\bicon\b/)
+  })
+
   it('offers a story for client work, commented out', () => {
     const { source } = scaffold()
     for (const field of ['story', 'task', 'done', 'notMine', 'can']) {
@@ -74,7 +82,7 @@ describe('pnpm new:project', () => {
       projectSchema
         .safeParse(project)
         .error?.issues.map((issue) => issue.path.join('.'))
-    expect(refused(fresh)).toEqual(['', 'silhouette', 'body.about'])
+    expect(refused(fresh)).toEqual(['icon', '', 'silhouette', 'body.about'])
 
     const done = {
       ...fresh,
@@ -84,6 +92,7 @@ describe('pnpm new:project', () => {
         'Пробно описание за търсачките, достатъчно дълго, за да мине през проверката на схемата.',
       en: { za: 'the new thing', line: 'It remembers the new thing for you.' },
       silhouette: 'cup',
+      icon,
       search: ['новото', 'something new'],
       body: { about: 'дума '.repeat(25) },
     }
