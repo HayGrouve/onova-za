@@ -35,7 +35,7 @@ export default defineProject({
     github: 'https://github.com/HayGrouve/onova-za-kafeto',
   },
   akaunt: { subdomain: 'kafeto', keepsCopy: true, download: '/settings' },
-  hue: 64,
+  hue: 62,
   silhouette: 'cup',
   icon,
   search: [

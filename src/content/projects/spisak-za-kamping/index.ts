@@ -35,7 +35,7 @@ export default defineProject({
     github: 'https://github.com/HayGrouve/camping',
   },
   uiLanguage: 'both',
-  hue: 150,
+  hue: 136,
   silhouette: 'tent',
   icon,
   search: [

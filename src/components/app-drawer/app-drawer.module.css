@@ -15,6 +15,12 @@
   inherits: true;
   initial-value: 250;
 }
+/* How much of it there is: 0 for a project whose icon has no colour. */
+@property --dye {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
 
 /* The glass. Each surface is --pane with some of it taken away, and what is
    behind comes through --drawer-frost (globals.css). The numbers are held by
@@ -284,8 +290,8 @@
 .spot {
   --h: var(--spot-h);
   --glow: light-dark(
-    oklch(0.46 0.1 var(--h) / 0.9),
-    oklch(0.36 0.09 var(--h) / 0.9)
+    oklch(0.46 calc(0.1 * var(--dye)) var(--h) / 0.9),
+    oklch(0.36 calc(0.09 * var(--dye)) var(--h) / 0.9)
   );
 
   position: absolute;
@@ -307,7 +313,10 @@
 .burst {
   position: absolute;
   border-radius: 50%;
-  background: light-dark(oklch(0.52 0.12 var(--h)), oklch(0.42 0.11 var(--h)));
+  background: light-dark(
+    oklch(0.52 calc(0.12 * var(--dye)) var(--h)),
+    oklch(0.42 calc(0.11 * var(--dye)) var(--h))
+  );
   opacity: 0;
 }
 
@@ -903,7 +912,8 @@
     transition:
       opacity var(--dur-move) var(--ease-out),
       translate 220ms var(--ease-out),
-      --spot-h 360ms var(--ease-out);
+      --spot-h 360ms var(--ease-out),
+      --dye 360ms var(--ease-out);
   }
   /* The за-фраза comes up into the blank. */
   .noun {

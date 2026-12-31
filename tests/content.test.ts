@@ -183,6 +183,9 @@ describe('project schema', () => {
 
   it('rejects hues in the purple band', () => {
     expect(projectSchema.safeParse({ ...valid, hue: 290 }).success).toBe(false)
+    expect(projectSchema.safeParse({ ...valid, hue: 'none' }).success).toBe(
+      true,
+    )
   })
 
   it('rejects a za-phrase with capitals', () => {

@@ -15,7 +15,7 @@ The one look for every page: **Табло**, a painted tool board where each too
 | Табелка        | `--plate`   | A calm sheet for long text and forms. Few and large, never a grid of small ones.      |
 | the one shadow | `--cast`    | Hard, no blur, always down and to the right.                                          |
 
-All other colour comes from the real screenshots. There is no accent colour. A project's `hue` is only for the app drawer: the word in its header and the glow under the project you point at (`accent(p.hue)`).
+All other colour comes from the real screenshots. There is no accent colour. A project's `hue` is the main colour of its icon and is only for the app drawer: the word in its header and the glow under the project you point at (`accent(p.hue)`). Two projects may share one. An icon without a colour has `hue: 'none'`: a white word and a grey glow (`--dye: 0`).
 
 **Write with the names, not the paints.** `--background`, `--foreground`, `--muted-foreground`, `--surface`, `--destructive` and `--control-line` (`bg-background`, `text-muted-foreground`...) mean the board's colours on the board and the plate's inside `[data-plate]` and dialogs. So a button, a link or a field works on both without knowing where it is. `tests/colours.test.ts` holds every pair to 4.5:1.
 

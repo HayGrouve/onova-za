@@ -11,8 +11,8 @@ import { huesIn, pickHue } from './pick-hue.mjs'
  * @returns {{ hue: number, source: string }}
  */
 export function projectTemplate({ slug, za, today, sources }) {
-  // The hue farthest from every project's, so the new one stands apart on
-  // the home page.
+  // Until it takes the colour of its icon: the hue farthest from every other
+  // project's.
   const hue = pickHue(huesIn(sources))
   const year = today.slice(0, 4)
   const source = `import { defineProject } from '@/lib/project-schema'
@@ -47,6 +47,7 @@ export default defineProject({
   years: { from: ${year} },
   updatedAt: '${today}',
   links: {},
+  // The main colour of its icon as an OKLCH hue, or 'none' for a grey one.
   hue: ${hue},
   // TODO: its painted shape on the Табло. Draw one in src/lib/silhouettes.ts
   // and name it here. The box only holds the place: the build refuses it.

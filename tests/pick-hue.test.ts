@@ -59,6 +59,8 @@ describe('pickHue (pnpm new:project)', () => {
     const sources = readdirSync(dir).map((name) =>
       readFileSync(`${dir}/${name}/index.ts`, 'utf8'),
     )
-    expect(huesIn(sources).sort()).toEqual(registry.map((p) => p.hue).sort())
+    // A project without a colour of its own takes no hue from the others.
+    const hues = registry.map((p) => p.hue).filter((h) => h !== 'none')
+    expect(huesIn(sources).sort()).toEqual(hues.sort())
   })
 })

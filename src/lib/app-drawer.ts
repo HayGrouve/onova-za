@@ -5,7 +5,7 @@ import { OWNERS, STATUSES, TYPES } from '@/content/taxonomy'
 import type { DrawerMemory } from './drawer-memory'
 import { isRecentNews } from './news'
 import { paths } from './paths'
-import type { Project } from './project-schema'
+import type { Hue, Project } from './project-schema'
 
 // Query parameter that opens the app drawer on load (also used as the PWA
 // manifest start_url so installing the hub launches straight into the drawer).
@@ -19,7 +19,7 @@ type DrawerItemBase = {
   // Only for finding it by typing; the drawer shows the за-фраза.
   name: string
   search: string[]
-  hue: number
+  hue: Hue
   // Where the picture of its icon is.
   icon: string
   status: Project['status']

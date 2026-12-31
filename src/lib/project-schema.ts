@@ -228,13 +228,17 @@ export const projectSchema = z
         staysInBrowser: z.string().optional(),
       })
       .optional(),
-    // Accent hue (OKLCH degrees). Lightness and chroma come from the theme so
-    // contrast holds for every hue. Keep hues 270 to 320 out.
-    hue: z
-      .number()
-      .min(0)
-      .max(360)
-      .refine((h) => h < 270 || h > 320, 'Hue 270 to 320 is off limits'),
+    // Цвят: the main colour of its icon, as an OKLCH hue in degrees, or 'none'
+    // when the icon is black, white or grey. Lightness and chroma come from
+    // the theme so contrast holds for every hue. Keep hues 270 to 320 out.
+    hue: z.union([
+      z.literal('none'),
+      z
+        .number()
+        .min(0)
+        .max(360)
+        .refine((h) => h < 270 || h > 320, 'Hue 270 to 320 is off limits'),
+    ]),
     // Контурът: the shape painted on the Табло that this project hangs on
     // (src/lib/silhouettes.ts).
     silhouette: z.enum(SILHOUETTE_NAMES),
@@ -361,6 +365,7 @@ export const projectSchema = z
 
 export type ProjectInput = z.input<typeof projectSchema>
 export type Project = z.output<typeof projectSchema>
+export type Hue = Project['hue']
 export type Shot = NonNullable<Project['cover']>
 
 // Identity helper so project files get types and autocomplete.

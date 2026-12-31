@@ -43,7 +43,7 @@ export default defineProject({
     staysInBrowser:
       'Бързата сметка от онова за сметката остава в браузъра и след Изход. Затвори я, преди да излезеш. Ако е изчезнала сама след 12 часа, изчисти данните на smetkata.onovaza.com от настройките на браузъра.',
   },
-  hue: 38,
+  hue: 250,
   silhouette: 'receipt',
   icon,
   search: [

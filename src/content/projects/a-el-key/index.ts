@@ -31,7 +31,7 @@ export default defineProject({
   links: {
     live: 'https://www.a-el-key.com',
   },
-  hue: 215,
+  hue: 252,
   silhouette: 'armchair',
   icon,
   search: [

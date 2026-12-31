@@ -29,7 +29,7 @@ export default defineProject({
     live: 'https://imotite.onovaza.com',
     github: 'https://github.com/HayGrouve/onova-za-imotite',
   },
-  hue: 350,
+  hue: 'none',
   silhouette: 'house',
   icon,
   search: [
